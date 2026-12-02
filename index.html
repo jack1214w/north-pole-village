@@ -406,7 +406,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
 </div>
 <div class="testTag" id="testTag" hidden>測試模式：所有小屋都打開</div>
 <div class="swipeHint" id="swipeHint" hidden>← 左右滑動看整個村莊 →</div>
-<div class="foot">北極村 v0.4 · 2026-12-02</div>
+<div class="foot">北極村 v0.4 · 2026-12-02・網頁 1202-1044</div>
 
 <!-- 使用者選單 -->
 <div class="pop" id="userMenu" hidden>
@@ -447,7 +447,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
     <p class="msg" id="lgMsg"></p>
     <div class="lg-foot">
       <span><button class="link" id="lgSkip">先逛逛，等一下再登入</button><button class="link" id="lgTeacher">老師</button></span>
-      <span class="ver">版本 v0.4 · 2026-12-02</span>
+      <span class="ver">版本 v0.4 · 2026-12-02・網頁 1202-1044</span>
     </div>
   </div>
 </section>
@@ -1188,7 +1188,8 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
       if(!centered){wrap.scrollLeft=(sw-W)/2;centered=true;}
       return true;
     }
-    svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+    /* 比 16:9 更寬的螢幕：只裁掉上方的夜空，最下排的小屋和站名牌才不會被切掉 */
+    svg.setAttribute('preserveAspectRatio',W/H>=16/9?'xMidYMax slice':'xMidYMid slice');
     svg.style.width='';svg.style.height='';
     wrap.classList.remove('scroll');
     centered=false;
