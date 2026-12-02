@@ -1436,7 +1436,8 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
       setInterval(function(){refresh().catch(function(){});},90000);
     }).catch(function(e){
       show('loginView');
-      $('lgMsg').textContent='連不上伺服器：'+errText(e)+'。請重新整理再試一次。';
+      var em=errText(e);
+      $('lgMsg').textContent=em.indexOf('連不上')===0?em:'連不上伺服器：'+em+'。請重新整理再試一次。';
       $('lgGo').textContent='無法連線';$('lgGGo').textContent='無法連線';
     });
   }
