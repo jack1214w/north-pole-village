@@ -29,6 +29,7 @@
     if(!window.RANK_OK) miss.push('排行榜');
     if(!window.TEACHER_OK) miss.push('教師後台');
     if(!window.MUSEUM_OK) miss.push('博物館');
+    if(!window.FACTORY_OK) miss.push('精靈工廠');
     if(miss.length) bar('以下程式沒有啟動：'+miss.join('、'));
   },5000);
 })();
@@ -383,6 +384,67 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
   .st-nav .btn{padding:9px 14px;font-size:14px}
 }
 
+/* ---------- 精靈工廠 ---------- */
+.fx-mini{width:100%;display:flex;justify-content:center}
+.fx-tag{font-size:11.5px;background:#eef2f7;color:var(--muted);border-radius:99px;padding:1px 9px}
+.fx-hintbox{max-width:1100px;margin:8px auto 0;padding:10px 16px;background:#fff8e6;border-radius:12px;color:#7a5a00;font-size:15px;line-height:1.6;box-sizing:border-box;width:calc(100% - 32px)}
+.fx-game{display:flex;gap:18px;max-width:1100px;margin:0 auto;padding:12px 16px 20px;align-items:flex-start}
+.fx-left{flex:1;min-width:0}
+.fx-lines{margin-bottom:8px}
+#fxBoard{display:block}
+.fx-bot{transition:transform .26s ease}
+#fxArrow{transition:transform .22s ease}
+.fx-toy{transition:opacity .25s,transform .25s;transform-box:fill-box;transform-origin:center}
+.fx-toy.gone{opacity:0;transform:scale(.3) translateY(-20px)}
+#fxBotIn.shake{animation:fxShake .4s 2}
+#fxBotIn.happy{animation:fxHop .5s}
+@keyframes fxShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes fxHop{50%{transform:translateY(-8px)}}
+.fx-status{margin:10px 0 0;font-weight:700;min-height:1.4em}
+.fx-status.ok{color:var(--pine)}
+.fx-status.bad{color:#b3261e}
+.fx-runbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.fx-run{font-size:17px;padding:11px 26px}
+.fx-run.stop{background:#b3261e;box-shadow:0 3px 0 #7c1a14}
+.fx-speed button{padding:6px 12px}
+.fx-right{width:380px;flex:none;background:#fff;border-radius:20px;padding:12px 14px;box-shadow:0 6px 18px rgba(29,42,68,.08)}
+.fx-h{margin:2px 0 8px;font-weight:800;font-size:14px;color:var(--muted)}
+.fx-palette{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.fx-card{border:0;border-radius:12px;padding:9px 12px;font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;gap:5px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.fx-card:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.fx-card.mv,.fx-row.mv{background:#4f86c6}
+.fx-card.act,.fx-row.act{background:#2e6a57}
+.fx-card.ctl,.fx-row.ctl{background:#e08a2a}
+.fx-card.cond,.fx-row.cond{background:#7a68e0}
+.fx-proghead{display:flex;align-items:baseline;gap:10px}
+.fx-proghead .fx-h{margin-bottom:6px}
+.fx-count{font-size:13px;color:var(--muted);font-weight:700;margin-right:auto}
+.fx-count.full{color:#b3261e}
+.fx-prog{min-height:120px;max-height:calc(100vh - var(--embed-top) - 330px);overflow-y:auto;background:#f6f9fc;border-radius:14px;padding:6px 8px}
+.fx-row{display:flex;align-items:center;gap:6px;color:#fff;border-radius:10px;padding:6px 8px;font-size:15px;transition:box-shadow .15s,transform .15s}
+.fx-row b{font-weight:800}
+.fx-row select{font-size:14px;padding:3px 4px;border-radius:8px;border:0;max-width:9.5em}
+.fx-row.run{box-shadow:0 0 0 3px #ffd35c;transform:translateX(4px)}
+.fx-row.yes{box-shadow:0 0 0 3px #6fe08f}
+.fx-row.no{box-shadow:0 0 0 3px #c9d3e0;opacity:.75}
+.fx-row.err{box-shadow:0 0 0 3px #ff5a4e;animation:fxShake .4s 2}
+.fx-ic{width:1.3em;text-align:center}
+.fx-step{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.25);border-radius:99px;padding:1px 4px}
+.fx-step button{border:0;background:#fff;color:#c27c22;width:24px;height:24px;border-radius:50%;font-weight:800;padding:0}
+.fx-step i{font-style:normal;font-weight:800;min-width:1em;text-align:center}
+.fx-del{margin-left:auto;border:0;background:rgba(255,255,255,.22);color:#fff;width:26px;height:26px;border-radius:50%;padding:0;font-size:13px}
+.fx-body{margin-left:18px;padding-left:8px;border-left:3px solid #e0cca4}
+.fx-gap{min-height:8px;border-radius:6px;font-size:12.5px;color:var(--pine);font-weight:800;cursor:pointer}
+.fx-gap:hover{background:#e8f0f7}
+.fx-gap.on{min-height:26px;line-height:26px;padding-left:8px;background:#eaf4ee;border:2px dashed var(--pine)}
+.fx-empty{color:var(--muted);font-size:13px;text-align:center;margin:10px}
+body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step button{pointer-events:none;opacity:.5}
+@media (max-width:820px){
+  .fx-game{flex-direction:column;align-items:stretch}
+  .fx-right{width:auto}
+  .fx-prog{max-height:none}
+}
+
 /* ---------- 窄螢幕 ---------- */
 @media (max-width:900px){
   .energy{width:210px}
@@ -453,7 +515,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
 </div>
 <div class="testTag" id="testTag" hidden>測試模式：所有小屋都打開</div>
 <div class="swipeHint" id="swipeHint" hidden>← 左右滑動看整個村莊 →</div>
-<div class="foot">北極村 v0.5.1 · 2026-12-02・網頁 1202-1137</div>
+<div class="foot">北極村 v0.6 · 2026-12-02・網頁 1202-1152</div>
 
 <!-- 使用者選單 -->
 <div class="pop" id="userMenu" hidden>
@@ -494,7 +556,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
     <p class="msg" id="lgMsg"></p>
     <div class="lg-foot">
       <span><button class="link" id="lgSkip">先逛逛，等一下再登入</button><button class="link" id="lgTeacher">老師</button></span>
-      <span class="ver">版本 v0.5.1 · 2026-12-02・網頁 1202-1137</span>
+      <span class="ver">版本 v0.6 · 2026-12-02・網頁 1202-1152</span>
     </div>
   </div>
 </section>
@@ -763,6 +825,68 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
   </div>
 </section>
 
+<!-- 精靈工廠 -->
+<section class="page" id="factoryView" hidden>
+  <div class="topbar">
+    <button class="btn ghost" id="fxBack">← 回村莊</button>
+    <h2>精靈工廠</h2>
+    <button class="btn ghost" id="fxToRank">排行榜</button>
+  </div>
+  <div id="fxSelect">
+    <div class="pk-intro">
+      <p class="tv-count">幫機器人小精靈寫程式！</p>
+      <p class="tv-sub">玩具生產線需要你的幫忙：排好「前進、轉彎、撿起、包裝」的指令卡，讓小精靈把所有玩具送到包裝台。越後面的關卡，越需要用「重複」和「如果」讓程式變得又短又聰明。用的卡片越少，星星越多！</p>
+      <p class="small" id="fxSummary"></p>
+    </div>
+    <div class="pk-levels" id="fxLevels"></div>
+    <div class="spacer"></div>
+    <div class="bottombar"><button class="btn ghost" id="fxBack2">← 回村莊</button></div>
+  </div>
+  <div id="fxGame" hidden>
+    <div class="pk-head">
+      <button class="btn ghost" id="fxLevelsBtn">← 關卡</button>
+      <div class="pk-title"><b id="fxTitle"></b><span id="fxGoal"></span></div>
+      <button class="btn ghost" id="fxHint">提示</button>
+    </div>
+    <p class="fx-hintbox" id="fxHintBox" hidden></p>
+    <div class="fx-game">
+      <div class="fx-left">
+        <div class="chips fx-lines" id="fxLines" hidden></div>
+        <div class="pk-boardwrap" id="fxBoardWrap"><svg id="fxBoard" aria-label="工廠"></svg></div>
+        <p class="fx-status" id="fxStatus"></p>
+        <div class="fx-runbar">
+          <button class="btn main fx-run" id="fxRun">▶ 執行</button>
+          <button class="btn ghost" id="fxReset">↺ 回到起點</button>
+          <div class="chips fx-speed" id="fxSpeed"><button>慢</button><button class="on">中</button><button>快</button></div>
+        </div>
+      </div>
+      <div class="fx-right">
+        <p class="fx-h">指令卡（點一下加到程式裡）</p>
+        <div class="fx-palette" id="fxPalette"></div>
+        <div class="fx-proghead"><p class="fx-h">程式</p><span class="fx-count" id="fxCount"></span><button class="link" id="fxClear">清空</button></div>
+        <div class="fx-prog" id="fxProg"></div>
+        <p class="small">點「＋ 新卡片放這裡」那一行，可以把卡片插到中間或放進「重複」「如果」裡面。</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="overlay" id="factoryResult" hidden>
+  <div class="sheet result">
+    <div class="sheet-top"><h2 id="frTitle">過關了！</h2></div>
+    <div class="if-body">
+      <p class="pr-stars" id="frStars">★★★</p>
+      <p id="frInfo"></p>
+      <p class="small" id="frSave"></p>
+      <button class="btn main" id="frLogin" hidden>登入記錄成績</button>
+    </div>
+    <div class="sheet-btns">
+      <button class="btn ghost" id="frMenu">關卡選單</button>
+      <button class="btn ghost" id="frAgain">再挑戰</button>
+      <button class="btn main" id="frNext">下一關</button>
+    </div>
+  </div>
+</section>
+
 <!-- 確認框 -->
 <section class="overlay" id="askView" hidden>
   <div class="sheet ask">
@@ -780,7 +904,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
 /* 取代 google.script.run：用 fetch 呼叫 Apps Script 的資料 API */
 (function(){
   var API_URL="https://script.google.com/macros/s/AKfycbw1heVHkJlsyZ7bgTrWeG5ERnvHWXSCyQS1Oc3qCocOXCUVyH_XsExXjbt9BFBDs31C/exec";
-  var FUNCS=["getBoot","loginStudent","joinGuest","getCards","postCard","getPackProgress","submitPack","getRank","getMuseum","answerQuiz","teacherSetStory","teacherLogin","teacherSetCards","teacherSetSetting","teacherSetStation","teacherSetGuest","teacherAddStudents","teacherRemoveStudent","teacherSetPassword"];
+  var FUNCS=["getBoot","loginStudent","joinGuest","getCards","postCard","getPackProgress","submitPack","getRank","getMuseum","getFactoryProgress","submitFactory","answerQuiz","teacherSetStory","teacherLogin","teacherSetCards","teacherSetSetting","teacherSetStation","teacherSetGuest","teacherAddStudents","teacherRemoveStudent","teacherSetPassword"];
   function invoke(fn,args){
     if(window.MOCK_API){
       return new Promise(function(res,rej){setTimeout(function(){
@@ -1475,6 +1599,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
     if(window.PACK) window.PACK.onLogin();
     if(window.RANK) window.RANK.onLogin();
     if(window.MUSEUM) window.MUSEUM.onLogin();
+    if(window.FACTORY) window.FACTORY.onLogin();
   }
   each($('lgTabs').children,function(b){b.addEventListener('click',function(){setTab(b.getAttribute('data-tab'));});});
   $('lgCls').addEventListener('change',function(){fillNames($('lgCls'),$('lgName'),'選自己的名字');});
@@ -1543,7 +1668,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
   $('shClose').addEventListener('click',function(){hide('shareView');});
 
   /* ---------- 小屋 ---------- */
-  var READY={tree:true,pack:true,rank:true,museum:true};
+  var READY={tree:true,pack:true,rank:true,museum:true,factory:true};
   function stationOf(id){return ((S.boot&&S.boot.stations)||[]).filter(function(s){return s.id===id;})[0];}
   function info(title,tag,desc,kind,note){
     $('ifTop').className='sheet-top'+(kind?' '+kind:'');
@@ -1557,6 +1682,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
     if(id==='pack'&&window.PACK){window.PACK.open();return;}
     if(id==='rank'&&window.RANK){window.RANK.open('pack');return;}
     if(id==='museum'&&window.MUSEUM){window.MUSEUM.open();return;}
+    if(id==='factory'&&window.FACTORY){window.FACTORY.open();return;}
     if(!READY[id]){info(name,m.tag,m.desc,'build','精靈們正在努力蓋這間小屋，完成後就能進來玩！');return;}
   });
   $('ifClose').addEventListener('click',function(){hide('infoView');});
@@ -2199,7 +2325,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
   function each(list,fn){Array.prototype.forEach.call(list,fn);}
   var GAMES=[
     {id:'pack',name:'禮物打包站',open:true},
-    {id:'factory',name:'精靈工廠',open:false},
+    {id:'factory',name:'精靈工廠',open:true},
     {id:'post',name:'麋鹿郵局',open:false},
     {id:'hangar',name:'雪橇航線中心',open:false}
   ];
@@ -2265,7 +2391,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
   each($('rkTabs').children,function(t){t.addEventListener('click',function(){R.side=t.getAttribute('data-side');render();});});
   $('rkBack').addEventListener('click',function(){A.hide('rankView');});
   $('rkBack2').addEventListener('click',function(){A.hide('rankView');});
-  $('rkPlay').addEventListener('click',function(){A.hide('rankView');if(window.PACK) window.PACK.open();});
+  $('rkPlay').addEventListener('click',function(){A.hide('rankView');if(R.game==='factory'&&window.FACTORY) window.FACTORY.open();else if(window.PACK) window.PACK.open();});
 
   window.RANK={
     open:function(game){
@@ -2420,7 +2546,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
         var r=el('div','tc-row');
         r.appendChild(el('b','',s.name));
         r.appendChild(el('span','tc-code',s.code||'—'));
-        r.appendChild(el('span','tc-sub','打包站 '+s.packLevels+'/'+d.packCount+' 關・★'+s.packStars+'・'+s.packPoints+' 分・博物館答對 '+(s.museumCorrect||0)+' 則'));
+        r.appendChild(el('span','tc-sub','打包站 '+s.packLevels+'/'+d.packCount+' 關・精靈工廠 '+(s.factoryLevels||0)+'/'+(d.factoryCount||12)+' 關・博物館答對 '+(s.museumCorrect||0)+' 則'));
         r.appendChild(btn('移除','ghost small-btn',function(){
           var b=this;A.ask('要把「'+clsLabel(s.cls)+' '+s.name+'」從名單移除嗎？已經寫的卡片和成績會保留，但他就不能再登入了。','移除').then(function(ok){if(ok) tcall(b,'teacherRemoveStudent',s.cls,s.name);});
         }));
@@ -2524,6 +2650,16 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
       r.appendChild(el('span','tc-sub',clsLabel(s.cls)));
       r.appendChild(el('span','tc-code',s.packLevels+' 關'));
       r.appendChild(el('span','tc-sub','★'+s.packStars+'・'+s.packPoints+' 分・博物館 '+(s.museumCorrect||0)+' 則'));
+      tbl.appendChild(r);
+    });
+    var fl=d.roster.slice().sort(function(a,b){return (b.factoryPoints||0)-(a.factoryPoints||0)||(b.factoryStars||0)-(a.factoryStars||0);});
+    tbl.appendChild(el('h4','','精靈工廠・學生（共 '+(d.factoryCount||12)+' 關）'));
+    fl.forEach(function(s){
+      var r=el('div','tc-row');
+      r.appendChild(el('b','',s.name));
+      r.appendChild(el('span','tc-sub',clsLabel(s.cls)));
+      r.appendChild(el('span','tc-code',(s.factoryLevels||0)+' 關'));
+      r.appendChild(el('span','tc-sub','★'+(s.factoryStars||0)+'・'+(s.factoryPoints||0)+' 分'));
       tbl.appendChild(r);
     });
     var g=d.rank.guests.top;
@@ -2905,6 +3041,491 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
     art:art
   };
   window.MUSEUM_OK=true;
+})();
+</script>
+
+<script>
+/* 精靈工廠的關卡與模擬器（由 tools/sync-factory.js 產生，請不要手動修改） */
+(function(){
+function makeFX() {
+  var DIRS = { E: [0, 1], S: [1, 0], W: [0, -1], N: [-1, 0] };
+  var ORDER = ['N', 'E', 'S', 'W'];
+  var PRIM = { F: 1, L: 1, R: 1, P: 1, D: 1 };
+  var CONDS = { toy: 1, wall: 1, open: 1, box: 1 };
+
+  function count(list) {
+    var n = 0;
+    for (var i = 0; i < list.length; i++) { n++; if (list[i].body) n += count(list[i].body); }
+    return n;
+  }
+
+  function validate(level, prog, depth) {
+    depth = depth || 0;
+    if (!Array.isArray(prog)) return '程式的格式不正確';
+    if (depth > 3) return '重複或如果包太多層了';
+    for (var i = 0; i < prog.length; i++) {
+      var b = prog[i];
+      if (!b || typeof b.t !== 'string') return '程式的格式不正確';
+      if (PRIM[b.t]) {
+        if (level.cards.indexOf(b.t) < 0) return '這一關不能用這張卡';
+        continue;
+      }
+      if (b.t === 'loop') {
+        if (level.cards.indexOf('loop') < 0) return '這一關還不能用「重複」';
+        var n = Number(b.n);
+        if (!(n >= 2 && n <= 9) || Math.floor(n) !== n) return '重複的次數要在 2 到 9 之間';
+      } else if (b.t === 'if') {
+        if (level.cards.indexOf('if') < 0) return '這一關還不能用「如果」';
+        if (!CONDS[b.c] || level.conds.indexOf(b.c) < 0) return '這一關不能用這個條件';
+      } else return '程式的格式不正確';
+      var e = validate(level, b.body, depth + 1);
+      if (e) return e;
+    }
+    return '';
+  }
+
+  function setup(level, vi) {
+    var v = level.variants[vi];
+    var g = v.grid.map(function (row) { return row.split(''); });
+    var toys = 0;
+    g.forEach(function (row) { row.forEach(function (ch) { if (ch === 'T') toys++; }); });
+    return { g: g, r: v.start[0], c: v.start[1], d: v.start[2], carry: 0, done: 0, toys: toys, steps: 0 };
+  }
+
+  function cell(s, r, c) { return (s.g[r] && s.g[r][c]) || '#'; }
+  function ahead(s) { var dv = DIRS[s.d]; return cell(s, s.r + dv[0], s.c + dv[1]); }
+  function test(s, c) {
+    if (c === 'toy') return cell(s, s.r, s.c) === 'T';
+    if (c === 'wall') return ahead(s) === '#';
+    if (c === 'open') return ahead(s) !== '#';
+    if (c === 'box') return cell(s, s.r, s.c) === 'B';
+    return false;
+  }
+
+  /* 執行一條生產線，回傳每一步的事件（給動畫用）和結果 */
+  function run(level, prog, vi) {
+    var s = setup(level, vi), ev = [], LIMIT = 3000, stop = null;
+    function fail(id, kind, msg) { ev.push({ k: kind, id: id }); stop = { ok: false, msg: msg }; }
+    function step(list, prefix) {
+      for (var i = 0; i < list.length && !stop; i++) {
+        var b = list[i], id = prefix + i;
+        if (++s.steps > LIMIT) { stop = { ok: false, msg: '程式跑太久了，檢查一下重複的次數' }; return; }
+        if (b.t === 'loop') {
+          for (var k = 0; k < b.n && !stop; k++) { ev.push({ k: 'loop', id: id, i: k + 1 }); step(b.body, id + '.'); }
+          continue;
+        }
+        if (b.t === 'if') {
+          var yes = test(s, b.c);
+          ev.push({ k: 'if', id: id, yes: yes });
+          if (yes) step(b.body, id + '.');
+          continue;
+        }
+        if (b.t === 'F') {
+          var dv = DIRS[s.d], nr = s.r + dv[0], nc = s.c + dv[1];
+          if (cell(s, nr, nc) === '#') { fail(id, 'bump', '撞到機器了！'); return; }
+          s.r = nr; s.c = nc;
+          ev.push({ k: 'move', id: id, r: nr, c: nc });
+        } else if (b.t === 'L' || b.t === 'R') {
+          var o = ORDER.indexOf(s.d);
+          s.d = ORDER[(o + (b.t === 'R' ? 1 : 3)) % 4];
+          ev.push({ k: 'turn', id: id, d: s.d });
+        } else if (b.t === 'P') {
+          if (cell(s, s.r, s.c) !== 'T') { fail(id, 'oops', '這裡沒有玩具可以撿'); return; }
+          s.g[s.r][s.c] = '.';
+          s.carry++;
+          ev.push({ k: 'pick', id: id, r: s.r, c: s.c, carry: s.carry });
+        } else if (b.t === 'D') {
+          if (cell(s, s.r, s.c) !== 'B') { fail(id, 'oops', '這裡不是包裝台'); return; }
+          if (!s.carry) { fail(id, 'oops', '手上沒有玩具可以包裝'); return; }
+          s.done += s.carry;
+          s.carry = 0;
+          ev.push({ k: 'pack', id: id, done: s.done });
+          if (s.done === s.toys) { stop = { ok: true, msg: '' }; return; }
+        }
+      }
+    }
+    step(prog, '');
+    if (!stop) {
+      var left = s.toys - s.done;
+      stop = left ? { ok: false, msg: '程式跑完了，還有 ' + left + ' 個玩具沒有包裝' } : { ok: true, msg: '' };
+    }
+    return { ok: stop.ok, msg: stop.msg, events: ev, total: s.toys, done: s.done };
+  }
+
+  /* 所有生產線都要成功才算過關 */
+  function runAll(level, prog) {
+    var err = validate(level, prog);
+    if (err) return { ok: false, msg: err, results: [] };
+    var n = count(prog);
+    if (n > level.max) return { ok: false, msg: '這一關最多只能用 ' + level.max + ' 張卡', results: [] };
+    var res = [];
+    for (var i = 0; i < level.variants.length; i++) {
+      var r = run(level, prog, i);
+      res.push(r);
+      if (!r.ok) return { ok: false, msg: (level.variants.length > 1 ? '第 ' + (i + 1) + ' 條生產線：' : '') + r.msg, results: res, failAt: i };
+    }
+    return { ok: true, msg: '', results: res, count: n };
+  }
+
+  function stars(level, n) { return n <= level.par ? 3 : n <= level.par + 2 ? 2 : 1; }
+
+  return { run: run, runAll: runAll, count: count, validate: validate, stars: stars, setup: setup, DIRS: DIRS };
+}
+
+window.FACTORY_LEVELS=[{"name":"第一個玩具","concept":"照順序執行","hint":"小精靈會照順序一張一張做：先走到玩具那裡「撿起」，再走到包裝台「包裝」。","cards":["F","L","R","P","D"],"conds":[],"max":10,"par":6,"variants":[{"start":[1,1,"E"],"grid":["#######","#..T.B#","#######"]}]},{"name":"轉個彎","concept":"轉彎","hint":"「右轉」是在原地轉向，轉完要再「前進」才會移動喔。","cards":["F","L","R","P","D"],"conds":[],"max":12,"par":8,"variants":[{"start":[1,1,"E"],"grid":["######","#...T#","####.#","####B#","######"]}]},{"name":"兩個玩具","concept":"一次帶很多個","hint":"小精靈的雪橇可以一次裝很多個玩具，兩個都撿起來，再一起包裝。","cards":["F","L","R","P","D"],"conds":[],"max":18,"par":15,"variants":[{"start":[1,1,"E"],"grid":["#######","#..T..#","#####.#","#B.T..#","#######"]}]},{"name":"長長的走道","concept":"重複","hint":"一直「前進」好多次？把一張「前進」放進「重複」裡，就不用排一大串了。","cards":["F","L","R","P","D","loop"],"conds":[],"max":8,"par":7,"variants":[{"start":[1,1,"E"],"grid":["##########","#......T.#","########B#","##########"]}]},{"name":"一樣的動作","concept":"重複一組動作","hint":"「前進、撿起、前進、包裝」一直重複，可以把這一組都放進「重複」裡。","cards":["F","L","R","P","D","loop"],"conds":[],"max":6,"par":5,"variants":[{"start":[1,1,"E"],"grid":["#########","#.TBTBTB#","#########"]}]},{"name":"爬樓梯","concept":"找出規律","hint":"仔細看小精靈要走的路：往前一步、轉彎、往上一步、再轉回來……規律出現了！","cards":["F","L","R","P","D","loop"],"conds":[],"max":10,"par":9,"variants":[{"start":[4,1,"E"],"grid":["########","####.TB#","###..###","##..####","#..#####","########"]}]},{"name":"巡邏一圈","concept":"重複裡面的重複","hint":"每一邊都是「前進、撿起」做 4 次，四個邊又一樣……「重複」裡面也可以再放「重複」。","cards":["F","L","R","P","D","loop"],"conds":[],"max":14,"par":12,"variants":[{"start":[1,1,"E"],"grid":["#######","#TTTTT#","#T...T#","#T.B.T#","#T...T#","#TTTTT#","#######"]}]},{"name":"看看腳下","concept":"如果……就……","hint":"兩條生產線的玩具位置不一樣！用「如果腳下有玩具，就撿起」，同一個程式兩條都能用。","cards":["F","L","R","P","D","loop","if"],"conds":["toy"],"max":8,"par":6,"variants":[{"start":[1,1,"E"],"grid":["##########","#..TT.T.B#","##########"]},{"start":[1,1,"E"],"grid":["##########","#.T..T.TB#","##########"]}]},{"name":"碰到牆就轉彎","concept":"如果前面是牆","hint":"兩條生產線轉彎的地方不一樣。每走一步之前先看看：如果前面是牆，就右轉。","cards":["F","L","R","P","D","loop","if"],"conds":["toy","wall"],"max":9,"par":7,"variants":[{"start":[1,1,"E"],"grid":["######","#..T.#","####T#","####B#","######"]},{"start":[1,1,"E"],"grid":["#####","#.T.#","###.#","###T#","###B#","#####"]}]},{"name":"走到盡頭","concept":"如果前面是空的","hint":"兩條生產線一長一短。如果前面是空的才前進，走到盡頭小精靈就會自己停下來。","cards":["F","L","R","P","D","loop","if"],"conds":["toy","open"],"max":7,"par":6,"variants":[{"start":[1,1,"E"],"grid":["##########","#...T..TB#","##########"]},{"start":[1,1,"E"],"grid":["#######","#.T..B#","#######"]}]},{"name":"三條輸送帶","concept":"重複＋如果","hint":"每一條輸送帶都是「往上檢查、掉頭走回來、換到下一條」。先把一條寫好，再整組重複。","cards":["F","L","R","P","D","loop","if"],"conds":["toy"],"max":15,"par":13,"variants":[{"start":[4,1,"N"],"grid":["######","#T.T##","#.T.##","#..T##","#...B#","######"]},{"start":[4,1,"N"],"grid":["######","#.T.##","#T.T##","#T..##","#...B#","######"]}]},{"name":"聖誕老人的大工廠","concept":"綜合挑戰","hint":"工廠是一圈一圈的螺旋，越走越裡面。每一步都要判斷：前面是牆嗎？腳下有玩具嗎？是不是走到包裝台了？","cards":["F","L","R","P","D","loop","if"],"conds":["toy","wall","box"],"max":10,"par":9,"variants":[{"start":[1,1,"E"],"grid":["#######","#..T..#","#####.#","#.TB#.#","#.###T#","#.T...#","#######"]},{"start":[1,1,"E"],"grid":["######","#.T..#","####.#","#.B#T#","#T...#","######"]}]}];
+window.FX=makeFX();
+})();
+</script>
+
+<script>
+/* 精靈工廠：排指令卡讓機器人小精靈收集玩具、送到包裝台。對外公開 window.FACTORY */
+(function(){
+  var A=window.APP,LV=window.FACTORY_LEVELS||[],FX=window.FX;
+  function $(id){return document.getElementById(id);}
+  function each(list,fn){Array.prototype.forEach.call(list,fn);}
+  var CARD={
+    F:{label:'前進',icon:'⬆',cls:'mv'},L:{label:'左轉',icon:'↺',cls:'mv'},R:{label:'右轉',icon:'↻',cls:'mv'},
+    P:{label:'撿起',icon:'✋',cls:'act'},D:{label:'包裝',icon:'🎁',cls:'act'},
+    loop:{label:'重複',icon:'🔁',cls:'ctl'},'if':{label:'如果',icon:'❓',cls:'cond'}
+  };
+  var COND={toy:'腳下有玩具',wall:'前面是牆',open:'前面是空的',box:'腳下是包裝台'};
+  var ANG={N:0,E:90,S:180,W:270};
+  var SPEED=[560,320,150],S=56;
+  var X={lv:0,prog:[],cur:{path:[],at:0},vi:0,running:false,timer:null,speed:1,progress:{},bot:null};
+
+  /* ---------- 程式的增刪 ---------- */
+  function listAt(path){var l=X.prog;path.forEach(function(i){l=l[i].body;});return l;}
+  function count(){return FX.count(X.prog);}
+  function save(){try{localStorage.setItem('npv_fx_'+X.lv,JSON.stringify(X.prog));}catch(e){}}
+  function load(i){try{var p=JSON.parse(localStorage.getItem('npv_fx_'+i)||'[]');return Array.isArray(p)?p:[];}catch(e){return [];}}
+  function insert(t){
+    if(X.running) return;
+    var lv=LV[X.lv];
+    if(count()>=lv.max){A.toast('這一關最多只能用 '+lv.max+' 張卡');return;}
+    var b={t:t};
+    if(t==='loop'){b.n=2;b.body=[];}
+    if(t==='if'){b.c=lv.conds[0];b.body=[];}
+    var list=listAt(X.cur.path);
+    list.splice(X.cur.at,0,b);
+    if(b.body) X.cur={path:X.cur.path.concat([X.cur.at]),at:0};
+    else X.cur.at++;
+    save();renderProg();
+  }
+  function pathOf(id){return id.split('.').map(Number);}
+  function removeAt(id){
+    if(X.running) return;
+    var p=pathOf(id),idx=p.pop(),list=listAt(p);
+    list.splice(idx,1);
+    X.cur={path:p,at:idx};
+    save();renderProg();
+  }
+  function blockAt(id){var p=pathOf(id),idx=p.pop();return listAt(p)[idx];}
+
+  /* ---------- 畫出程式 ---------- */
+  function rowHtml(b,id){
+    var c=CARD[b.t],h='<div class="fx-row '+c.cls+'" data-id="'+id+'"><span class="fx-ic">'+c.icon+'</span><b>'+c.label+'</b>';
+    if(b.t==='loop') h+='<span class="fx-step"><button data-act="minus" data-id="'+id+'">−</button><i>'+b.n+'</i><button data-act="plus" data-id="'+id+'">＋</button></span><span>次</span>';
+    if(b.t==='if'){
+      h+='<select data-act="cond" data-id="'+id+'">';
+      LV[X.lv].conds.forEach(function(k){h+='<option value="'+k+'"'+(k===b.c?' selected':'')+'>'+COND[k]+'</option>';});
+      h+='</select><span>就</span>';
+    }
+    h+='<button class="fx-del" data-act="del" data-id="'+id+'" aria-label="刪除">✕</button></div>';
+    if(b.body) h+='<div class="fx-body">'+listHtml(b.body,pathOf(id))+'</div>';
+    return h;
+  }
+  function gapHtml(path,i){
+    var on=X.cur.path.join('.')===path.join('.')&&X.cur.at===i;
+    return '<div class="fx-gap'+(on?' on':'')+'" data-path="'+path.join('.')+'" data-at="'+i+'">'+(on?'＋ 新卡片放這裡':'')+'</div>';
+  }
+  function listHtml(list,path){
+    var h='';
+    for(var i=0;i<=list.length;i++){
+      h+=gapHtml(path,i);
+      if(i<list.length) h+=rowHtml(list[i],path.concat([i]).join('.'));
+    }
+    return h;
+  }
+  function renderProg(){
+    var lv=LV[X.lv],n=count();
+    $('fxProg').innerHTML=X.prog.length?listHtml(X.prog,[]):gapHtml([],0)+'<p class="fx-empty">點上面的指令卡，把它們排進來</p>';
+    $('fxCount').textContent='用了 '+n+' / 最多 '+lv.max+' 張';
+    $('fxCount').className='fx-count'+(n>=lv.max?' full':'');
+  }
+  function renderPalette(){
+    var lv=LV[X.lv],box=$('fxPalette');box.innerHTML='';
+    lv.cards.forEach(function(t){
+      var c=CARD[t],b=document.createElement('button');
+      b.className='fx-card '+c.cls;b.setAttribute('data-t',t);
+      b.innerHTML='<span class="fx-ic">'+c.icon+'</span>'+c.label;
+      box.appendChild(b);
+    });
+  }
+  $('fxPalette').addEventListener('click',function(e){var b=e.target.closest('.fx-card');if(b) insert(b.getAttribute('data-t'));});
+  $('fxProg').addEventListener('click',function(e){
+    if(X.running) return;
+    var g=e.target.closest('.fx-gap');
+    if(g){X.cur={path:g.getAttribute('data-path')?g.getAttribute('data-path').split('.').map(Number):[],at:Number(g.getAttribute('data-at'))};renderProg();return;}
+    var a=e.target.closest('[data-act]');if(!a) return;
+    var act=a.getAttribute('data-act'),id=a.getAttribute('data-id');
+    if(act==='del') removeAt(id);
+    if(act==='plus'||act==='minus'){var b=blockAt(id);b.n=Math.max(2,Math.min(9,b.n+(act==='plus'?1:-1)));save();renderProg();}
+  });
+  $('fxProg').addEventListener('change',function(e){
+    var a=e.target.closest('[data-act="cond"]');if(!a) return;
+    blockAt(a.getAttribute('data-id')).c=a.value;save();
+  });
+
+  /* ---------- 畫出工廠 ---------- */
+  function hash(r,c){return (r*7+c*13)%3;}
+  function toySvg(r,c){
+    var x=(c+.5)*S,y=(r+.5)*S,k=hash(r,c),s='<g class="fx-toy" id="fxT_'+r+'_'+c+'">';
+    if(k===0) s+='<circle cx="'+x+'" cy="'+(y+4)+'" r="13" fill="#b07b4f"/><circle cx="'+(x-10)+'" cy="'+(y-9)+'" r="6" fill="#b07b4f"/><circle cx="'+(x+10)+'" cy="'+(y-9)+'" r="6" fill="#b07b4f"/><circle cx="'+x+'" cy="'+(y-3)+'" r="9" fill="#c99a6c"/><circle cx="'+(x-3)+'" cy="'+(y-5)+'" r="1.6" fill="#3b2a22"/><circle cx="'+(x+3)+'" cy="'+(y-5)+'" r="1.6" fill="#3b2a22"/><circle cx="'+x+'" cy="'+(y-1)+'" r="2" fill="#3b2a22"/>';
+    else if(k===1) s+='<circle cx="'+x+'" cy="'+y+'" r="14" fill="#fff" stroke="#d6453d" stroke-width="2"/><path d="M'+(x-14)+','+y+' a14,14 0 0 1 28,0Z" fill="#d6453d"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="#fff" stroke="#1d2a44" stroke-width="1.5"/>';
+    else s+='<rect x="'+(x-15)+'" y="'+(y-10)+'" width="22" height="16" rx="3" fill="#4f86c6"/><rect x="'+(x+5)+'" y="'+(y-16)+'" width="10" height="22" rx="2" fill="#2f4d7a"/><circle cx="'+(x-8)+'" cy="'+(y+9)+'" r="5" fill="#1d2a44"/><circle cx="'+(x+8)+'" cy="'+(y+9)+'" r="5" fill="#1d2a44"/><rect x="'+(x-11)+'" y="'+(y-7)+'" width="8" height="6" fill="#ffd98a"/>';
+    return s+'</g>';
+  }
+  function tile(ch,r,c){
+    var x=c*S,y=r*S,s='';
+    if(ch==='#'){
+      s+='<rect x="'+x+'" y="'+y+'" width="'+S+'" height="'+S+'" fill="#55617c"/>';
+      s+='<rect x="'+(x+5)+'" y="'+(y+5)+'" width="'+(S-10)+'" height="'+(S-10)+'" rx="6" fill="#7e8fa8"/><rect x="'+(x+5)+'" y="'+(y+5)+'" width="'+(S-10)+'" height="9" rx="4" fill="#9aa8c0"/>';
+      s+='<circle cx="'+(x+S/2)+'" cy="'+(y+S/2+4)+'" r="9" fill="none" stroke="#c9d3e0" stroke-width="4" stroke-dasharray="4 3"/><circle cx="'+(x+S-12)+'" cy="'+(y+11)+'" r="2.5" fill="'+((r+c)%2?'#6fe08f':'#ff5a4e')+'"/>';
+      return s;
+    }
+    s+='<rect x="'+x+'" y="'+y+'" width="'+S+'" height="'+S+'" fill="'+((r+c)%2?'#f3e3c3':'#ecdab4')+'" stroke="#e0cca4" stroke-width="1"/>';
+    if(ch==='B'){
+      s+='<rect x="'+(x+8)+'" y="'+(y+16)+'" width="'+(S-16)+'" height="'+(S-24)+'" rx="3" fill="#d6453d"/><rect x="'+(x+5)+'" y="'+(y+12)+'" width="'+(S-10)+'" height="9" rx="2" fill="#b8352f"/>';
+      s+='<rect x="'+(x+S/2-3)+'" y="'+(y+12)+'" width="6" height="'+(S-20)+'" fill="#ffd35c"/><path d="M'+(x+S/2)+','+(y+12)+' q-12,-12 -12,-2 q0,6 12,2 q12,4 12,-2 q0,-10 -12,2" fill="#ffd35c"/>';
+    }
+    return s;
+  }
+  function botSvg(){
+    return '<g id="fxBot" class="fx-bot"><g id="fxBotIn">'+
+      '<g id="fxArrow"><path d="M0,-27 l9,11 h-18Z" fill="#d6453d" stroke="#fff" stroke-width="2"/></g>'+
+      '<circle r="17" fill="#fffaf2" stroke="#2e6a57" stroke-width="3"/>'+
+      '<circle cx="0" cy="3" r="8" fill="#f3c9a8"/><circle cx="-3" cy="2" r="1.3" fill="#1d2a44"/><circle cx="3" cy="2" r="1.3" fill="#1d2a44"/>'+
+      '<path d="M-9,-2 Q-2,-20 11,-12 L6,-3Z" fill="#d6453d"/><rect x="-10" y="-5" width="20" height="4" rx="2" fill="#fff"/>'+
+      '<g id="fxCarry" style="display:none"><circle cx="15" cy="-14" r="9" fill="#f4bd52" stroke="#fff" stroke-width="2"/><text id="fxCarryN" x="15" y="-10" text-anchor="middle" font-size="11" font-weight="800" fill="#5a3a10">0</text></g>'+
+      '</g></g>';
+  }
+  function drawWorld(vi){
+    var lv=LV[X.lv],v=lv.variants[vi],R=v.grid.length,C=v.grid[0].length,s='';
+    v.grid.forEach(function(row,r){for(var c=0;c<row.length;c++) s+=tile(row[c],r,c);});
+    v.grid.forEach(function(row,r){for(var c=0;c<row.length;c++) if(row[c]==='T') s+=toySvg(r,c);});
+    s+=botSvg();
+    var svg=$('fxBoard');
+    svg.setAttribute('viewBox','0 0 '+(C*S)+' '+(R*S));
+    svg.innerHTML=s;
+    X.bot={r:v.start[0],c:v.start[1],d:v.start[2],carry:0,done:0,total:(v.grid.join('').match(/T/g)||[]).length};
+    placeBot(true);
+    each($('fxLines').children,function(b,i){b.classList.toggle('on',i===vi);});
+    X.vi=vi;
+    status();
+    layoutBoard();
+  }
+  function placeBot(instant){
+    var g=$('fxBot');if(!g) return;
+    /* 用 CSS transform 才有移動和轉向的動畫 */
+    var a=$('fxArrow');
+    if(instant){g.style.transition='none';a.style.transition='none';}
+    g.style.transform='translate('+((X.bot.c+.5)*S)+'px,'+((X.bot.r+.5)*S)+'px)';
+    var prev=Number(a.getAttribute('data-deg')||ANG[X.bot.d]),want=ANG[X.bot.d];
+    while(want-prev>180) want-=360;
+    while(prev-want>180) want+=360;
+    if(instant) want=ANG[X.bot.d];
+    a.setAttribute('data-deg',want);
+    a.style.transform='rotate('+want+'deg)';
+    if(instant){g.getBoundingClientRect();g.style.transition='';a.style.transition='';}
+  }
+  function status(msg,kind){
+    var el=$('fxStatus');
+    el.className='fx-status'+(kind?' '+kind:'');
+    el.textContent=msg||('已包裝 '+X.bot.done+' / '+X.bot.total+' 個玩具'+(X.bot.carry?'・雪橇上有 '+X.bot.carry+' 個':''));
+  }
+  function layoutBoard(){
+    var svg=$('fxBoard'),vb=(svg.getAttribute('viewBox')||'0 0 1 1').split(' ').map(Number);
+    var wrap=$('fxBoardWrap'),w=wrap.clientWidth-28,h=Math.max(200,window.innerHeight-(window.innerWidth<820?420:360)-($('fxHintBox').hidden?0:50));
+    var k=Math.min(w/vb[2],h/vb[3],1.35);
+    svg.style.width=Math.round(vb[2]*k)+'px';svg.style.height=Math.round(vb[3]*k)+'px';
+  }
+
+  /* ---------- 執行 ---------- */
+  function mark(id,cls){
+    each($('fxProg').querySelectorAll('.fx-row.run,.fx-row.yes,.fx-row.no'),function(r){r.classList.remove('run','yes','no');});
+    if(id===undefined) return;
+    var row=$('fxProg').querySelector('.fx-row[data-id="'+id+'"]');
+    if(row){row.classList.add(cls||'run');if(cls!=='err'&&row.scrollIntoView) try{row.scrollIntoView({block:'nearest'});}catch(e){}}
+  }
+  function stopRun(){
+    clearTimeout(X.timer);X.running=false;
+    $('fxRun').textContent='▶ 執行';$('fxRun').classList.remove('stop');
+    document.body.classList.remove('fx-running');
+  }
+  function play(events,i,done){
+    if(!X.running) return;
+    if(i>=events.length){done();return;}
+    var e=events[i],d=SPEED[X.speed];
+    if(e.k==='loop'){mark(e.id);X.timer=setTimeout(function(){play(events,i+1,done);},d*.35);return;}
+    if(e.k==='if'){mark(e.id,e.yes?'yes':'no');X.timer=setTimeout(function(){play(events,i+1,done);},d*.6);return;}
+    mark(e.id);
+    if(e.k==='move'){X.bot.r=e.r;X.bot.c=e.c;placeBot();}
+    else if(e.k==='turn'){X.bot.d=e.d;placeBot();}
+    else if(e.k==='pick'){
+      var t=$('fxT_'+e.r+'_'+e.c);if(t) t.classList.add('gone');
+      X.bot.carry=e.carry;$('fxCarry').style.display='';$('fxCarryN').textContent=e.carry;
+    }else if(e.k==='pack'){
+      X.bot.carry=0;X.bot.done=e.done;$('fxCarry').style.display='none';
+      $('fxBotIn').classList.add('happy');setTimeout(function(){var b=$('fxBotIn');if(b) b.classList.remove('happy');},500);
+    }else if(e.k==='bump'||e.k==='oops'){
+      mark(e.id,'err');
+      $('fxBotIn').classList.add('shake');
+    }
+    status();
+    X.timer=setTimeout(function(){play(events,i+1,done);},d);
+  }
+  function runLine(vi){
+    var lv=LV[X.lv];
+    drawWorld(vi);
+    var r=FX.run(lv,X.prog,vi);
+    status(lv.variants.length>1?'第 '+(vi+1)+' 條生產線執行中…':'執行中…');
+    X.timer=setTimeout(function(){
+      play(r.events,0,function(){
+        if(!r.ok){
+          stopRun();
+          status((lv.variants.length>1?'第 '+(vi+1)+' 條生產線：':'')+r.msg+'　修改程式再試一次！','bad');
+          return;
+        }
+        if(vi<lv.variants.length-1){
+          status('第 '+(vi+1)+' 條生產線成功！換第 '+(vi+2)+' 條測試……','ok');
+          X.timer=setTimeout(function(){runLine(vi+1);},1100);
+          return;
+        }
+        stopRun();mark();
+        status('全部的玩具都包裝好了！','ok');
+        setTimeout(finish,500);
+      });
+    },350);
+  }
+  function startRun(){
+    if(X.running){stopRun();mark();drawWorld(X.vi);return;}
+    var lv=LV[X.lv];
+    if(!X.prog.length){A.toast('先排幾張指令卡吧！');return;}
+    var err=FX.validate(lv,X.prog);
+    if(err){A.toast(err);return;}
+    X.running=true;
+    $('fxRun').textContent='■ 停止';$('fxRun').classList.add('stop');
+    document.body.classList.add('fx-running');
+    runLine(0);
+  }
+
+  /* ---------- 過關 ---------- */
+  function starText(n){var s='';for(var i=0;i<3;i++) s+=i<n?'★':'☆';return s;}
+  function finish(){
+    var lv=LV[X.lv],n=count(),stars=FX.stars(lv,n),pts=Math.round((100+50*X.lv)*[0,.4,.7,1][stars]);
+    $('frStars').textContent=starText(stars);
+    $('frTitle').textContent=['','過關了！','做得好！','太厲害了！'][stars];
+    $('frInfo').textContent='用了 '+n+' 張卡'+(n<=lv.par?'，和最佳解一樣精簡！':'（最少 '+lv.par+' 張就能過關，想想看哪裡可以用「重複」或「如果」省下來）')+'・'+pts+' 分';
+    $('frNext').hidden=X.lv>=LV.length-1;
+    $('frLogin').hidden=!!A.S.me;
+    $('frNext').disabled=!A.S.me;
+    $('frSave').className='small';
+    $('frSave').textContent=A.S.me?'正在把成績送到北極…':'登入後才會記錄成績和雪橇能量';
+    A.show('factoryResult');
+    if(!A.S.me) return;
+    A.call('submitFactory',A.auth(),X.lv,X.prog).then(function(r){
+      X.progress=r.levels||X.progress;
+      var msg=r.newBest?(r.prevBest?'刷新紀錄！':'成績已記錄！'):'成績已記錄（沒有超過你的最佳紀錄 '+r.prevBest+' 分）';
+      if(r.energy>0) msg+='　全班雪橇能量 +'+r.energy;
+      $('frSave').textContent=msg;$('frSave').className='msg ok';
+      if(A.refresh) A.refresh().catch(function(){});
+    }).catch(function(e){$('frSave').textContent='成績沒有存到：'+A.errText(e);$('frSave').className='msg';});
+  }
+
+  /* ---------- 關卡選單 ---------- */
+  function unlocked(i){return i===0||(!!A.S.me&&!!X.progress[i]);}
+  function miniSvg(lv){
+    var v=lv.variants[0],R=v.grid.length,C=v.grid[0].length,s='';
+    v.grid.forEach(function(row,r){for(var c=0;c<row.length;c++){var ch=row[c];
+      s+='<rect x="'+c+'" y="'+r+'" width="1" height="1" fill="'+(ch==='#'?'#7e8fa8':ch==='B'?'#d6453d':ch==='T'?'#f4bd52':'#f3e3c3')+'" stroke="#fff" stroke-width=".06"/>';}});
+    s+='<circle cx="'+(v.start[1]+.5)+'" cy="'+(v.start[0]+.5)+'" r=".32" fill="#2e6a57"/>';
+    return '<svg viewBox="0 0 '+C+' '+R+'" style="width:100%;max-width:120px;height:auto">'+s+'</svg>';
+  }
+  function renderLevels(){
+    var box=$('fxLevels');box.innerHTML='';
+    var done=0,stars=0;
+    LV.forEach(function(lv,i){
+      var best=X.progress[i+1],open=unlocked(i);
+      if(best){done++;stars+=best.stars;}
+      var b=document.createElement('button');
+      b.className='pk-lv'+(open?'':' locked')+(best?' done':'');
+      b.innerHTML='<span class="pk-no">第 '+(i+1)+' 關</span><div class="fx-mini">'+miniSvg(lv)+'</div><b></b><span class="fx-tag"></span><span class="pk-st">'+(best?starText(best.stars):(open?'☆☆☆':'🔒'))+'</span><small></small>';
+      b.querySelector('b').textContent=lv.name;
+      b.querySelector('.fx-tag').textContent=lv.concept;
+      b.querySelector('small').textContent=best?('最佳 '+best.seconds+' 張卡・'+best.points+' 分'):(open?(lv.variants.length>1?lv.variants.length+' 條生產線':'1 條生產線'):(A.S.me?'先完成上一關':'登入後解鎖'));
+      b.addEventListener('click',function(){
+        if(!open){
+          if(!A.S.me){A.S.after=function(){loadProgress().then(function(){openLevel(i);});};A.openLogin();A.toast('登入後就能挑戰更多關卡');}
+          else A.toast('要先完成第 '+i+' 關');
+          return;
+        }
+        openLevel(i);
+      });
+      box.appendChild(b);
+    });
+    $('fxSummary').textContent=A.S.me?('已完成 '+done+' / '+LV.length+' 關・共 '+stars+' 顆星'):'還沒登入：可以先玩第 1 關，登入後成績才會記錄';
+  }
+  function loadProgress(){
+    if(!A.S.me){X.progress={};renderLevels();return Promise.resolve();}
+    $('fxSummary').textContent='讀取你的進度中…';
+    return A.call('getFactoryProgress',A.auth()).then(function(r){X.progress=r.levels||{};renderLevels();})
+      .catch(function(e){$('fxSummary').textContent='進度讀取失敗：'+A.errText(e);});
+  }
+  function openLevel(i){
+    stopRun();
+    var lv=LV[i];
+    X.lv=i;X.prog=load(i);X.cur={path:[],at:X.prog.length};
+    $('fxTitle').textContent='第 '+(i+1)+' 關　'+lv.name;
+    $('fxGoal').textContent=lv.concept+'・最少 '+lv.par+' 張卡就能三顆星';
+    $('fxHintBox').hidden=true;$('fxHintBox').textContent=lv.hint;
+    var lines=$('fxLines');lines.innerHTML='';
+    if(lv.variants.length>1){
+      lv.variants.forEach(function(v,vi){
+        var b=document.createElement('button');b.textContent='生產線 '+(vi+1);
+        b.addEventListener('click',function(){if(!X.running) drawWorld(vi);});
+        lines.appendChild(b);
+      });
+    }
+    lines.hidden=lv.variants.length<2;
+    $('fxSelect').hidden=true;$('fxGame').hidden=false;$('factoryView').scrollTop=0;
+    renderPalette();renderProg();drawWorld(0);
+  }
+  function backToLevels(){stopRun();$('fxGame').hidden=true;$('fxSelect').hidden=false;renderLevels();}
+
+  /* ---------- 按鈕 ---------- */
+  $('fxRun').addEventListener('click',startRun);
+  $('fxReset').addEventListener('click',function(){stopRun();mark();drawWorld(X.vi);});
+  $('fxClear').addEventListener('click',function(){
+    if(X.running||!X.prog.length) return;
+    A.ask('要把程式全部清空嗎？','清空').then(function(ok){if(ok){X.prog=[];X.cur={path:[],at:0};save();renderProg();}});
+  });
+  $('fxHint').addEventListener('click',function(){$('fxHintBox').hidden=!$('fxHintBox').hidden;layoutBoard();});
+  each($('fxSpeed').children,function(b,i){b.addEventListener('click',function(){X.speed=i;each($('fxSpeed').children,function(x,j){x.classList.toggle('on',j===i);});});});
+  $('fxBack').addEventListener('click',function(){stopRun();A.hide('factoryView');});
+  $('fxBack2').addEventListener('click',function(){stopRun();A.hide('factoryView');});
+  $('fxLevelsBtn').addEventListener('click',backToLevels);
+  $('fxToRank').addEventListener('click',function(){stopRun();if(window.RANK){A.hide('factoryView');window.RANK.open('factory');}});
+  $('frNext').addEventListener('click',function(){A.hide('factoryResult');if(unlocked(X.lv+1)) openLevel(X.lv+1);else backToLevels();});
+  $('frAgain').addEventListener('click',function(){A.hide('factoryResult');drawWorld(0);});
+  $('frMenu').addEventListener('click',function(){A.hide('factoryResult');backToLevels();});
+  $('frLogin').addEventListener('click',function(){A.hide('factoryResult');A.S.after=function(){loadProgress();};A.openLogin();});
+  window.addEventListener('resize',function(){if(!$('factoryView').hidden&&!$('fxGame').hidden) layoutBoard();});
+
+  window.FACTORY={
+    open:function(){A.show('factoryView');$('fxGame').hidden=true;$('fxSelect').hidden=false;$('factoryView').scrollTop=0;renderLevels();loadProgress();},
+    onLogin:function(){if(!$('factoryView').hidden) loadProgress();}
+  };
+  window.FACTORY_OK=true;
 })();
 </script>
 
