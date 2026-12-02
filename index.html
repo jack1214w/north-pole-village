@@ -30,6 +30,7 @@
     if(!window.TEACHER_OK) miss.push('教師後台');
     if(!window.MUSEUM_OK) miss.push('博物館');
     if(!window.FACTORY_OK) miss.push('精靈工廠');
+    if(!window.BGM_OK) miss.push('背景音樂');
     if(miss.length) bar('以下程式沒有啟動：'+miss.join('、'));
   },5000);
 })();
@@ -239,6 +240,15 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
 @keyframes fall{to{transform:translateY(160vh) rotate(var(--rot,20deg))}}
 .pj-badge{position:absolute;right:14px;top:-14px;background:var(--gold);color:#5a3a10;font-weight:800;font-size:16px;border-radius:99px;padding:4px 14px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 
+/* ---------- 背景音樂按鈕 ---------- */
+#bgmBtn{position:fixed;left:12px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:55;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(13,24,54,.62);color:rgba(255,255,255,.75);display:grid;place-items:center;padding:0;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent}
+#bgmBtn svg{width:22px;height:22px}
+#bgmBtn.on{background:linear-gradient(135deg,#d6453d,#b8322b);color:#fff;border-color:rgba(255,255,255,.6)}
+#bgmBtn.on svg{animation:bgmBob 1.6s ease-in-out infinite}
+#bgmBtn.wait{background:rgba(214,69,61,.55);color:#fff}
+@keyframes bgmBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){#bgmBtn.on svg{animation:none}}
+@media (max-width:600px){#bgmBtn{left:4px;width:36px;height:36px}#bgmBtn svg{width:19px;height:19px}}
 .toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);z-index:60;background:#1d2a44;color:#fff;padding:11px 20px;border-radius:99px;font-size:15px;opacity:0;pointer-events:none;transition:all .3s;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -515,7 +525,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
 </div>
 <div class="testTag" id="testTag" hidden>測試模式：所有小屋都打開</div>
 <div class="swipeHint" id="swipeHint" hidden>← 左右滑動看整個村莊 →</div>
-<div class="foot">北極村 v0.6 · 2026-12-02・網頁 1202-1152</div>
+<div class="foot">北極村 v0.6 · 2026-12-02・網頁 1202-1446</div>
 
 <!-- 使用者選單 -->
 <div class="pop" id="userMenu" hidden>
@@ -556,7 +566,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     <p class="msg" id="lgMsg"></p>
     <div class="lg-foot">
       <span><button class="link" id="lgSkip">先逛逛，等一下再登入</button><button class="link" id="lgTeacher">老師</button></span>
-      <span class="ver">版本 v0.6 · 2026-12-02・網頁 1202-1152</span>
+      <span class="ver">版本 v0.6 · 2026-12-02・網頁 1202-1446</span>
     </div>
   </div>
 </section>
@@ -3526,6 +3536,196 @@ window.FX=makeFX();
     onLogin:function(){if(!$('factoryView').hidden) loadProgress();}
   };
   window.FACTORY_OK=true;
+})();
+</script>
+
+<script>
+/* 背景音樂：預設關閉，按左下角按鈕開關，選擇記在這台裝置上。
+   依目前打開的畫面換歌：村莊用主題曲、遊戲和博物館用遊戲背景樂、平安夜追蹤站用平安夜。
+   歌曲結尾和下一輪開頭交叉淡入淡出，聽不出斷點。切到別的分頁或鎖螢幕就暫停。
+   對外公開 window.BGM */
+(function(){
+  var TRACKS={
+    village:{src:'audio/village.m4a',start:0,tail:3},
+    game:{src:'audio/game.m4a',start:0.35,tail:3.5},
+    eve:{src:'audio/eve.m4a',start:0.15,tail:5}
+  };
+  var GAME_VIEWS=['packView','factoryView','museumView','storyView'];
+  var EVE_VIEWS=['trackerView'];
+  var VOL=0.32, SWITCH_FADE=1.5, KEY='npv_bgm';
+
+  var on=false, waiting=false, ctx=null, master=null, voices=[], cur=null, timer=null, unlocked=false;
+  var btn=document.createElement('button');
+  btn.id='bgmBtn';btn.type='button';
+  document.body.appendChild(btn);
+
+  function pref(v){
+    try{ if(v===undefined) return localStorage.getItem(KEY)==='1'; localStorage.setItem(KEY,v?'1':'0'); }catch(e){}
+    return false;
+  }
+  function icon(){
+    var note='<path d="M9 17.5V5.5l10-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.6" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.6" fill="currentColor"/>';
+    var lit=on||waiting;
+    var slash=lit?'':'<path d="M3 3l18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
+    btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+note+slash+'</svg>';
+    btn.className=(on?'on':'')+(waiting?' wait':'');
+    btn.setAttribute('aria-label',lit?'背景音樂：開（按一下關閉）':'背景音樂：關（按一下打開）');
+    btn.title=lit?'關閉背景音樂':'打開背景音樂';
+  }
+
+  function visible(id){var el=document.getElementById(id);return !!(el&&!el.hidden);}
+  function wanted(){
+    var i;
+    for(i=0;i<EVE_VIEWS.length;i++) if(visible(EVE_VIEWS[i])) return 'eve';
+    for(i=0;i<GAME_VIEWS.length;i++) if(visible(GAME_VIEWS[i])) return 'game';
+    return 'village';
+  }
+
+  /* 音量用 Web Audio 控制（iPad／iPhone 不能用程式改 audio.volume） */
+  function ensureCtx(){
+    if(ctx||master===false) return;
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){master=false;return;}
+    try{
+      ctx=new AC();master=ctx.createGain();master.gain.value=VOL;master.connect(ctx.destination);
+      if(navigator.audioSession) navigator.audioSession.type='playback';
+    }catch(e){ctx=null;master=false;}
+  }
+  function makeVoice(){
+    var v={el:new Audio(),g:null,track:null,busy:false,stopT:0};
+    v.el.preload='auto';
+    v.el.setAttribute('playsinline','');
+    if(ctx&&master){
+      try{var srcNode=ctx.createMediaElementSource(v.el);v.g=ctx.createGain();v.g.gain.value=0;srcNode.connect(v.g);v.g.connect(master);}
+      catch(e){v.g=null;}
+    }
+    v.el.volume=v.g?1:0;
+    v.el.addEventListener('ended',function(){if(v===cur&&on) loopNow();});
+    voices.push(v);
+    return v;
+  }
+  function freeVoice(){
+    for(var i=0;i<voices.length;i++) if(!voices[i].busy) return voices[i];
+    return makeVoice();
+  }
+  /* 把音量從現在的值滑到 to，sec 秒 */
+  function ramp(v,to,sec){
+    if(v.g){
+      var t=ctx.currentTime,p=v.g.gain;
+      p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(to,t+Math.max(0.05,sec));
+    }else{
+      var from=v.el.volume,steps=Math.max(1,Math.round(sec*20)),k=0,goal=to*VOL;
+      clearInterval(v.fadeT);
+      v.fadeT=setInterval(function(){k++;v.el.volume=Math.max(0,Math.min(1,from+(goal-from)*k/steps));if(k>=steps) clearInterval(v.fadeT);},50);
+    }
+  }
+  function startVoice(name,fade){
+    var t=TRACKS[name],v=freeVoice();
+    clearTimeout(v.stopT);
+    v.busy=true;v.track=name;
+    if(v.el.getAttribute('data-src')!==t.src){v.el.src=t.src;v.el.setAttribute('data-src',t.src);}
+    if(v.g){v.g.gain.cancelScheduledValues(ctx.currentTime);v.g.gain.setValueAtTime(0,ctx.currentTime);}else v.el.volume=0;
+    try{v.el.currentTime=t.start;}catch(e){}
+    var p=v.el.play();
+    if(p&&p.catch) p.catch(function(){});
+    ramp(v,1,fade);
+    return v;
+  }
+  function stopVoice(v,fade){
+    if(!v) return;
+    ramp(v,0,fade);
+    clearTimeout(v.stopT);
+    v.stopT=setTimeout(function(){v.el.pause();v.busy=false;},fade*1000+120);
+  }
+  function loopNow(){
+    var old=cur,t=TRACKS[old.track];
+    cur=startVoice(old.track,t.tail);
+    stopVoice(old,t.tail);
+  }
+  function tick(){
+    if(!on||!cur) return;
+    var want=wanted();
+    if(want!==cur.track){var old=cur;cur=startVoice(want,SWITCH_FADE);stopVoice(old,SWITCH_FADE);return;}
+    var d=cur.el.duration,t=TRACKS[cur.track];
+    if(d&&isFinite(d)&&cur.el.currentTime>=d-t.tail) loopNow();
+  }
+
+  /* iPad／iPhone：每個播放器第一次播放都要在使用者按下的當下，先全部解鎖 */
+  function unlockAll(){
+    if(unlocked) return;
+    unlocked=true;
+    while(voices.length<3) makeVoice();
+    voices.forEach(function(v){
+      if(v.busy) return;
+      if(!v.el.getAttribute('data-src')){v.el.src=TRACKS.village.src;v.el.setAttribute('data-src',TRACKS.village.src);}
+      var p=v.el.play();
+      if(p&&p.then) p.then(function(){if(!v.busy) v.el.pause();},function(){});
+      else if(!v.busy) v.el.pause();
+    });
+  }
+
+  function turnOn(){
+    ensureCtx();
+    if(ctx&&ctx.state==='suspended') ctx.resume();
+    on=true;icon();
+    if(!cur){cur=startVoice(wanted(),SWITCH_FADE);}
+    unlockAll();
+    clearInterval(timer);timer=setInterval(tick,250);
+  }
+  function turnOff(){
+    on=false;icon();
+    clearInterval(timer);
+    voices.forEach(function(v){if(v.busy) stopVoice(v,0.6);});
+    cur=null;
+    setTimeout(function(){if(!on&&ctx&&ctx.suspend) ctx.suspend();},900);
+  }
+
+  btn.addEventListener('click',function(){
+    if(waiting){waiting=false;pref(false);icon();return;}
+    if(on){turnOff();pref(false);}
+    else{turnOn();pref(true);if(window.APP&&APP.toast) APP.toast('背景音樂開啟，再按一次可以關掉');}
+  });
+
+  /* 上次是開著的：等使用者在畫面上按第一下就開始播（瀏覽器規定不能自己出聲） */
+  if(pref()){
+    waiting=true;
+    var first=function(e){
+      document.removeEventListener('pointerdown',first,true);
+      document.removeEventListener('keydown',first,true);
+      if(!waiting) return;
+      if(btn.contains(e.target)) return;
+      waiting=false;
+      if(!on) turnOn();
+    };
+    document.addEventListener('pointerdown',first,true);
+    document.addEventListener('keydown',first,true);
+  }
+
+  /* 切到別的分頁、鎖螢幕：暫停；回來：繼續 */
+  document.addEventListener('visibilitychange',function(){
+    if(!on) return;
+    if(document.hidden){
+      voices.forEach(function(v){if(v.busy) v.el.pause();});
+      if(ctx&&ctx.suspend) ctx.suspend();
+    }else{
+      if(ctx&&ctx.resume) ctx.resume();
+      voices.forEach(function(v){if(v.busy){var p=v.el.play();if(p&&p.catch) p.catch(function(){});}});
+    }
+  });
+
+  icon();
+  window.BGM={
+    isOn:function(){return on;},
+    track:function(){return cur?cur.track:null;},
+    wanted:wanted,
+    state:function(){
+      return {ctx:ctx?ctx.state:'none',voices:voices.map(function(v){
+        return {track:v.track,busy:v.busy,paused:v.el.paused,time:Math.round(v.el.currentTime*10)/10,dur:Math.round((v.el.duration||0)*10)/10,gain:v.g?Math.round(v.g.gain.value*100)/100:v.el.volume};
+      })};
+    },
+    seekEnd:function(sec){if(cur&&cur.el.duration) cur.el.currentTime=cur.el.duration-(sec||6);}
+  };
+  window.BGM_OK=true;
 })();
 </script>
 
