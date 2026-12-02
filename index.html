@@ -25,6 +25,9 @@
     var miss=[];
     if(!window.SCENE_OK) miss.push('村莊畫面');
     if(!window.APP_MAIN_OK) miss.push('主程式');
+    if(!window.PACK_OK) miss.push('禮物打包站');
+    if(!window.RANK_OK) miss.push('排行榜');
+    if(!window.TEACHER_OK) miss.push('教師後台');
     if(miss.length) bar('以下程式沒有啟動：'+miss.join('、'));
   },5000);
 })();
@@ -155,7 +158,7 @@ label select,label input{display:block;width:100%;margin-top:5px;padding:11px 12
 .lg-body .btn.main{width:100%;margin-top:16px;padding:13px}
 .inviter{margin-top:14px;background:#eaf4ee;color:var(--pine-dark);border-radius:14px;padding:10px 14px;font-weight:700;font-size:15px}
 .login .msg{padding:0 24px}
-.lg-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 20px 14px}
+.lg-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 20px 14px;gap:8px}
 .ver{font-size:11px;color:#a39682}
 
 /* ---------- 祝福留言樹頁 ---------- */
@@ -237,6 +240,102 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
 .toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);z-index:60;background:#1d2a44;color:#fff;padding:11px 20px;border-radius:99px;font-size:15px;opacity:0;pointer-events:none;transition:all .3s;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+
+/* ---------- 禮物打包站 ---------- */
+.pk-intro{max-width:960px;margin:0 auto;padding:18px 20px 4px}
+.pk-levels{max-width:960px;margin:10px auto 0;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.pk-lv{border:0;background:#fff;border-radius:18px;padding:12px 10px 10px;box-shadow:0 6px 18px rgba(29,42,68,.1);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);min-height:200px;justify-content:space-between}
+.pk-lv b{font-size:15px}
+.pk-lv small{font-size:12px;color:var(--muted)}
+.pk-no{font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:99px;padding:2px 10px}
+.pk-st{color:#e0a43a;font-size:18px;letter-spacing:2px}
+.pk-lv.done{background:#fffaf0}
+.pk-lv.locked{opacity:.55}
+.pk-lv.locked .pk-no{background:#8b95ab}
+.pk-head{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto;padding:12px 16px 0}
+.pk-title{flex:1;min-width:0;display:flex;flex-direction:column}
+.pk-title b{font-size:18px}
+.pk-title span{font-size:12.5px;color:var(--muted)}
+.pk-time{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--red-dark);background:#fff;border-radius:14px;padding:4px 14px;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.pk-game{display:flex;gap:18px;max-width:1100px;margin:0 auto;padding:12px 16px 20px;align-items:flex-start}
+.pk-boardwrap{flex:1;min-width:0;display:flex;justify-content:center;background:#fff;border-radius:20px;padding:14px;box-shadow:0 6px 18px rgba(29,42,68,.08)}
+#pkBoard{display:block;touch-action:none;-webkit-user-select:none;user-select:none}
+#pkBoard .pk-placed{cursor:grab}
+.pk-side{width:300px;flex:none}
+.pk-left{font-weight:800;margin:0 0 8px}
+.pk-tray{display:flex;flex-wrap:wrap;gap:8px;min-height:60px;touch-action:none}
+.pk-piece{border:2px solid transparent;background:#fff;border-radius:12px;padding:6px;box-shadow:0 2px 8px rgba(0,0,0,.08);display:grid;place-items:center;touch-action:none}
+.pk-piece.on{border-color:var(--red);background:#fff4ef;transform:translateY(-2px)}
+.pk-ctrl{display:flex;gap:8px;margin-top:10px}
+.pk-ctrl .btn{flex:1;padding:10px 8px}
+#pkFloat{position:fixed;z-index:70;pointer-events:none;transform:translate(-50%,-50%) scale(1.6);opacity:.9}
+.result .if-body{text-align:center}
+.pr-stars{font-size:46px;color:#f4bd52;letter-spacing:6px;margin:4px 0 6px;text-shadow:0 2px 0 #c27c22}
+.result .sheet-btns{flex-wrap:wrap;justify-content:center}
+
+/* ---------- 排行榜 ---------- */
+.rk-wrap{max-width:960px;margin:0 auto;padding:16px 20px 0}
+.rk-energy{background:linear-gradient(135deg,#16285a,#2f4f86);color:#fff;border-radius:20px;padding:16px 20px;margin-bottom:14px}
+.rk-energy div:first-child{display:flex;justify-content:space-between;align-items:baseline;font-size:17px}
+.rk-energy span{font-weight:800;font-variant-numeric:tabular-nums}
+.rk-energy .bar{height:14px}
+.rk-energy .small{color:#c9d6f0;margin:4px 0 0}
+#rkGames{margin-bottom:10px}
+.rk-tabs{display:none!important}
+.rk-cols{display:flex;gap:16px}
+.rk-col{flex:1;min-width:0;background:#fff;border-radius:20px;padding:12px 14px;box-shadow:0 6px 18px rgba(29,42,68,.08)}
+.rk-col h3{margin:4px 4px 10px;font-size:17px;color:var(--red-dark)}
+.rk-col h3 span{font-size:13px;color:var(--muted);font-weight:600}
+.rk-row{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid #eef2f7}
+.rk-row.me{background:#fff4ef;border-radius:12px}
+.rk-medal{width:30px;height:30px;flex:none}
+.rk-no{width:30px;text-align:center;font-weight:800;color:var(--muted);flex:none}
+.rk-name{flex:1;min-width:0;display:flex;flex-direction:column}
+.rk-name b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-name span,.rk-pts span{font-size:12px;color:var(--muted)}
+.rk-pts{text-align:right;display:flex;flex-direction:column}
+.rk-gap{text-align:center;color:var(--muted)}
+
+/* ---------- 教師後台 ---------- */
+.tc-wrap{max-width:1000px;margin:0 auto;padding:14px 20px 0}
+.tc-warn{background:#fff3cd;color:#7a5a00;border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 12px}
+.tc-tabs{margin-bottom:14px}
+.tc-all{margin:10px 0 4px}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:12px}
+.tc-card{background:#fff;border-radius:18px;padding:10px;box-shadow:0 4px 14px rgba(29,42,68,.08)}
+.tc-card .wcard{margin:0;box-shadow:none}
+.tc-meta{font-size:12.5px;color:var(--muted);margin:8px 2px}
+.tc-acts{display:flex;gap:8px}
+.tc-acts .btn{flex:1;padding:8px}
+.tc-panel{background:#fff;border-radius:18px;padding:14px 18px;box-shadow:0 4px 14px rgba(29,42,68,.08);margin-bottom:14px}
+.tc-panel h3{margin:0 0 4px;font-size:17px}
+.tc-panel textarea{margin-top:5px}
+.tc-panel .btn{margin-top:10px}
+.tc-table{background:#fff;border-radius:18px;padding:10px 16px;box-shadow:0 4px 14px rgba(29,42,68,.08)}
+.tc-table h4{margin:14px 0 4px;color:var(--red-dark)}
+.tc-row{display:flex;align-items:center;gap:12px;padding:8px 2px;border-bottom:1px solid #eef2f7;flex-wrap:wrap}
+.tc-row b{min-width:5em}
+.tc-row.off{opacity:.5}
+.tc-sub{font-size:13px;color:var(--muted);flex:1;min-width:8em}
+.tc-code{font-size:12.5px;background:#eef2f7;border-radius:99px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.small-btn{padding:6px 14px!important;font-size:13px!important}
+.tc-station input{padding:8px 10px;border-radius:10px;border:1.5px solid #dccfb9;background:#fff}
+.tc-station input:first-child{flex:1;min-width:8em}
+.tc-set{background:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 4px 14px rgba(29,42,68,.06);margin-bottom:10px}
+.tc-set-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tc-set input,.tc-set textarea{display:block;width:100%;margin:6px 0;padding:9px 11px;border-radius:10px;border:1.5px solid #dccfb9;background:#fff}
+.switch{border:0;border-radius:99px;min-width:64px;padding:7px 14px;font-weight:800;background:#d5dbe6;color:#55617c}
+.switch.on{background:var(--pine);color:#fff}
+.ask .if-body{padding-top:22px}
+@media (max-width:820px){
+  .pk-game{flex-direction:column;align-items:stretch}
+  .pk-side{width:auto}
+  .pk-head .pk-title span{display:none}
+  .rk-tabs{display:flex!important;margin-bottom:10px}
+  .rk-cols{flex-direction:column}
+  .hide-narrow{display:none}
+}
+
 /* ---------- 窄螢幕 ---------- */
 @media (max-width:900px){
   .energy{width:210px}
@@ -307,11 +406,12 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
 </div>
 <div class="testTag" id="testTag" hidden>測試模式：所有小屋都打開</div>
 <div class="swipeHint" id="swipeHint" hidden>← 左右滑動看整個村莊 →</div>
-<div class="foot">北極村 v0.3 · 2026-12-02</div>
+<div class="foot">北極村 v0.4 · 2026-12-02</div>
 
 <!-- 使用者選單 -->
 <div class="pop" id="userMenu" hidden>
   <button id="mShare">分享給親友</button>
+  <button id="mTeacher">教師後台</button>
   <button id="mLogout">登出</button>
 </div>
 
@@ -346,8 +446,8 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
     </div>
     <p class="msg" id="lgMsg"></p>
     <div class="lg-foot">
-      <button class="link" id="lgSkip">先逛逛，等一下再登入</button>
-      <span class="ver">版本 v0.3 · 2026-12-02</span>
+      <span><button class="link" id="lgSkip">先逛逛，等一下再登入</button><button class="link" id="lgTeacher">老師</button></span>
+      <span class="ver">版本 v0.4 · 2026-12-02</span>
     </div>
   </div>
 </section>
@@ -456,6 +556,133 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
   <div class="pj-stage" id="pjStage"></div>
 </section>
 
+<!-- 禮物打包站 -->
+<section class="page" id="packView" hidden>
+  <div class="topbar">
+    <button class="btn ghost" id="pkBack">← 回村莊</button>
+    <h2>禮物打包站</h2>
+    <button class="btn ghost" id="pkToRank">排行榜</button>
+  </div>
+  <div id="pkSelect">
+    <div class="pk-intro">
+      <p class="tv-count">把禮物塞滿箱子！</p>
+      <p class="tv-sub">每個禮物都是五連塊，可以旋轉、可以翻面。箱子要剛好裝滿，不能留空格。越快完成星星越多，成績會變成全班的雪橇能量。</p>
+      <p class="small" id="pkSummary"></p>
+    </div>
+    <div class="pk-levels" id="pkLevels"></div>
+    <div class="spacer"></div>
+    <div class="bottombar"><button class="btn ghost" id="pkBack2">← 回村莊</button></div>
+  </div>
+  <div id="pkGame" hidden>
+    <div class="pk-head">
+      <button class="btn ghost" id="pkLevelsBtn">← 關卡</button>
+      <div class="pk-title"><b id="pkTitle"></b><span id="pkGoal"></span></div>
+      <div class="pk-time" id="pkTime">0:00</div>
+    </div>
+    <div class="pk-game">
+      <div class="pk-boardwrap" id="pkBoardWrap"><svg id="pkBoard" aria-label="箱子"></svg></div>
+      <div class="pk-side">
+        <p class="pk-left" id="pkLeft"></p>
+        <div class="pk-tray" id="pkTray"></div>
+        <p class="small" id="pkHand"></p>
+        <div class="pk-ctrl">
+          <button class="btn main" id="pkRot">↻ 旋轉</button>
+          <button class="btn main" id="pkFlip">⇋ 翻面</button>
+        </div>
+        <div class="pk-ctrl">
+          <button class="btn ghost" id="pkHint">提示<span id="pkHintN"></span></button>
+          <button class="btn ghost" id="pkReset">清空重來</button>
+        </div>
+        <p class="small">小技巧：把禮物直接拖進箱子；點箱子裡的禮物可以拿回來。電腦上可以按 R 旋轉、F 翻面。</p>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="pkFloat" hidden></div>
+
+<!-- 過關 -->
+<section class="overlay" id="packResult" hidden>
+  <div class="sheet result">
+    <div class="sheet-top"><h2 id="prTitle">完成！</h2></div>
+    <div class="if-body">
+      <p class="pr-stars" id="prStars">★★★</p>
+      <p id="prInfo"></p>
+      <p class="small" id="prSave"></p>
+      <button class="btn main" id="prLogin" hidden>登入記錄成績</button>
+    </div>
+    <div class="sheet-btns">
+      <button class="btn ghost" id="prMenu">關卡選單</button>
+      <button class="btn ghost" id="prAgain">再玩一次</button>
+      <button class="btn main" id="prNext">下一關</button>
+    </div>
+  </div>
+</section>
+
+<!-- 冰雕排行榜 -->
+<section class="page" id="rankView" hidden>
+  <div class="topbar">
+    <button class="btn ghost" id="rkBack">← 回村莊</button>
+    <h2>冰雕排行榜</h2>
+    <button class="btn ghost" id="rkPlay">去打包</button>
+  </div>
+  <div class="rk-wrap">
+    <div class="rk-energy">
+      <div><b>全班雪橇能量</b><span id="rkEnergy">--</span></div>
+      <div class="bar"><i id="rkEnergyBar"></i></div>
+      <p class="small">同學們玩遊戲累積的能量，會決定平安夜聖誕老人能飛到幾個國家。</p>
+    </div>
+    <div class="chips" id="rkGames"></div>
+    <div class="chips rk-tabs" id="rkTabs"><button data-side="s" class="on">學生排行</button><button data-side="g">親友排行</button></div>
+    <div class="rk-cols">
+      <div class="rk-col" id="rkStuBox"><h3>學生排行 <span id="rkStuN"></span></h3><div id="rkStudents"></div></div>
+      <div class="rk-col" id="rkGuestBox"><h3>親友排行 <span id="rkGuestN"></span></h3><div id="rkGuests"></div></div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="bottombar"><button class="btn ghost" id="rkBack2">← 回村莊</button></div>
+</section>
+
+<!-- 教師後台 -->
+<section class="overlay" id="tLoginView" hidden>
+  <div class="sheet">
+    <div class="sheet-top locked"><h2>教師後台</h2><p>請輸入教師密碼（在試算表「設定」工作表裡）</p></div>
+    <div class="lg-body">
+      <label>教師密碼<input id="tlPw" type="password" autocomplete="current-password"></label>
+      <p class="msg" id="tlMsg"></p>
+    </div>
+    <div class="sheet-btns"><button class="btn ghost" id="tlCancel">取消</button><button class="btn main" id="tlGo">登入</button></div>
+  </div>
+</section>
+<section class="page" id="teacherView" hidden>
+  <div class="topbar">
+    <button class="btn ghost" id="tvtBack">← 回村莊</button>
+    <h2>教師後台</h2>
+    <span><button class="btn ghost" id="tvtReload">重新整理</button> <button class="btn ghost" id="tvtLogout">登出</button></span>
+  </div>
+  <div class="tc-wrap">
+    <p class="tc-warn" id="tvtWarn" hidden>目前是測試模式：所有小屋都打開，開放日期暫時不生效。正式給學生用之前，請到「設定」關掉。</p>
+    <div class="chips tc-tabs" id="tvtTabs">
+      <button data-t="cards" class="on">祝福卡審核</button>
+      <button data-t="roster">學生名單</button>
+      <button data-t="guests">親友</button>
+      <button data-t="stations">小屋開放</button>
+      <button data-t="settings">設定</button>
+      <button data-t="scores">遊戲成績</button>
+    </div>
+    <div id="tvtBody"></div>
+    <p class="ver" id="tvtVer"></p>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<!-- 確認框 -->
+<section class="overlay" id="askView" hidden>
+  <div class="sheet ask">
+    <div class="if-body"><p id="askMsg"></p></div>
+    <div class="sheet-btns"><button class="btn ghost" id="askCancel">取消</button><button class="btn main" id="askOk">確定</button></div>
+  </div>
+</section>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -465,11 +692,11 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
 /* 取代 google.script.run：用 fetch 呼叫 Apps Script 的資料 API */
 (function(){
   var API_URL="https://script.google.com/macros/s/AKfycbw1heVHkJlsyZ7bgTrWeG5ERnvHWXSCyQS1Oc3qCocOXCUVyH_XsExXjbt9BFBDs31C/exec";
-  var FUNCS=["getBoot","loginStudent","joinGuest","getCards","postCard"];
+  var FUNCS=["getBoot","loginStudent","joinGuest","getCards","postCard","getPackProgress","submitPack","getRank","teacherLogin","teacherSetCards","teacherSetSetting","teacherSetStation","teacherSetGuest","teacherAddStudents","teacherRemoveStudent","teacherSetPassword"];
   function invoke(fn,args){
     if(window.MOCK_API){
       return new Promise(function(res,rej){setTimeout(function(){
-        try{var v=window[fn].apply(null,JSON.parse(JSON.stringify(args)));res(v===undefined?null:JSON.parse(JSON.stringify(v)));}catch(e){rej(e);}
+        try{if(typeof window.migrate_==="function") window.migrate_();var v=window[fn].apply(null,JSON.parse(JSON.stringify(args)));res(v===undefined?null:JSON.parse(JSON.stringify(v)));}catch(e){rej(e);}
       },250);});
     }
     return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:fn,args:args}),credentials:"omit",redirect:"follow"})
@@ -1043,6 +1270,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
   function hide(id){$(id).hidden=true;}
   function mmdd(ms){var d=new Date(ms+8*3600000);return (d.getUTCMonth()+1)+'/'+d.getUTCDate();}
   function charLen(s){return Array.from(s).length;}
+  function clsLabel(c){return /^\d+$/.test(c)?c+' 班':c;}
   var toastTimer=null;
   function toast(msg){
     var t=$('toast');t.textContent=msg;t.classList.add('show');
@@ -1121,7 +1349,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
   function updateUser(){
     var m=S.me,av=$('userAv');
     if(!m){av.className='av none';av.innerHTML=AV_NONE;$('userName').textContent='登入';$('userSub').textContent='學生／親友';}
-    else if(m.t==='s'){av.className='av';av.innerHTML=AV_ELF;$('userName').textContent=m.name;$('userSub').textContent=m.cls+' 班 · 分享給親友';}
+    else if(m.t==='s'){av.className='av';av.innerHTML=AV_ELF;$('userName').textContent=m.name;$('userSub').textContent=clsLabel(m.cls)+' · 分享給親友';}
     else{av.className='av g';av.innerHTML=AV_GUEST;$('userName').textContent=m.nick;$('userSub').textContent=m.inviter+'的親友';}
     $('mShare').hidden=!(m&&m.t==='s');
     $('fMe').hidden=!(m&&m.t==='s');
@@ -1137,7 +1365,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
   }
   function fillClasses(sel){
     sel.innerHTML='<option value="">選班級</option>';
-    (S.boot.classes||[]).forEach(function(c){var o=document.createElement('option');o.value=c.cls;o.textContent=c.cls+' 班';sel.appendChild(o);});
+    (S.boot.classes||[]).forEach(function(c){var o=document.createElement('option');o.value=c.cls;o.textContent=clsLabel(c.cls);sel.appendChild(o);});
   }
   function setTab(t){
     each($('lgTabs').children,function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t);});
@@ -1151,7 +1379,12 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
     S.me=me;store(me);updateUser();hide('loginView');
     toast(hello);
     if(!$('treeView').hidden) renderCards();
+    notifyLogin();
     if(S.after){var fn=S.after;S.after=null;fn();}
+  }
+  function notifyLogin(){
+    if(window.PACK) window.PACK.onLogin();
+    if(window.RANK) window.RANK.onLogin();
   }
   each($('lgTabs').children,function(b){b.addEventListener('click',function(){setTab(b.getAttribute('data-tab'));});});
   $('lgCls').addEventListener('change',function(){fillNames($('lgCls'),$('lgName'),'選自己的名字');});
@@ -1176,6 +1409,8 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
   });
   $('lgNick').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('lgGGo').click();}});
   $('lgSkip').addEventListener('click',function(){hide('loginView');});
+  $('lgTeacher').addEventListener('click',function(){if(window.TEACHER) window.TEACHER.open();});
+  $('mTeacher').addEventListener('click',function(){if(window.TEACHER) window.TEACHER.open();});
 
   /* ---------- 使用者選單、分享 ---------- */
   $('userBtn').addEventListener('click',function(e){
@@ -1187,6 +1422,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
   $('mLogout').addEventListener('click',function(){
     S.me=null;store(null);updateUser();hide('userMenu');
     if(!$('treeView').hidden) renderCards();
+    notifyLogin();
     toast('已經登出');
   });
   $('mShare').addEventListener('click',function(){
@@ -1217,7 +1453,7 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
   $('shClose').addEventListener('click',function(){hide('shareView');});
 
   /* ---------- 小屋 ---------- */
-  var READY={tree:true};
+  var READY={tree:true,pack:true,rank:true};
   function stationOf(id){return ((S.boot&&S.boot.stations)||[]).filter(function(s){return s.id===id;})[0];}
   function info(title,tag,desc,kind,note){
     $('ifTop').className='sheet-top'+(kind?' '+kind:'');
@@ -1228,6 +1464,8 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
     var st=stationOf(id),m=SC.meta(id),name=(st&&st.name)||SC.defaultName(id);
     if(!st||!st.open){info(name,m.tag+'　·　'+(st&&st.openAt?mmdd(st.openAt)+' 開放':'尚未開放'),m.desc,'locked','這間小屋還沒開放，到了開放日期就能進來。');return;}
     if(id==='tree'){openTree();return;}
+    if(id==='pack'&&window.PACK){window.PACK.open();return;}
+    if(id==='rank'&&window.RANK){window.RANK.open('pack');return;}
     if(!READY[id]){info(name,m.tag,m.desc,'build','精靈們正在努力蓋這間小屋，完成後就能進來玩！');return;}
   });
   $('ifClose').addEventListener('click',function(){hide('infoView');});
@@ -1300,7 +1538,8 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
     if(!S.me){S.after=openCompose;openLogin();toast('先登入才能寫祝福卡');return;}
     $('cpText').value='';$('cpMsg').textContent='';
     fillClasses($('cpCls'));fillNames($('cpCls'),$('cpName'),'選同學');
-    $('cpNote').hidden=S.me.t!=='g';
+    var rv=(S.boot&&S.boot.review)||{s:true,g:true};
+    $('cpNote').hidden=!(S.me.t==='g'?rv.g:rv.s);
     setTo('大家');setStyle(1);
     show('composeView');
     setTimeout(function(){try{$('cpText').focus();}catch(e){}},100);
@@ -1394,7 +1633,9 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
   $('pjExit').addEventListener('click',closeProj);
   document.addEventListener('keydown',function(e){
     if(e.key!=='Escape') return;
-    if(!$('projView').hidden) closeProj();
+    if(!$('askView').hidden) answerAsk(false);
+    else if(!$('tLoginView').hidden) hide('tLoginView');
+    else if(!$('projView').hidden) closeProj();
     else if(!$('composeView').hidden) hide('composeView');
     else if(!$('infoView').hidden) hide('infoView');
     else if(!$('shareView').hidden) hide('shareView');
@@ -1441,8 +1682,761 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
       $('lgGo').textContent='無法連線';$('lgGGo').textContent='無法連線';
     });
   }
+  /* ---------- 頁面內的確認框（取代 confirm） ---------- */
+  var askResolve=null;
+  function ask(msg,okText){
+    return new Promise(function(res){
+      askResolve=res;
+      $('askMsg').textContent=msg;$('askOk').textContent=okText||'確定';
+      show('askView');
+    });
+  }
+  function answerAsk(v){hide('askView');var r=askResolve;askResolve=null;if(r) r(v);}
+  $('askOk').addEventListener('click',function(){answerAsk(true);});
+  $('askCancel').addEventListener('click',function(){answerAsk(false);});
+
+  /* 給其他模組（打包站、排行榜、教師後台）用的共用工具 */
+  window.APP={
+    S:S,call:call,auth:auth,errText:errText,toast:toast,busy:busy,show:show,hide:hide,
+    cardEl:cardEl,openLogin:openLogin,ask:ask,clsLabel:clsLabel,
+    refresh:function(){return refresh();}
+  };
+
   start();
   window.APP_MAIN_OK=true;
+})();
+</script>
+
+<script>
+/* 禮物打包站關卡資料（由 tools/gen-levels.js 產生，每關都已驗證有解；請不要手動修改） */
+(function(){
+  window.PACK_LEVELS=[{"name":"小禮盒","shape":["#####","#####","#####"],"pieces":"LTY","solution":["LLLLT","LYTTT","YYYYT"],"star":[30,90]},{"name":"餅乾盒","shape":["#####","#####","#####","#####"],"pieces":"LPTV","solution":["LPTTT","LPPTV","LPPTV","LLVVV"],"star":[60,150]},{"name":"方形大禮盒","shape":["#####","#####","#####","#####","#####"],"pieces":"FNPUV","solution":["NNVVV","FNNNV","FFFPV","UFUPP","UUUPP"],"star":[60,180]},{"name":"聖誕樹","shape":["...#...","..###..",".#####.","..###..",".#####.","#######","...#..."],"pieces":"LPUWX","solution":["...X...","..XXX..",".UUXWW.","..UWW..",".UUWPP.","LLLLPPP","...L..."],"star":[120,300]},{"name":"聖誕襪","shape":["######.",".####..",".####..",".####..",".######",".######"],"pieces":"INPTYZ","solution":["NNYYYY.",".NNNY..",".PTTT..",".PPTZ..",".PPTZZZ",".IIIIIZ"],"star":[150,360]},{"name":"雪橇行李箱","shape":["######","######","######","######","######"],"pieces":"FNPUVX","solution":["NNNPPP","FFNNPP","VFFXUU","VFXXXU","VVVXUU"],"star":[180,420]},{"name":"大聖誕樹","shape":["...#....","...##...","..####..",".######.","..####..",".######.","########","..####.."],"pieces":"FLPTVWY","solution":["...L....","...LW...","..YLWW..",".YYLLWW.","..YTTT..",".FYVTPP.","FFFVTPPP","..FVVV.."],"star":[240,540]},{"name":"麋鹿的貨櫃","shape":["########","########","########","########","########"],"pieces":"FILNTUVY","solution":["FFIIIIIL","YFFNUUUL","YFTNUVUL","YYTNNVLL","YTTTNVVV"],"star":[300,660]},{"name":"禮物蝴蝶結","shape":["###..###","###..###","########","########","###..###","###..###"],"pieces":"ILNPTUYZ","solution":["ILN..UUU","ILN..UTU","ILNNTTTY","ILLNZZTY","IPP..ZYY","PPP..ZZY"],"star":[360,780]},{"name":"郵局包裹","shape":["#########","#########","#########","#########","#########"],"pieces":"FLNPTUVWZ","solution":["FNNNWWPPP","FFFNNWWPP","UFUTTTWZV","UUULTZZZV","LLLLTZVVV"],"star":[420,900]},{"name":"精靈倉庫","shape":["##########","##########","##########","##########","##########"],"pieces":"FILPTUVWXY","solution":["FIIIIILLLL","FFFWWTTTXL","VFPPWWTXXX","VPPPYWTUXU","VVVYYYYUUU"],"star":[540,1200]},{"name":"聖誕老人的大雪橇","shape":["##########","##########","##########","##########","##########","##########"],"pieces":"FILNPTUVWXYZ","solution":["FIIIIILVVV","FFFLLLLZZV","YFNNNUUUZV","YNNWTUXUZZ","YYWWTXXXPP","YWWTTTXPPP"],"star":[900,1800]}];
+})();
+</script>
+
+<script>
+/* 禮物打包站：把五連塊禮物塞滿箱子。對外公開 window.PACK */
+(function(){
+  var A=window.APP,LV=window.PACK_LEVELS||[];
+  function $(id){return document.getElementById(id);}
+  function each(list,fn){Array.prototype.forEach.call(list,fn);}
+
+  var SHAPES={
+    F:[[0,1],[0,2],[1,0],[1,1],[2,1]],I:[[0,0],[1,0],[2,0],[3,0],[4,0]],L:[[0,0],[1,0],[2,0],[3,0],[3,1]],
+    N:[[0,1],[1,1],[2,0],[2,1],[3,0]],P:[[0,0],[0,1],[1,0],[1,1],[2,0]],T:[[0,0],[0,1],[0,2],[1,1],[2,1]],
+    U:[[0,0],[0,2],[1,0],[1,1],[1,2]],V:[[0,0],[1,0],[2,0],[2,1],[2,2]],W:[[0,0],[1,0],[1,1],[2,1],[2,2]],
+    X:[[0,1],[1,0],[1,1],[1,2],[2,1]],Y:[[0,1],[1,0],[1,1],[2,1],[3,1]],Z:[[0,0],[0,1],[1,1],[2,1],[2,2]]
+  };
+  /* 顏色沿用「五連塊拼拼看」，學生比較熟悉 */
+  var COLOR={F:'#E2B98F',I:'#EFA3A6',L:'#CBC97A',N:'#A9E8A0',P:'#C2DE8A',T:'#93DDBC',U:'#80CFCB',V:'#97B9DE',W:'#A6A8EE',X:'#B99AE0',Y:'#C987D8',Z:'#DE97BF'};
+  var DARK={F:'#b9875a',I:'#c96f73',L:'#9c9a45',N:'#6fb766',P:'#8eae55',T:'#5aae8a',U:'#4c9f9b',V:'#6487b0',W:'#7275c4',X:'#8a69b5',Y:'#9d57ad',Z:'#b46590'};
+
+  function norm(c){
+    var r0=Math.min.apply(null,c.map(function(x){return x[0];})),c0=Math.min.apply(null,c.map(function(x){return x[1];}));
+    return c.map(function(x){return [x[0]-r0,x[1]-c0];}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
+  }
+  function key(c){return c.map(function(x){return x[0]+','+x[1];}).join(';');}
+  function rot(c){return norm(c.map(function(x){return [x[1],-x[0]];}));}
+  function flp(c){return norm(c.map(function(x){return [x[0],-x[1]];}));}
+  function anchorOf(c){
+    var cr=0,cc=0;c.forEach(function(x){cr+=x[0];cc+=x[1];});cr/=c.length;cc/=c.length;
+    var best=c[0],bd=1e9;
+    c.forEach(function(x){var d=(x[0]-cr)*(x[0]-cr)+(x[1]-cc)*(x[1]-cc);if(d<bd){bd=d;best=x;}});
+    return best;
+  }
+
+  /* ---------- 狀態 ---------- */
+  var PAD=.1;
+  var P={lv:0,shape:[],box:{},R:0,C:0,pieces:[],orient:{},placed:{},hand:null,grab:[0,0],hints:0,start:0,done:false,timer:null,progress:{},cell:40,drag:null,ghostAt:null};
+
+  function levelUnlocked(i){
+    if(i===0) return true;
+    if(!A.S.me) return false;
+    return !!P.progress[i];
+  }
+
+  /* ---------- 關卡選單 ---------- */
+  function miniSvg(shape,size){
+    var R=shape.length,C=shape[0].length,s='';
+    shape.forEach(function(row,r){for(var c=0;c<row.length;c++) if(row[c]==='#') s+='<rect x="'+c+'" y="'+r+'" width="1" height="1" fill="#e9cf9f" stroke="#c8ab78" stroke-width=".08"/>';});
+    return '<svg viewBox="-.2 -.2 '+(C+.4)+' '+(R+.4)+'" style="width:'+size+'px;height:'+Math.round(size*(R+.4)/(C+.4))+'px">'+s+'</svg>';
+  }
+  function starText(n){var s='';for(var i=0;i<3;i++) s+=i<n?'★':'☆';return s;}
+  function fmtTime(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+(sec%60<10?'0':'')+sec%60;}
+  function renderLevels(){
+    var box=$('pkLevels');box.innerHTML='';
+    var done=0,stars=0;
+    LV.forEach(function(lv,i){
+      var best=P.progress[i+1],open=levelUnlocked(i);
+      if(best){done++;stars+=best.stars;}
+      var b=document.createElement('button');
+      b.className='pk-lv'+(open?'':' locked')+(best?' done':'');
+      b.innerHTML='<span class="pk-no">第 '+(i+1)+' 關</span>'+miniSvg(lv.shape,96)+
+        '<b></b><span class="pk-st">'+(best?starText(best.stars):(open?'☆☆☆':'🔒'))+'</span><small></small>';
+      b.querySelector('b').textContent=lv.name;
+      b.querySelector('small').textContent=best?('最佳 '+fmtTime(best.seconds)+' · '+best.points+' 分'):(open?lv.pieces.length+' 個禮物':(A.S.me?'先完成上一關':'登入後解鎖'));
+      b.addEventListener('click',function(){
+        if(!open){
+          if(!A.S.me){A.S.after=function(){loadProgress().then(function(){startLevel(i);});};A.openLogin();A.toast('登入後就能挑戰更多關卡');}
+          else A.toast('要先完成第 '+i+' 關');
+          return;
+        }
+        startLevel(i);
+      });
+      box.appendChild(b);
+    });
+    $('pkSummary').textContent=A.S.me?('已完成 '+done+' / '+LV.length+' 關 · 共 '+stars+' 顆星'):'還沒登入：可以先玩第 1 關，登入後成績才會記錄';
+  }
+  function loadProgress(){
+    if(!A.S.me){P.progress={};renderLevels();return Promise.resolve();}
+    $('pkSummary').textContent='讀取你的進度中…';
+    return A.call('getPackProgress',A.auth()).then(function(r){P.progress=r.levels||{};renderLevels();})
+      .catch(function(e){$('pkSummary').textContent='進度讀取失敗：'+A.errText(e);});
+  }
+
+  /* ---------- 進入關卡 ---------- */
+  function startLevel(i){
+    var lv=LV[i];
+    P.lv=i;P.shape=lv.shape;P.R=lv.shape.length;P.C=lv.shape[0].length;P.box={};
+    lv.shape.forEach(function(row,r){for(var c=0;c<row.length;c++) if(row[c]==='#') P.box[r+','+c]=true;});
+    P.pieces=lv.pieces.split('');P.orient={};P.placed={};P.hand=null;P.hints=0;P.done=false;
+    P.pieces.forEach(function(l){P.orient[l]=norm(SHAPES[l]);});
+    $('pkTitle').textContent='第 '+(i+1)+' 關　'+lv.name;
+    $('pkGoal').textContent='★★★ '+fmtTime(lv.star[0])+' 內　★★ '+fmtTime(lv.star[1])+' 內　（每用一次提示少一顆星）';
+    $('pkHintN').textContent='';
+    $('pkSelect').hidden=true;$('pkGame').hidden=false;
+    $('packView').scrollTop=0;
+    P.start=Date.now();
+    clearInterval(P.timer);P.timer=setInterval(tickTimer,500);tickTimer();
+    layoutBoard();renderAll();
+  }
+  function tickTimer(){if(!P.done) $('pkTime').textContent=fmtTime((Date.now()-P.start)/1000);}
+  function backToLevels(){
+    clearInterval(P.timer);P.hand=null;
+    $('pkGame').hidden=true;$('pkSelect').hidden=false;renderLevels();
+  }
+
+  /* ---------- 盤面 ---------- */
+  function layoutBoard(){
+    var wrap=$('pkBoardWrap');if(!wrap||$('pkGame').hidden) return;
+    var w=wrap.clientWidth-36,h=Math.max(220,window.innerHeight-(window.innerWidth<820?360:230));
+    P.cell=Math.max(22,Math.min(84,Math.floor(Math.min(w/P.C,h/P.R))));
+    var svg=$('pkBoard');
+    /* 四周留一點邊，箱子的外框才不會被切掉 */
+    svg.setAttribute('viewBox',(-PAD)+' '+(-PAD)+' '+(P.C+2*PAD)+' '+(P.R+2*PAD));
+    svg.style.width=Math.round((P.C+2*PAD)*P.cell)+'px';svg.style.height=Math.round((P.R+2*PAD)*P.cell)+'px';
+  }
+  function cellsAt(l,r,c){
+    var o=P.orient[l],a=anchorOf(o);
+    return o.map(function(x){return [x[0]-a[0]+r+P.grab[0],x[1]-a[1]+c+P.grab[1]];});
+  }
+  function occupied(){
+    var m={};Object.keys(P.placed).forEach(function(l){P.placed[l].forEach(function(x){m[x[0]+','+x[1]]=l;});});return m;
+  }
+  function fits(cells){
+    var occ=occupied();
+    return cells.every(function(x){var k=x[0]+','+x[1];return P.box[k]&&!occ[k];});
+  }
+  function pieceSvg(l,cells,cls,extra){
+    var set={},s='';cells.forEach(function(x){set[x[0]+','+x[1]]=1;});
+    var col=COLOR[l],dk=DARK[l];
+    var an=anchorOf(norm(cells)),ar0=Math.min.apply(null,cells.map(function(x){return x[0];})),ac0=Math.min.apply(null,cells.map(function(x){return x[1];}));
+    var AR=an[0]+ar0,AC=an[1]+ac0;
+    cells.forEach(function(x){
+      var r=x[0],c=x[1];
+      s+='<rect x="'+c+'" y="'+r+'" width="1" height="1" fill="'+col+'"/>';
+    });
+    /* 緞帶：只畫在蝴蝶結那一格所在的行和列，看起來像包好的禮物 */
+    cells.forEach(function(x){
+      var r=x[0],c=x[1];
+      if(c===AC) s+='<rect x="'+(c+.42)+'" y="'+r+'" width=".16" height="1" fill="#fff" opacity=".9"/>';
+      if(r===AR) s+='<rect x="'+c+'" y="'+(r+.42)+'" width="1" height=".16" fill="#fff" opacity=".9"/>';
+    });
+    /* 外框：相鄰格不是同一塊才畫邊 */
+    var e='';
+    cells.forEach(function(x){
+      var r=x[0],c=x[1];
+      if(!set[(r-1)+','+c]) e+='M'+c+','+r+' h1 ';
+      if(!set[(r+1)+','+c]) e+='M'+c+','+(r+1)+' h1 ';
+      if(!set[r+','+(c-1)]) e+='M'+c+','+r+' v1 ';
+      if(!set[r+','+(c+1)]) e+='M'+(c+1)+','+r+' v1 ';
+    });
+    s+='<path d="'+e+'" stroke="'+dk+'" stroke-width=".09" stroke-linecap="round" fill="none"/>';
+    var a=anchorOf(norm(cells)),r0=Math.min.apply(null,cells.map(function(x){return x[0];})),c0=Math.min.apply(null,cells.map(function(x){return x[1];}));
+    var bx=a[1]+c0+.5,by=a[0]+r0+.5;
+    s+='<path d="M'+bx+','+by+' c-.28,-.32 -.42,-.08 -.3,.04 c.1,.1 .3,0 .3,-.04 c0,.04 .2,.14 .3,.04 c.12,-.12 -.02,-.36 -.3,-.04Z" fill="#fff"/><circle cx="'+bx+'" cy="'+by+'" r=".07" fill="#f4bd52"/>';
+    return '<g class="'+cls+'" data-l="'+l+'"'+(extra||'')+'>'+s+'</g>';
+  }
+  function renderBoard(){
+    var s='';
+    for(var r=0;r<P.R;r++) for(var c=0;c<P.C;c++){
+      if(P.box[r+','+c]) s+='<rect x="'+c+'" y="'+r+'" width="1" height="1" fill="#f3e3c3" stroke="#d6c096" stroke-width=".04"/>';
+    }
+    /* 箱子外框 */
+    var e='';
+    for(var r2=0;r2<P.R;r2++) for(var c2=0;c2<P.C;c2++){
+      if(!P.box[r2+','+c2]) continue;
+      if(!P.box[(r2-1)+','+c2]) e+='M'+c2+','+r2+' h1 ';
+      if(!P.box[(r2+1)+','+c2]) e+='M'+c2+','+(r2+1)+' h1 ';
+      if(!P.box[r2+','+(c2-1)]) e+='M'+c2+','+r2+' v1 ';
+      if(!P.box[r2+','+(c2+1)]) e+='M'+(c2+1)+','+r2+' v1 ';
+    }
+    s+='<path d="'+e+'" stroke="#a37b45" stroke-width=".1" stroke-linecap="round" fill="none"/>';
+    Object.keys(P.placed).forEach(function(l){s+=pieceSvg(l,P.placed[l],'pk-placed');});
+    if(P.ghostAt&&P.hand){
+      var cells=cellsAt(P.hand,P.ghostAt[0],P.ghostAt[1]),ok=fits(cells);
+      var g='';cells.forEach(function(x){g+='<rect x="'+x[1]+'" y="'+x[0]+'" width="1" height="1" fill="'+(ok?COLOR[P.hand]:'#ff8a80')+'" opacity="'+(ok?.65:.45)+'" stroke="'+(ok?DARK[P.hand]:'#d32f2f')+'" stroke-width=".06"/>';});
+      s+='<g style="pointer-events:none">'+g+'</g>';
+    }
+    $('pkBoard').innerHTML=s;
+  }
+  function trayPiece(l){
+    var o=P.orient[l],R=0,C=0;o.forEach(function(x){R=Math.max(R,x[0]+1);C=Math.max(C,x[1]+1);});
+    return '<svg viewBox="-.15 -.15 '+(C+.3)+' '+(R+.3)+'" style="width:'+Math.round((C+.3)*17)+'px;height:'+Math.round((R+.3)*17)+'px">'+pieceSvg(l,o,'')+'</svg>';
+  }
+  function renderTray(){
+    var box=$('pkTray');box.innerHTML='';
+    P.pieces.forEach(function(l){
+      if(P.placed[l]) return;
+      var b=document.createElement('button');
+      b.className='pk-piece'+(P.hand===l?' on':'');
+      b.setAttribute('data-l',l);b.setAttribute('aria-label','禮物 '+l);
+      b.innerHTML=trayPiece(l);
+      box.appendChild(b);
+    });
+    var left=P.pieces.filter(function(l){return !P.placed[l];}).length;
+    $('pkLeft').textContent=left?'還有 '+left+' 個禮物':'全部裝好了！';
+    $('pkRot').disabled=$('pkFlip').disabled=!P.hand;
+    $('pkHand').textContent=P.hand?'手上的禮物：可以旋轉或翻面，再點箱子放進去':'先點一個禮物（或直接拖進箱子）';
+  }
+  function renderAll(){renderBoard();renderTray();}
+
+  /* ---------- 操作 ---------- */
+  function select(l){P.hand=(P.hand===l?null:l);P.grab=[0,0];renderAll();}
+  function rotateHand(){if(!P.hand) return;P.orient[P.hand]=rot(P.orient[P.hand]);P.grab=[0,0];renderAll();}
+  function flipHand(){if(!P.hand) return;P.orient[P.hand]=flp(P.orient[P.hand]);P.grab=[0,0];renderAll();}
+  function tryPlace(r,c){
+    if(!P.hand||P.done) return false;
+    var cells=cellsAt(P.hand,r,c);
+    if(!fits(cells)) return false;
+    P.placed[P.hand]=cells;P.hand=null;P.grab=[0,0];P.ghostAt=null;
+    renderAll();
+    if(Object.keys(P.placed).length===P.pieces.length) finish();
+    return true;
+  }
+  function toCell(e){
+    var rc=$('pkBoard').getBoundingClientRect();
+    return [Math.floor((e.clientY-rc.top)/rc.height*(P.R+2*PAD)-PAD),Math.floor((e.clientX-rc.left)/rc.width*(P.C+2*PAD)-PAD)];
+  }
+  function pointCell(e){
+    var at=toCell(e);
+    if(at[0]<0||at[1]<0||at[0]>=P.R||at[1]>=P.C) return null;
+    return at;
+  }
+  function overBoard(e){var rc=$('pkBoard').getBoundingClientRect();return e.clientX>=rc.left-P.cell&&e.clientX<=rc.right+P.cell&&e.clientY>=rc.top-P.cell&&e.clientY<=rc.bottom+P.cell;}
+  function clampCell(e){return toCell(e);}
+  function floatShow(e){
+    var f=$('pkFloat');
+    if(!P.drag||!P.hand||overBoard(e)){f.hidden=true;return;}
+    if(f.getAttribute('data-l')!==P.hand+key(P.orient[P.hand])){f.innerHTML=trayPiece(P.hand);f.setAttribute('data-l',P.hand+key(P.orient[P.hand]));}
+    f.hidden=false;f.style.left=e.clientX+'px';f.style.top=e.clientY+'px';
+  }
+  function startDrag(e,fromBoard){
+    P.drag={x:e.clientX,y:e.clientY,moved:false,fromBoard:fromBoard};
+    window.addEventListener('pointermove',onMove);
+    window.addEventListener('pointerup',onUp);
+    window.addEventListener('pointercancel',onUp);
+  }
+  function onMove(e){
+    if(!P.drag) return;
+    if(Math.abs(e.clientX-P.drag.x)+Math.abs(e.clientY-P.drag.y)>6) P.drag.moved=true;
+    if(!P.drag.moved) return;
+    e.preventDefault();
+    var at=overBoard(e)?clampCell(e):null;
+    if(String(at)!==String(P.ghostAt)){P.ghostAt=at;renderBoard();}
+    floatShow(e);
+  }
+  function onUp(e){
+    window.removeEventListener('pointermove',onMove);
+    window.removeEventListener('pointerup',onUp);
+    window.removeEventListener('pointercancel',onUp);
+    var d=P.drag;P.drag=null;$('pkFloat').hidden=true;
+    if(!d) return;
+    if(d.moved&&overBoard(e)){
+      var at=clampCell(e);
+      if(!tryPlace(at[0],at[1])){P.ghostAt=null;P.grab=[0,0];renderAll();if(P.hand) A.toast('這裡放不下，換個位置或轉一轉');}
+    }else if(!d.moved&&d.fromBoard){
+      /* 點一下箱子裡的禮物：拿回手上 */
+      P.grab=[0,0];P.ghostAt=null;renderAll();
+    }else{P.ghostAt=null;P.grab=[0,0];renderAll();}
+  }
+  function bindBoard(){
+    var svg=$('pkBoard');
+    svg.addEventListener('pointerdown',function(e){
+      if(P.done) return;
+      var g=e.target.closest('.pk-placed');
+      if(g){
+        e.preventDefault();
+        var l=g.getAttribute('data-l'),at=pointCell(e),cells=P.placed[l];
+        delete P.placed[l];
+        P.hand=l;
+        /* 記住手指抓在哪一格，拖動時禮物才不會跳位置 */
+        var o=P.orient[l],a=anchorOf(o),r0=Math.min.apply(null,cells.map(function(x){return x[0];})),c0=Math.min.apply(null,cells.map(function(x){return x[1];}));
+        P.grab=at?[a[0]+r0-at[0],a[1]+c0-at[1]]:[0,0];
+        P.ghostAt=at;renderAll();
+        startDrag(e,true);
+        return;
+      }
+      if(P.hand){
+        var at2=pointCell(e);
+        if(at2&&!tryPlace(at2[0],at2[1])) A.toast('這裡放不下，換個位置或轉一轉');
+      }
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(P.drag||!P.hand||e.pointerType==='touch') return;
+      var at=pointCell(e);
+      if(String(at)!==String(P.ghostAt)){P.ghostAt=at;renderBoard();}
+    });
+    svg.addEventListener('pointerleave',function(){if(!P.drag&&P.ghostAt){P.ghostAt=null;renderBoard();}});
+    $('pkTray').addEventListener('pointerdown',function(e){
+      var b=e.target.closest('.pk-piece');if(!b||P.done) return;
+      e.preventDefault();
+      var l=b.getAttribute('data-l');
+      if(P.hand!==l){P.hand=l;P.grab=[0,0];renderAll();}
+      else if(e.pointerType!=='mouse'){/* 已選中的再點一下：保持選中，方便拖曳 */}
+      startDrag(e,false);
+    });
+  }
+
+  /* ---------- 提示、重來、完成 ---------- */
+  function hint(){
+    if(P.done) return;
+    var sol=LV[P.lv].solution,want={};
+    sol.forEach(function(row,r){row.split('').forEach(function(ch,c){if(ch!=='.') (want[ch]=want[ch]||[]).push([r,c]);});});
+    var target=null;
+    function sorted(c){return key(c.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];}));}
+    /* 找一個還沒放在正確位置的禮物 */
+    P.pieces.some(function(l){
+      if(!P.placed[l]||sorted(P.placed[l])!==sorted(want[l])){target=l;return true;}
+      return false;
+    });
+    if(!target) return;
+    var need={};want[target].forEach(function(x){need[x[0]+','+x[1]]=1;});
+    Object.keys(P.placed).forEach(function(l){
+      if(l===target||P.placed[l].some(function(x){return need[x[0]+','+x[1]];})) delete P.placed[l];
+    });
+    P.placed[target]=want[target].map(function(x){return x.slice();});
+    P.orient[target]=norm(want[target]);
+    P.hand=null;P.hints++;
+    $('pkHintN').textContent='（已用 '+P.hints+' 次）';
+    A.toast('精靈幫你放好了「'+target+'」形狀的禮物');
+    renderAll();
+    if(Object.keys(P.placed).length===P.pieces.length) finish();
+  }
+  function resetLevel(){
+    A.ask('要把箱子清空重來嗎？時間會繼續算。','清空').then(function(ok){
+      if(!ok) return;
+      P.placed={};P.hand=null;renderAll();
+    });
+  }
+  function finish(){
+    P.done=true;clearInterval(P.timer);
+    var lv=LV[P.lv],sec=Math.max(1,Math.round((Date.now()-P.start)/1000));
+    var stars=sec<=lv.star[0]?3:sec<=lv.star[1]?2:1;stars=Math.max(1,stars-P.hints);
+    var base=100+50*P.lv,pts=Math.round(base*[0,.4,.7,1][stars]);
+    $('pkTime').textContent=fmtTime(sec);
+    $('prStars').textContent=starText(stars);
+    $('prTitle').textContent=['','完成！','做得好！','太厲害了！'][stars];
+    $('prInfo').textContent='用時 '+fmtTime(sec)+(P.hints?'・用了 '+P.hints+' 次提示':'')+'・'+pts+' 分';
+    $('prNext').hidden=P.lv>=LV.length-1;
+    $('prSave').textContent=A.S.me?'正在把成績送到北極…':'登入後才會記錄成績和雪橇能量';
+    $('prSave').className='small';
+    $('prLogin').hidden=!!A.S.me;
+    $('prNext').disabled=!A.S.me&&P.lv>=0;
+    A.show('packResult');
+    if(!A.S.me) return;
+    var placements=Object.keys(P.placed).map(function(l){return {l:l,cells:P.placed[l]};});
+    A.call('submitPack',A.auth(),P.lv,placements,sec,P.hints).then(function(r){
+      P.progress=r.levels||P.progress;
+      var msg=r.newBest?(r.prevBest?'刷新紀錄！':'成績已記錄！'):'成績已記錄（沒有超過你的最佳紀錄 '+r.prevBest+' 分）';
+      if(r.energy>0) msg+='　全班雪橇能量 +'+r.energy;
+      $('prSave').textContent=msg;$('prSave').className='msg ok';
+      $('prNext').disabled=false;
+      if(A.refresh) A.refresh().catch(function(){});
+    }).catch(function(e){$('prSave').textContent='成績沒有存到：'+A.errText(e);$('prSave').className='msg';});
+  }
+
+  /* ---------- 綁定按鈕 ---------- */
+  $('pkBack').addEventListener('click',function(){clearInterval(P.timer);A.hide('packView');});
+  $('pkBack2').addEventListener('click',function(){clearInterval(P.timer);A.hide('packView');});
+  $('pkToRank').addEventListener('click',function(){if(window.RANK){A.hide('packView');window.RANK.open('pack');}});
+  $('pkLevelsBtn').addEventListener('click',backToLevels);
+  $('pkRot').addEventListener('click',rotateHand);
+  $('pkFlip').addEventListener('click',flipHand);
+  $('pkHint').addEventListener('click',hint);
+  $('pkReset').addEventListener('click',resetLevel);
+  $('prNext').addEventListener('click',function(){A.hide('packResult');if(levelUnlocked(P.lv+1)) startLevel(P.lv+1);else backToLevels();});
+  $('prAgain').addEventListener('click',function(){A.hide('packResult');startLevel(P.lv);});
+  $('prMenu').addEventListener('click',function(){A.hide('packResult');backToLevels();});
+  $('prLogin').addEventListener('click',function(){A.hide('packResult');A.S.after=function(){loadProgress();};A.openLogin();});
+  document.addEventListener('keydown',function(e){
+    if($('packView').hidden||$('pkGame').hidden||!$('packResult').hidden) return;
+    var k=e.key.toLowerCase();
+    if(k==='r'){e.preventDefault();rotateHand();}
+    else if(k==='f'){e.preventDefault();flipHand();}
+  });
+  window.addEventListener('resize',function(){if(!$('packView').hidden&&!$('pkGame').hidden){layoutBoard();}});
+  bindBoard();
+
+  window.PACK={
+    open:function(){
+      A.show('packView');$('pkGame').hidden=true;$('pkSelect').hidden=false;
+      $('packView').scrollTop=0;renderLevels();loadProgress();
+    },
+    onLogin:function(){if(!$('packView').hidden) loadProgress();}
+  };
+  window.PACK_OK=true;
+})();
+</script>
+
+<script>
+/* 冰雕排行榜：每個遊戲各自排行，學生和親友分開。對外公開 window.RANK */
+(function(){
+  var A=window.APP;
+  function $(id){return document.getElementById(id);}
+  function each(list,fn){Array.prototype.forEach.call(list,fn);}
+  var GAMES=[
+    {id:'pack',name:'禮物打包站',open:true},
+    {id:'factory',name:'精靈工廠',open:false},
+    {id:'post',name:'麋鹿郵局',open:false},
+    {id:'hangar',name:'雪橇航線中心',open:false}
+  ];
+  var R={game:'pack',side:'s',data:null};
+
+  function renderChips(){
+    var box=$('rkGames');box.innerHTML='';
+    GAMES.forEach(function(g){
+      var b=document.createElement('button');
+      b.textContent=g.name+(g.open?'':'（尚未開放）');
+      b.disabled=!g.open;
+      if(g.id===R.game) b.className='on';
+      b.addEventListener('click',function(){R.game=g.id;load();});
+      box.appendChild(b);
+    });
+  }
+  function medal(n){
+    if(n>3) return '<span class="rk-no">'+n+'</span>';
+    var col=['#f4bd52','#c9d3e0','#d99a6c'][n-1];
+    return '<svg class="rk-medal" viewBox="0 0 30 30"><path d="M9 1 L15 12 L21 1Z" fill="#d6453d"/><circle cx="15" cy="18" r="10" fill="'+col+'" stroke="#fff" stroke-width="2"/><text x="15" y="22.5" text-anchor="middle" font-size="12" font-weight="800" fill="#5a3a10">'+n+'</text></svg>';
+  }
+  function rowEl(r){
+    var d=document.createElement('div');
+    d.className='rk-row'+(r.me?' me':'');
+    d.innerHTML=medal(r.rank)+'<div class="rk-name"><b></b><span></span></div><div class="rk-pts"><b></b><span></span></div>';
+    d.querySelector('.rk-name b').textContent=r.name+(r.me?'（你）':'');
+    d.querySelector('.rk-name span').textContent=r.cls?(/^\d+$/.test(r.cls)?r.cls+' 班':r.cls):'';
+    d.querySelector('.rk-pts b').textContent=r.points+' 分';
+    d.querySelector('.rk-pts span').textContent='★ '+r.stars+'　'+r.levels+' 關';
+    return d;
+  }
+  function renderList(boxId,part,emptyText){
+    var box=$(boxId);box.innerHTML='';
+    if(!part||!part.top.length){box.innerHTML='<p class="empty"></p>';box.querySelector('p').textContent=emptyText;return;}
+    part.top.forEach(function(r){box.appendChild(rowEl(r));});
+    if(part.me&&part.me.rank>part.top.length){
+      var gap=document.createElement('div');gap.className='rk-gap';gap.textContent='⋯';box.appendChild(gap);
+      box.appendChild(rowEl(part.me));
+    }
+  }
+  function render(){
+    var d=R.data;if(!d) return;
+    renderList('rkStudents',d.students,'還沒有同學完成關卡，快去當第一名！');
+    renderList('rkGuests',d.guests,'還沒有親友上榜。');
+    $('rkStuN').textContent=d.students.total?'（'+d.students.total+' 人）':'';
+    $('rkGuestN').textContent=d.guests.total?'（'+d.guests.total+' 人）':'';
+    var b=A.S.boot;
+    if(b){
+      var total=b.energy.total||0,goal=b.energy.goal||10000;
+      $('rkEnergy').textContent=total.toLocaleString('en-US')+' / '+goal.toLocaleString('en-US');
+      $('rkEnergyBar').style.width=Math.min(100,total/goal*100).toFixed(1)+'%';
+    }
+    each($('rkTabs').children,function(t){t.classList.toggle('on',t.getAttribute('data-side')===R.side);});
+    $('rkStuBox').classList.toggle('hide-narrow',R.side!=='s');
+    $('rkGuestBox').classList.toggle('hide-narrow',R.side!=='g');
+  }
+  function load(){
+    renderChips();
+    $('rkStudents').innerHTML='<p class="empty">讀取中…</p>';$('rkGuests').innerHTML='';
+    return A.call('getRank',A.auth(),R.game).then(function(d){R.data=d;render();})
+      .catch(function(e){$('rkStudents').innerHTML='<p class="empty"></p>';$('rkStudents').querySelector('p').textContent='讀取失敗：'+A.errText(e);});
+  }
+  each($('rkTabs').children,function(t){t.addEventListener('click',function(){R.side=t.getAttribute('data-side');render();});});
+  $('rkBack').addEventListener('click',function(){A.hide('rankView');});
+  $('rkBack2').addEventListener('click',function(){A.hide('rankView');});
+  $('rkPlay').addEventListener('click',function(){A.hide('rankView');if(window.PACK) window.PACK.open();});
+
+  window.RANK={
+    open:function(game){
+      R.game=game||R.game;A.show('rankView');$('rankView').scrollTop=0;
+      if(A.refresh) A.refresh().then(render,function(){});
+      load();
+    },
+    onLogin:function(){if(!$('rankView').hidden) load();}
+  };
+  window.RANK_OK=true;
+})();
+</script>
+
+<script>
+/* 教師後台：審核祝福卡、名單、親友、小屋開放、設定、遊戲成績。對外公開 window.TEACHER */
+(function(){
+  var A=window.APP;
+  function $(id){return document.getElementById(id);}
+  function each(list,fn){Array.prototype.forEach.call(list,fn);}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls) e.className=cls;if(text!==undefined) e.textContent=text;return e;}
+  function btn(text,cls,fn){var b=el('button','btn '+(cls||'ghost'),text);b.addEventListener('click',fn);return b;}
+  var PWKEY='npv_tpw';
+  var T={pw:'',data:null,tab:'cards',cardFilter:'待審核'};
+  function savePw(v){try{if(v) sessionStorage.setItem(PWKEY,v);else sessionStorage.removeItem(PWKEY);}catch(e){}}
+  function loadPw(){try{return sessionStorage.getItem(PWKEY)||'';}catch(e){return '';}}
+  function dt(ms){if(!ms) return '';var d=new Date(ms+8*3600000);function p(n){return (n<10?'0':'')+n;}return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes());}
+  function clsLabel(c){return /^\d+$/.test(c)?c+' 班':c;}
+
+  /* 呼叫後台 API：成功就換成最新資料並重畫 */
+  function tcall(button,fn){
+    var args=Array.prototype.slice.call(arguments,2);
+    if(button) A.busy(button,true,'處理中…');
+    return A.call.apply(null,[fn,T.pw].concat(args)).then(function(d){
+      if(d&&d.settings){T.data=d;render();}
+      return d;
+    }).catch(function(e){A.toast(A.errText(e));throw e;})
+      .then(function(d){if(button&&button.isConnected) A.busy(button,false);return d;},function(e){if(button&&button.isConnected) A.busy(button,false);throw e;});
+  }
+
+  /* ---------- 登入 ---------- */
+  function open(){
+    A.hide('userMenu');
+    var pw=loadPw();
+    if(pw){T.pw=pw;enter(null,true);return;}
+    $('tlMsg').textContent='';$('tlPw').value='';A.show('tLoginView');
+    setTimeout(function(){try{$('tlPw').focus();}catch(e){}},100);
+  }
+  function enter(button,silent){
+    return A.call('teacherLogin',T.pw).then(function(d){
+      T.data=d;savePw(T.pw);A.hide('tLoginView');A.hide('loginView');A.show('teacherView');render();
+    }).catch(function(e){
+      savePw('');
+      if(silent){$('tlMsg').textContent='';A.show('tLoginView');}
+      else $('tlMsg').textContent=A.errText(e);
+    }).then(function(){if(button) A.busy(button,false);});
+  }
+  $('tlGo').addEventListener('click',function(){
+    var v=$('tlPw').value.trim();if(!v){$('tlMsg').textContent='請輸入教師密碼';return;}
+    T.pw=v;A.busy(this,true,'登入中…');enter(this,false);
+  });
+  $('tlPw').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('tlGo').click();}});
+  $('tlCancel').addEventListener('click',function(){A.hide('tLoginView');});
+  $('tvtBack').addEventListener('click',function(){A.hide('teacherView');});
+  $('tvtLogout').addEventListener('click',function(){savePw('');T.pw='';T.data=null;A.hide('teacherView');A.toast('已登出教師後台');});
+  $('tvtReload').addEventListener('click',function(){tcall(this,'teacherLogin').then(function(){A.toast('已更新');},function(){});});
+  each($('tvtTabs').children,function(b){b.addEventListener('click',function(){T.tab=b.getAttribute('data-t');render();});});
+
+  /* ---------- 畫面 ---------- */
+  function render(){
+    var d=T.data;if(!d) return;
+    var pending=d.cards.filter(function(c){return c.status==='待審核';}).length;
+    each($('tvtTabs').children,function(b){
+      b.classList.toggle('on',b.getAttribute('data-t')===T.tab);
+      if(b.getAttribute('data-t')==='cards') b.textContent='祝福卡審核'+(pending?'（'+pending+'）':'');
+    });
+    var test=d.settings.filter(function(s){return s.key==='全部開放（測試用）';})[0];
+    $('tvtWarn').hidden=!(test&&test.value==='開');
+    $('tvtVer').textContent='後端版本 '+d.version;
+    var box=$('tvtBody');box.innerHTML='';
+    ({cards:renderCards,roster:renderRoster,guests:renderGuests,stations:renderStations,settings:renderSettings,scores:renderScores})[T.tab](box,d);
+  }
+
+  function renderCards(box,d){
+    var filters=['待審核','公開','隱藏','全部'];
+    var chips=el('div','chips');
+    filters.forEach(function(f){
+      var n=f==='全部'?d.cards.length:d.cards.filter(function(c){return c.status===f;}).length;
+      var b=el('button',f===T.cardFilter?'on':'',f+'（'+n+'）');
+      b.addEventListener('click',function(){T.cardFilter=f;render();});
+      chips.appendChild(b);
+    });
+    box.appendChild(chips);
+    var list=d.cards.filter(function(c){return T.cardFilter==='全部'||c.status===T.cardFilter;});
+    if(T.cardFilter==='待審核'&&list.length>1){
+      var all=btn('全部通過（'+list.length+' 張）','main',function(){
+        var b=this;A.ask('確定讓這 '+list.length+' 張卡片全部公開嗎？','全部通過').then(function(ok){if(ok) tcall(b,'teacherSetCards',list.map(function(c){return c.id;}),'公開');});
+      });
+      all.classList.add('tc-all');box.appendChild(all);
+    }
+    if(!list.length){box.appendChild(el('p','empty',T.cardFilter==='待審核'?'目前沒有等待審核的卡片。':'沒有卡片。'));return;}
+    var grid=el('div','tc-cards');
+    list.forEach(function(c){
+      var wrap=el('div','tc-card');
+      var card=A.cardEl(c);
+      wrap.appendChild(card);
+      var meta=el('div','tc-meta',(c.fromType==='g'?'親友':'學生')+'・'+dt(c.t)+'・'+c.status);
+      wrap.appendChild(meta);
+      var acts=el('div','tc-acts');
+      if(c.status!=='公開') acts.appendChild(btn(c.status==='待審核'?'通過':'公開','main',function(){tcall(this,'teacherSetCards',[c.id],'公開');}));
+      if(c.status!=='隱藏') acts.appendChild(btn('隱藏','ghost',function(){tcall(this,'teacherSetCards',[c.id],'隱藏');}));
+      wrap.appendChild(acts);
+      grid.appendChild(wrap);
+    });
+    box.appendChild(grid);
+  }
+
+  function renderRoster(box,d){
+    var form=el('div','tc-panel');
+    form.appendChild(el('h3','','新增學生'));
+    form.appendChild(el('p','small','其他班級或學校的學生也可以加進來。班級可以寫數字（例如 405），或寫學校名稱（例如「鼓山國小」）。姓名一行一位，也可以用逗號分隔。'));
+    var row=el('div','two');
+    var l1=el('label','','班級');var cls=el('input');cls.setAttribute('list','tcClsList');cls.maxLength=20;l1.appendChild(cls);
+    var dl=el('datalist');dl.id='tcClsList';
+    var seen={};d.roster.forEach(function(s){if(!seen[s.cls]){seen[s.cls]=1;var o=el('option');o.value=s.cls;dl.appendChild(o);}});
+    l1.appendChild(dl);row.appendChild(l1);form.appendChild(row);
+    var l2=el('label','','姓名');var names=el('textarea');names.rows=3;names.placeholder='王小明\n李小華';l2.appendChild(names);form.appendChild(l2);
+    var msg=el('p','msg');
+    form.appendChild(btn('加入名單','main',function(){
+      var b=this;
+      tcall(b,'teacherAddStudents',cls.value,names.value).then(function(r){
+        var res=r.result||{added:[],skipped:[]};
+        A.toast('已加入 '+res.added.length+' 位'+(res.skipped.length?'，略過 '+res.skipped.length+' 位':''));
+        T.lastAdd=res;render();
+      },function(){});
+    }));
+    if(T.lastAdd){
+      var t='上次新增：'+(T.lastAdd.added.join('、')||'無');
+      if(T.lastAdd.skipped.length) t+='　略過：'+T.lastAdd.skipped.join('、');
+      msg.textContent=t;msg.className='msg ok';T.lastAdd=null;
+    }
+    form.appendChild(msg);
+    box.appendChild(form);
+
+    var tbl=el('div','tc-table');
+    tbl.appendChild(el('p','small','共 '+d.roster.length+' 位學生。分享碼由系統自動產生，學生的分享連結會用到。'));
+    var by={},order=[];
+    d.roster.forEach(function(s){if(!by[s.cls]){by[s.cls]=[];order.push(s.cls);}by[s.cls].push(s);});
+    order.sort();
+    order.forEach(function(c){
+      tbl.appendChild(el('h4','',clsLabel(c)+'（'+by[c].length+' 人）'));
+      by[c].forEach(function(s){
+        var r=el('div','tc-row');
+        r.appendChild(el('b','',s.name));
+        r.appendChild(el('span','tc-code',s.code||'—'));
+        r.appendChild(el('span','tc-sub','打包站 '+s.packLevels+'/'+d.packCount+' 關・★'+s.packStars+'・'+s.packPoints+' 分'));
+        r.appendChild(btn('移除','ghost small-btn',function(){
+          var b=this;A.ask('要把「'+clsLabel(s.cls)+' '+s.name+'」從名單移除嗎？已經寫的卡片和成績會保留，但他就不能再登入了。','移除').then(function(ok){if(ok) tcall(b,'teacherRemoveStudent',s.cls,s.name);});
+        }));
+        tbl.appendChild(r);
+      });
+    });
+    box.appendChild(tbl);
+  }
+
+  function renderGuests(box,d){
+    if(!d.guests.length){box.appendChild(el('p','empty','還沒有親友加入。學生可以從右上角的名牌選「分享給親友」。'));return;}
+    var tbl=el('div','tc-table');
+    tbl.appendChild(el('p','small','共 '+d.guests.length+' 位親友。停用後，他就不能再寫卡片或玩遊戲。'));
+    d.guests.forEach(function(g){
+      var r=el('div','tc-row'+(g.status==='停用'?' off':''));
+      r.appendChild(el('b','',g.nick));
+      r.appendChild(el('span','tc-sub',clsLabel(g.inviter.split(' ')[0])+' '+(g.inviter.split(' ')[1]||'')+' 邀請・'+dt(g.t)));
+      r.appendChild(el('span','tc-code',g.status));
+      r.appendChild(btn(g.status==='停用'?'恢復':'停用','ghost small-btn',function(){tcall(this,'teacherSetGuest',g.id,g.status==='停用'?'正常':'停用');}));
+      tbl.appendChild(r);
+    });
+    box.appendChild(tbl);
+  }
+
+  function renderStations(box,d){
+    var test=d.settings.filter(function(s){return s.key==='全部開放（測試用）';})[0];
+    box.appendChild(el('p','small','到了開放日期（台灣時間凌晨 0 點）小屋就會自動打開。'+(test&&test.value==='開'?'目前是測試模式，所有小屋都打開，日期暫時不生效。':'')));
+    var now=Date.now();
+    d.stations.forEach(function(s){
+      var r=el('div','tc-row tc-station');
+      var name=el('input');name.value=s.name;name.maxLength=12;
+      var date=el('input');date.type='date';date.value=s.date;
+      var openAt=s.date?Date.parse(s.date+'T00:00:00+08:00'):0;
+      r.appendChild(name);r.appendChild(date);
+      r.appendChild(el('span','tc-code',openAt&&now>=openAt?'已開放':'未開放'));
+      r.appendChild(btn('儲存','main small-btn',function(){tcall(this,'teacherSetStation',s.id,date.value,name.value).then(function(){A.toast('已儲存「'+name.value+'」');},function(){});}));
+      box.appendChild(r);
+    });
+  }
+
+  function renderSettings(box,d){
+    var TOGGLE={'全部開放（測試用）':'測試模式（所有小屋都打開）','學生卡片要審核':'學生的祝福卡要審核','親友卡片要審核':'親友的祝福卡要審核','親友加入':'讓新的親友加入'};
+    d.settings.forEach(function(s){
+      var r=el('div','tc-set');
+      var head=el('div','tc-set-head');
+      head.appendChild(el('b','',TOGGLE[s.key]||s.key));
+      r.appendChild(head);
+      r.appendChild(el('p','small',s.note));
+      if(TOGGLE[s.key]){
+        var on=s.value==='開';
+        var sw=el('button','switch'+(on?' on':''),on?'開':'關');
+        sw.addEventListener('click',function(){tcall(sw,'teacherSetSetting',s.key,on?'關':'開').then(function(){A.toast((TOGGLE[s.key])+'：'+(on?'關':'開'));},function(){});});
+        head.appendChild(sw);
+      }else{
+        var input;
+        if(s.key==='不雅字詞'){input=el('textarea');input.rows=3;}
+        else{input=el('input');if(s.key==='每人每天卡片上限'||s.key==='能量目標') input.type='number';}
+        input.value=s.value;
+        r.appendChild(input);
+        r.appendChild(btn('儲存','main small-btn',function(){tcall(this,'teacherSetSetting',s.key,input.value).then(function(){A.toast('已儲存');},function(){});}));
+      }
+      box.appendChild(r);
+    });
+    var pw=el('div','tc-set');
+    pw.appendChild(el('b','','修改教師密碼'));
+    var p1=el('input');p1.type='password';p1.placeholder='新密碼（至少 4 個字）';
+    var p2=el('input');p2.type='password';p2.placeholder='再輸入一次';
+    pw.appendChild(p1);pw.appendChild(p2);
+    pw.appendChild(btn('修改密碼','main small-btn',function(){
+      if(p1.value!==p2.value){A.toast('兩次輸入的密碼不一樣');return;}
+      var b=this,nv=p1.value;
+      tcall(b,'teacherSetPassword',nv).then(function(){T.pw=nv;savePw(nv);p1.value=p2.value='';A.toast('密碼已修改');},function(){});
+    }));
+    box.appendChild(pw);
+  }
+
+  function renderScores(box,d){
+    var e=d.energy;
+    var top=el('div','tc-panel');
+    top.appendChild(el('h3','','全班雪橇能量　'+e.total.toLocaleString('en-US')+' / '+e.goal.toLocaleString('en-US')));
+    top.appendChild(el('p','small','只有學生的成績會加到全班能量；同一關重玩，只有超過自己最佳成績的部分才會加。'));
+    box.appendChild(top);
+    var list=d.roster.slice().sort(function(a,b){return b.packPoints-a.packPoints||b.packStars-a.packStars;});
+    var tbl=el('div','tc-table');
+    tbl.appendChild(el('h4','','禮物打包站・學生（共 '+d.packCount+' 關）'));
+    list.forEach(function(s){
+      var r=el('div','tc-row');
+      r.appendChild(el('b','',s.name));
+      r.appendChild(el('span','tc-sub',clsLabel(s.cls)));
+      r.appendChild(el('span','tc-code',s.packLevels+' 關'));
+      r.appendChild(el('span','tc-sub','★'+s.packStars+'・'+s.packPoints+' 分'));
+      tbl.appendChild(r);
+    });
+    var g=d.rank.guests.top;
+    tbl.appendChild(el('h4','','禮物打包站・親友'));
+    if(!g.length) tbl.appendChild(el('p','small','還沒有親友完成關卡。'));
+    g.forEach(function(x){
+      var r=el('div','tc-row');
+      r.appendChild(el('b','',x.name));
+      r.appendChild(el('span','tc-code',x.levels+' 關'));
+      r.appendChild(el('span','tc-sub','★'+x.stars+'・'+x.points+' 分'));
+      tbl.appendChild(r);
+    });
+    box.appendChild(tbl);
+  }
+
+  window.TEACHER={open:open};
+  window.TEACHER_OK=true;
 })();
 </script>
 
