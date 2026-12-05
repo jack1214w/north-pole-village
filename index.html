@@ -30,6 +30,7 @@
     if(!window.TEACHER_OK) miss.push('教師後台');
     if(!window.MUSEUM_OK) miss.push('博物館');
     if(!window.FACTORY_OK) miss.push('精靈工廠');
+    if(!window.POST_OK) miss.push('麋鹿郵局');
     if(!window.BGM_OK) miss.push('背景音樂');
     if(miss.length) bar('以下程式沒有啟動：'+miss.join('、'));
   },5000);
@@ -240,6 +241,74 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
 @keyframes fall{to{transform:translateY(160vh) rotate(var(--rot,20deg))}}
 .pj-badge{position:absolute;right:14px;top:-14px;background:var(--gold);color:#5a3a10;font-weight:800;font-size:16px;border-radius:99px;padding:4px 14px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 
+/* ---------- 麋鹿郵局 ---------- */
+.pt-hints{max-width:1100px;margin:0 auto}
+.pt-hints .pt-hint{margin-top:8px}
+.pt-game{display:flex;gap:18px;max-width:1100px;margin:0 auto;padding:12px 16px 24px;align-items:flex-start}
+.pt-letter{flex:1;min-width:0;position:relative;background:#fffaf2;border-radius:20px;padding:16px 18px 18px;box-shadow:0 6px 18px rgba(29,42,68,.1);background-image:repeating-linear-gradient(135deg,#d6453d 0 10px,#fffaf2 10px 20px,#2f4d7a 20px 30px,#fffaf2 30px 40px);background-size:100% 8px;background-repeat:no-repeat}
+.pt-stamp{position:absolute;right:16px;top:20px;width:46px;height:56px;border-radius:4px;background:#d6453d;border:3px dashed #fffaf2;outline:2px solid #d6453d;transform:rotate(5deg)}
+.pt-stamp:after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;background:#fffaf2;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.pt-from{margin:10px 64px 6px 0;font-size:13px;color:var(--muted);font-weight:700}
+.pt-intro{margin:0 64px 10px 0;line-height:1.7;font-size:15.5px}
+.pt-h{margin:12px 0 6px;font-weight:800;font-size:13.5px;color:var(--muted);letter-spacing:.04em}
+.pt-ex{background:#f2ece0;border-radius:14px;padding:4px 12px 10px}
+.pt-exrow{display:flex;flex-wrap:wrap;gap:8px 18px}
+.pt-exitem{display:flex;align-items:center;gap:6px}
+.pt-arrow{color:#a8322d;font-weight:800}
+.pt-plain{font-size:18px;color:var(--pine)}
+.pt-cipher{display:flex;flex-wrap:wrap;gap:10px}
+.pt-col{display:flex;flex-direction:column;align-items:center;gap:3px}
+.pt-idx{font-size:11px;color:var(--muted);font-weight:700}
+.pt-tok{min-width:44px;min-height:44px;padding:4px 8px;border-radius:10px;background:#fff;border:2px solid #e7d6bb;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#1d2a44;box-sizing:border-box}
+.pt-tok.pt-num,.pt-tok.pt-txt{color:#a8322d;font-variant-numeric:tabular-nums}
+.pt-tok.pt-seq{font-size:16px;color:#2f4d7a;white-space:nowrap}
+.pt-tok.pt-expr{font-size:19px;white-space:nowrap}
+.pt-tok.pt-bulb{background:#1d2a44;border-color:#1d2a44;padding:4px 6px}
+.pt-bulbs{width:92px;height:auto;display:block}
+.pt-tok.pt-pig{padding:2px}
+.pt-cipher.line .pt-tok{font-size:24px;min-width:48px}
+.pt-slots{display:flex;flex-wrap:wrap;gap:8px}
+.pt-slots.shake{animation:fxShake .4s 2}
+.pt-slot{width:50px;height:54px;border-radius:12px;border:2.5px dashed #c9bfae;background:#fff;font-size:26px;font-weight:800;color:var(--pine);padding:0}
+.pt-slot.full{border-style:solid;border-color:var(--pine);background:#eaf4ee}
+.pt-msg{min-height:1.4em;margin:10px 0 0;font-weight:700}
+.pt-msg.bad{color:#b3261e}
+.pt-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.pt-acts .btn.main{margin-left:auto;font-size:16px;padding:11px 26px}
+.pt-acts .btn:disabled{opacity:.45}
+.pt-side{width:400px;flex:none;background:#fff;border-radius:20px;padding:6px 14px 14px;box-shadow:0 6px 18px rgba(29,42,68,.08)}
+.pt-table{display:grid;gap:4px}
+.pt-cell{background:#f6f9fc;border-radius:8px;padding:3px 2px 4px;text-align:center;position:relative;min-height:38px;display:flex;flex-direction:column;justify-content:center}
+.pt-cell small{font-size:10.5px;color:var(--muted);font-weight:700;line-height:1}
+.pt-cell b{font-size:19px;line-height:1.2}
+.pt-hd{display:flex;align-items:center;justify-content:center;font-weight:800;color:#a8322d;font-size:15px}
+.pt-note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.pt-ring svg{width:100%;max-width:300px;display:block;margin:0 auto}
+.pt-pigkey{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.pt-pigkey .pt-note{text-align:center;margin:0 0 6px}
+.pt-piggrid{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
+.pt-pigcell{display:flex;align-items:center;justify-content:center;position:relative;font-size:19px}
+.pt-pigcell.bb{border-bottom:3px solid #1d2a44}
+.pt-pigcell.br{border-right:3px solid #1d2a44}
+.pt-dot{position:absolute;right:6px;bottom:5px;width:7px;height:7px;border-radius:50%;background:#d6453d}
+.pt-eqs{background:#fff8e6;border-radius:12px;padding:2px 12px 10px;margin-bottom:10px}
+.pt-eq{font-size:20px;font-weight:800;margin:4px 0;letter-spacing:.04em}
+.pt-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+.pt-k{height:44px;border:0;border-radius:10px;background:#2f4d7a;color:#fff;font-size:20px;font-weight:800;padding:0;box-shadow:0 3px 0 #1d3254}
+.pt-k:active{transform:translateY(2px);box-shadow:0 1px 0 #1d3254}
+.pt-k:disabled{opacity:.25;box-shadow:none}
+.pt-answer{font-size:26px;font-weight:800;color:var(--pine);margin:0 0 6px;letter-spacing:.08em}
+@media (max-width:860px){
+  .pt-game{flex-direction:column;align-items:stretch}
+  .pt-side{width:auto}
+}
+@media (max-width:600px){
+  .pt-letter{padding:14px 12px}
+  .pt-intro,.pt-from{margin-right:52px}
+  .pt-stamp{width:38px;height:46px;right:10px}
+  .pt-slot{width:42px;height:48px;font-size:22px}
+  .pt-tok{min-width:40px;min-height:40px;font-size:18px}
+}
 /* ---------- 背景音樂按鈕 ---------- */
 #bgmBtn{position:fixed;left:12px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:55;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(13,24,54,.62);color:rgba(255,255,255,.75);display:grid;place-items:center;padding:0;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent}
 #bgmBtn svg{width:22px;height:22px}
@@ -525,7 +594,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
 </div>
 <div class="testTag" id="testTag" hidden>測試模式：所有小屋都打開</div>
 <div class="swipeHint" id="swipeHint" hidden>← 左右滑動看整個村莊 →</div>
-<div class="foot">北極村 v0.7 · 2026-12-05・網頁 1205-0849</div>
+<div class="foot">北極村 v0.8 · 2026-12-05・網頁 1205-0906</div>
 
 <!-- 使用者選單 -->
 <div class="pop" id="userMenu" hidden>
@@ -566,7 +635,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     <p class="msg" id="lgMsg"></p>
     <div class="lg-foot">
       <span><button class="link" id="lgSkip">先逛逛，等一下再登入</button><button class="link" id="lgTeacher">老師</button></span>
-      <span class="ver">版本 v0.7 · 2026-12-05・網頁 1205-0849</span>
+      <span class="ver">版本 v0.8 · 2026-12-05・網頁 1205-0906</span>
     </div>
   </div>
 </section>
@@ -897,6 +966,73 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   </div>
 </section>
 
+<!-- 麋鹿郵局 -->
+<section class="page" id="postView" hidden>
+  <div class="topbar">
+    <button class="btn ghost" id="ptBack">← 回村莊</button>
+    <h2>麋鹿郵局</h2>
+    <button class="btn ghost" id="ptToRank">排行榜</button>
+  </div>
+  <div id="ptSelect">
+    <div class="pk-intro">
+      <p class="tv-count">幫郵差麋鹿破解密碼信！</p>
+      <p class="tv-sub">北極郵局收到好多加密的信，郵差麋鹿看不懂，信就送不出去了。每封信都藏著一種規律：仔細觀察例子和密碼本，找出規則，把信解開。不看提示就解開，可以拿到三顆星！</p>
+      <p class="small" id="ptSummary"></p>
+    </div>
+    <div class="pk-levels" id="ptLevels"></div>
+    <div class="spacer"></div>
+    <div class="bottombar"><button class="btn ghost" id="ptBack2">← 回村莊</button></div>
+  </div>
+  <div id="ptGame" hidden>
+    <div class="pk-head">
+      <button class="btn ghost" id="ptLevelsBtn">← 關卡</button>
+      <div class="pk-title"><b id="ptTitle"></b><span id="ptGoal"></span></div>
+      <button class="btn ghost" id="ptHint">提示</button>
+    </div>
+    <div class="pt-hints" id="ptHints"></div>
+    <div class="pt-game">
+      <div class="pt-letter">
+        <div class="pt-stamp" aria-hidden="true"></div>
+        <p class="pt-from" id="ptFrom"></p>
+        <p class="pt-intro" id="ptIntro"></p>
+        <div class="pt-ex" id="ptEx"></div>
+        <p class="pt-h">密碼信</p>
+        <div class="pt-cipher" id="ptCipher"></div>
+        <p class="pt-h" id="ptSlotsH">你解出來的答案（點格子可以清掉）</p>
+        <div class="pt-slots" id="ptSlots"></div>
+        <p class="pt-msg" id="ptMsg"></p>
+        <div class="pt-acts">
+          <button class="btn ghost" id="ptBackspace">⌫ 退一格</button>
+          <button class="btn ghost" id="ptClear">清除</button>
+          <button class="btn main" id="ptSubmit">送出答案</button>
+        </div>
+      </div>
+      <div class="pt-side">
+        <p class="pt-h" id="ptKeyH">密碼本</p>
+        <div class="pt-key" id="ptKey"></div>
+        <p class="pt-h">字盤（點一下放進答案）</p>
+        <div class="pt-keys" id="ptKeys"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="overlay" id="postResult" hidden>
+  <div class="sheet result">
+    <div class="sheet-top"><h2 id="prTitle2">信送出去了！</h2></div>
+    <div class="if-body">
+      <p class="pr-stars" id="prStars2">★★★</p>
+      <p id="prAnswer2" class="pt-answer"></p>
+      <p id="prInfo2"></p>
+      <p class="small" id="prSave2"></p>
+      <button class="btn main" id="prLogin2" hidden>登入記錄成績</button>
+    </div>
+    <div class="sheet-btns">
+      <button class="btn ghost" id="prMenu2">關卡選單</button>
+      <button class="btn main" id="prNext2">下一封信</button>
+    </div>
+  </div>
+</section>
+
 <!-- 確認框 -->
 <section class="overlay" id="askView" hidden>
   <div class="sheet ask">
@@ -914,7 +1050,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
 /* 取代 google.script.run：用 fetch 呼叫 Apps Script 的資料 API */
 (function(){
   var API_URL="https://script.google.com/macros/s/AKfycbw1heVHkJlsyZ7bgTrWeG5ERnvHWXSCyQS1Oc3qCocOXCUVyH_XsExXjbt9BFBDs31C/exec";
-  var FUNCS=["getBoot","loginStudent","joinGuest","getCards","postCard","getPackProgress","submitPack","getRank","getMuseum","getFactoryProgress","submitFactory","answerQuiz","teacherSetStory","teacherLogin","teacherSetCards","teacherSetSetting","teacherSetStation","teacherSetGuest","teacherAddStudents","teacherRemoveStudent","teacherSetPassword"];
+  var FUNCS=["getBoot","loginStudent","joinGuest","getCards","postCard","getPackProgress","submitPack","getRank","getMuseum","getFactoryProgress","submitFactory","getPostProgress","checkPost","submitPost","answerQuiz","teacherSetStory","teacherLogin","teacherSetCards","teacherSetSetting","teacherSetStation","teacherSetGuest","teacherAddStudents","teacherRemoveStudent","teacherSetPassword"];
   function invoke(fn,args){
     if(window.MOCK_API){
       return new Promise(function(res,rej){setTimeout(function(){
@@ -1610,6 +1746,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     if(window.RANK) window.RANK.onLogin();
     if(window.MUSEUM) window.MUSEUM.onLogin();
     if(window.FACTORY) window.FACTORY.onLogin();
+    if(window.POST) window.POST.onLogin();
   }
   each($('lgTabs').children,function(b){b.addEventListener('click',function(){setTab(b.getAttribute('data-tab'));});});
   $('lgCls').addEventListener('change',function(){fillNames($('lgCls'),$('lgName'),'選自己的名字');});
@@ -1678,7 +1815,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   $('shClose').addEventListener('click',function(){hide('shareView');});
 
   /* ---------- 小屋 ---------- */
-  var READY={tree:true,pack:true,rank:true,museum:true,factory:true};
+  var READY={tree:true,pack:true,rank:true,museum:true,factory:true,post:true};
   function stationOf(id){return ((S.boot&&S.boot.stations)||[]).filter(function(s){return s.id===id;})[0];}
   function info(title,tag,desc,kind,note){
     $('ifTop').className='sheet-top'+(kind?' '+kind:'');
@@ -1693,6 +1830,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     if(id==='rank'&&window.RANK){window.RANK.open('pack');return;}
     if(id==='museum'&&window.MUSEUM){window.MUSEUM.open();return;}
     if(id==='factory'&&window.FACTORY){window.FACTORY.open();return;}
+    if(id==='post'&&window.POST){window.POST.open();return;}
     if(!READY[id]){info(name,m.tag,m.desc,'build','精靈們正在努力蓋這間小屋，完成後就能進來玩！');return;}
   });
   $('ifClose').addEventListener('click',function(){hide('infoView');});
@@ -2336,7 +2474,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   var GAMES=[
     {id:'pack',name:'禮物打包站',open:true},
     {id:'factory',name:'精靈工廠',open:true},
-    {id:'post',name:'麋鹿郵局',open:false},
+    {id:'post',name:'麋鹿郵局',open:true},
     {id:'hangar',name:'雪橇航線中心',open:false}
   ];
   var R={game:'pack',side:'s',data:null};
@@ -2388,6 +2526,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
       $('rkEnergy').textContent=total.toLocaleString('en-US')+' / '+goal.toLocaleString('en-US');
       $('rkEnergyBar').style.width=Math.min(100,total/goal*100).toFixed(1)+'%';
     }
+    $('rkPlay').textContent={pack:'去打包',factory:'去寫程式',post:'去解密碼'}[R.game]||'去玩';
     each($('rkTabs').children,function(t){t.classList.toggle('on',t.getAttribute('data-side')===R.side);});
     $('rkStuBox').classList.toggle('hide-narrow',R.side!=='s');
     $('rkGuestBox').classList.toggle('hide-narrow',R.side!=='g');
@@ -2401,7 +2540,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   each($('rkTabs').children,function(t){t.addEventListener('click',function(){R.side=t.getAttribute('data-side');render();});});
   $('rkBack').addEventListener('click',function(){A.hide('rankView');});
   $('rkBack2').addEventListener('click',function(){A.hide('rankView');});
-  $('rkPlay').addEventListener('click',function(){A.hide('rankView');if(R.game==='factory'&&window.FACTORY) window.FACTORY.open();else if(window.PACK) window.PACK.open();});
+  $('rkPlay').addEventListener('click',function(){A.hide('rankView');if(R.game==='factory'&&window.FACTORY) window.FACTORY.open();else if(R.game==='post'&&window.POST) window.POST.open();else if(window.PACK) window.PACK.open();});
 
   window.RANK={
     open:function(game){
@@ -2556,7 +2695,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
         var r=el('div','tc-row');
         r.appendChild(el('b','',s.name));
         r.appendChild(el('span','tc-code',s.code||'—'));
-        r.appendChild(el('span','tc-sub','打包站 '+s.packLevels+'/'+d.packCount+' 關・精靈工廠 '+(s.factoryLevels||0)+'/'+(d.factoryCount||12)+' 關・博物館答對 '+(s.museumCorrect||0)+' 則'));
+        r.appendChild(el('span','tc-sub','打包站 '+s.packLevels+'/'+d.packCount+' 關・精靈工廠 '+(s.factoryLevels||0)+'/'+(d.factoryCount||12)+' 關・麋鹿郵局 '+(s.postLevels||0)+'/'+(d.postCount||12)+' 封・博物館答對 '+(s.museumCorrect||0)+' 則'));
         r.appendChild(btn('移除','ghost small-btn',function(){
           var b=this;A.ask('要把「'+clsLabel(s.cls)+' '+s.name+'」從名單移除嗎？已經寫的卡片和成績會保留，但他就不能再登入了。','移除').then(function(ok){if(ok) tcall(b,'teacherRemoveStudent',s.cls,s.name);});
         }));
@@ -2670,6 +2809,16 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
       r.appendChild(el('span','tc-sub',clsLabel(s.cls)));
       r.appendChild(el('span','tc-code',(s.factoryLevels||0)+' 關'));
       r.appendChild(el('span','tc-sub','★'+(s.factoryStars||0)+'・'+(s.factoryPoints||0)+' 分'));
+      tbl.appendChild(r);
+    });
+    var pl=d.roster.slice().sort(function(a,b){return (b.postPoints||0)-(a.postPoints||0)||(b.postStars||0)-(a.postStars||0);});
+    tbl.appendChild(el('h4','','麋鹿郵局・學生（共 '+(d.postCount||12)+' 封信）'));
+    pl.forEach(function(s){
+      var r=el('div','tc-row');
+      r.appendChild(el('b','',s.name));
+      r.appendChild(el('span','tc-sub',clsLabel(s.cls)));
+      r.appendChild(el('span','tc-code',(s.postLevels||0)+' 封'));
+      r.appendChild(el('span','tc-sub','★'+(s.postStars||0)+'・'+(s.postPoints||0)+' 分'));
       tbl.appendChild(r);
     });
     var g=d.rank.guests.top;
@@ -3659,6 +3808,323 @@ window.FX=makeFX();
 </script>
 
 <script>
+/* 麋鹿郵局關卡（由 tools/sync-post.js 從 tools/post-levels.js 產生，請不要手動修改；不含答案） */
+(function(){
+  window.POST_LEVELS=[{"name":"數字信","concept":"對照表","kind":"number","from":"寄件人：雪人　收件人：北極村的小朋友","intro":"雪人寄來一封信，上面只有一串數字。每個數字代表密碼本裡的一個字，照著號碼找出字，把信解開！","len":4,"hints":["數字 5 就是密碼本裡標著 5 的那一格。一個數字換一個字。","第一個字是「聖」，照順序一個一個找下去。"],"table":["誕","糖","夢","火","圓","樂","雪","聖","冬","快","蠟","迎","歡","麥","松","樹"],"cols":4,"keys":["誕","糖","夢","火","圓","樂","雪","聖","冬","快","蠟","迎","歡","麥","松","樹"],"tokens":[{"t":"num","v":8},{"t":"num","v":1},{"t":"num","v":10},{"t":"num","v":6}]},{"name":"倒過來的信","concept":"倒序","kind":"reverse","from":"寄件人：愛惡作劇的小精靈　收件人：麋鹿郵局","intro":"小精靈把信寫得怪怪的！看看例子，找出字是怎麼被打亂的，再把信還原。點下面的字卡，照正確的順序排好。","len":5,"hints":["例子裡的兩個字，順序變得不一樣了。","把整句話從最後一個字開始，往前讀回來。"],"tokens":[{"t":"ch","v":"樂"},{"t":"ch","v":"快"},{"t":"ch","v":"夜"},{"t":"ch","v":"安"},{"t":"ch","v":"平"}],"examples":[{"code":[{"t":"ch","v":"誕聖"}],"plain":"聖誕"}],"keys":["樂","快","夜","安","平"],"tiles":true},{"name":"座標信","concept":"座標","kind":"grid","from":"寄件人：北極郵件分類機　收件人：送信組","intro":"郵件分類機只會印「座標」。英文字母是直的那一欄，數字是橫的那一列，兩條線交叉的格子就是答案。","len":5,"hints":["「B3」就是 B 那一直欄、第 3 橫列交叉的格子。","第一個座標的字是「麋」，其他的也用一樣的方法找。"],"table":["花","願","歡","燭","森","物","福","亮","心","信","餅","麋","天","鹿","送","友","襪","燈","蠟","門","林","笑","冬","湯","禮"],"cols":5,"keys":["花","願","歡","燭","森","物","福","亮","心","信","餅","麋","天","鹿","送","友","襪","燈","蠟","門","林","笑","冬","湯","禮"],"tokens":[{"t":"txt","v":"B3"},{"t":"txt","v":"D3"},{"t":"txt","v":"E3"},{"t":"txt","v":"E5"},{"t":"txt","v":"A2"}],"examples":[{"code":[{"t":"txt","v":"A1"}],"plain":"花"}]},{"name":"花圈轉盤","concept":"位移密碼","kind":"shift","from":"寄件人：聖誕老太太　收件人：精靈工廠","intro":"花圈上的每個字，都順時針往前走了一樣的格數。先從例子找出走了幾格，再把密碼一個一個往回走！","len":5,"hints":["例子裡，原本的「糖」被寫成了「鈴」。從「糖」順時針數到「鈴」，要走幾格？","每個字都順時針走了 3 格，解碼時要逆時針往回走 3 格。"],"ring":["樹","鈴","下","雪","有","星","禮","燈","物","襪","糖","鹿"],"keys":["樹","鈴","下","雪","有","星","禮","燈","物","襪","糖","鹿"],"tokens":[{"t":"ch","v":"雪"},{"t":"ch","v":"星"},{"t":"ch","v":"燈"},{"t":"ch","v":"襪"},{"t":"ch","v":"鹿"}],"examples":[{"code":[{"t":"ch","v":"鈴"}],"plain":"糖"}]},{"name":"上下兩排","concept":"柵欄密碼","kind":"fence","from":"寄件人：雪橇隊長　收件人：全體麋鹿","intro":"小精靈把原來的句子輪流寫在上下兩排，再把兩排接成一行。看懂例子，把字放回原來的位置！","len":8,"hints":["例子原本是「我愛冬天」：第 1、3 個字寫在上排，第 2、4 個字寫在下排，再把上排接下排。","密碼的前一半是原本第 1、3、5、7 個字，後一半是第 2、4、6、8 個字，輪流放回去。"],"tokens":[{"t":"ch","v":"聖"},{"t":"ch","v":"老"},{"t":"ch","v":"明"},{"t":"ch","v":"出"},{"t":"ch","v":"誕"},{"t":"ch","v":"人"},{"t":"ch","v":"天"},{"t":"ch","v":"發"}],"examples":[{"code":[{"t":"ch","v":"我冬愛天"}],"plain":"我愛冬天"}],"keys":["聖","老","明","出","誕","人","天","發"],"tiles":true},{"name":"燈泡信","concept":"二進位","kind":"binary","from":"寄件人：雪橇航線中心　收件人：麋鹿郵局","intro":"一排燈泡亮（●）或暗（○）就代表一個數字。從例子找出每顆燈泡代表多少，把數字算出來，再查密碼本。","len":4,"hints":["從最右邊那顆往左數，每顆燈泡代表的數字是 1、2、4、8……每次變 2 倍。","最左邊那顆代表 16。把亮著的燈泡代表的數字加起來，就是密碼本的號碼。"],"table":["馴","湯","樹","鹿","飛","友","舞","燭","晶","冬","火","願","松","心","襪","花","圓","蠟","起","亮"],"cols":5,"keys":["馴","湯","樹","鹿","飛","友","舞","燭","晶","冬","火","願","松","心","襪","花","圓","蠟","起","亮"],"tokens":[{"t":"bulb","v":[0,0,0,0,1]},{"t":"bulb","v":[0,0,1,0,0]},{"t":"bulb","v":[1,0,0,1,1]},{"t":"bulb","v":[0,0,1,0,1]}],"examples":[{"code":[{"t":"bulb","v":[0,0,0,0,1]}],"plain":"1"},{"code":[{"t":"bulb","v":[0,0,0,1,0]}],"plain":"2"},{"code":[{"t":"bulb","v":[0,0,0,1,1]}],"plain":"3"},{"code":[{"t":"bulb","v":[0,0,1,0,0]}],"plain":"4"},{"code":[{"t":"bulb","v":[0,1,0,0,0]}],"plain":"8"}]},{"name":"缺一個數字","concept":"數列規律","kind":"seq","from":"寄件人：數學很好的雪貂　收件人：麋鹿郵局","intro":"每一排數字都藏著規律。找出「？」是多少，再到密碼本找那個號碼的字。","len":5,"hints":["先看相鄰兩個數字差多少，或是變成幾倍。","最後一排是 1×1、2×2、3×3……"],"table":["雲","歌","雪","使","願","鐘","糖","一","物","家","鐺","拆","門","松","起","圓","福","暖","朋","禮","湯","歡","冰","信","鈴"],"cols":5,"keys":["雲","歌","雪","使","願","鐘","糖","一","物","家","鐺","拆","門","松","起","圓","福","暖","朋","禮","湯","歡","冰","信","鈴"],"tokens":[{"t":"seq","v":[2,4,6,"?",10]},{"t":"seq","v":[3,6,9,12,"?"]},{"t":"seq","v":[20,16,"?",8,4]},{"t":"seq","v":[5,10,"?",40]},{"t":"seq","v":[1,4,"?",16,25]}]},{"name":"井字格符號","concept":"圖形密碼","kind":"pig","from":"寄件人：北極探險隊　收件人：麋鹿郵局","intro":"每個符號都是密碼本裡某一格的「框線形狀」。看框線的開口在哪裡，就知道是哪一格；有小圓點的，要看第二張表。","len":6,"hints":["井字格正中間那一格四邊都有框線，所以它的符號是一個四方形。角落的格子只有兩邊有框線。","第一個符號對應的字是「北」。"],"table":["鐺","信","朋","歌","門","卡","極","北","精","果","迎","使","冰","糖","小","的","靈","亮"],"keys":["鐺","信","朋","歌","門","卡","極","北","精","果","迎","使","冰","糖","小","的","靈","亮"],"tokens":[{"t":"pig","g":0,"r":2,"c":1},{"t":"pig","g":0,"r":2,"c":0},{"t":"pig","g":1,"r":2,"c":0},{"t":"pig","g":1,"r":1,"c":2},{"t":"pig","g":0,"r":2,"c":2},{"t":"pig","g":1,"r":2,"c":1}]},{"name":"符號算式","concept":"代數推理","kind":"expr","from":"寄件人：喜歡猜謎的貓頭鷹　收件人：麋鹿郵局","intro":"先從上面的三個算式，算出每個符號代表多少。再算出密碼裡每一格的答案，到密碼本找那個號碼的字。","len":5,"hints":["從第一個算式開始：兩個 🔔 加起來是 8，那一個 🔔 是多少？","🔔 是 4、⭐ 是 5、🎁 是 7。「×」是乘、「−」是減。"],"table":["窗","去","笑","友","燈","燭","餅","甜","把","鈴","出","信","月","愛","爐","帽","歌","糖","湯","傳","門","河","冰","迎","蠟"],"cols":5,"keys":["窗","去","笑","友","燈","燭","餅","甜","把","鈴","出","信","月","愛","爐","帽","歌","糖","湯","傳","門","河","冰","迎","蠟"],"eqs":["🔔+🔔=8","🔔+⭐=9","⭐+🎁=12"],"tokens":[{"t":"expr","v":"🔔+⭐"},{"t":"expr","v":"🎁+🎁"},{"t":"expr","v":"🔔×⭐"},{"t":"expr","v":"🔔+🎁"},{"t":"expr","v":"🎁−⭐"}]},{"name":"署名的祕密","concept":"找出鑰匙","kind":"shift","from":"寄件人：？？？　收件人：雪橇隊","intro":"這封信沒有例子！不過信的最後有署名，而且大家都知道，寄信的人是「聖誕老人」。用署名找出每個字走了幾格，再解開信。","len":6,"hints":["比一比：署名的第一個密碼字，和「聖」在花圈上相差幾格？","每個字都順時針走了 5 格，解碼時要逆時針往回走 5 格。"],"ring":["聖","今","雪","誕","晚","鈴","老","準","星","人","時","襪","出","糖","發","燈"],"keys":["聖","今","雪","誕","晚","鈴","老","準","星","人","時","襪","出","糖","發","燈"],"tokens":[{"t":"ch","v":"老"},{"t":"ch","v":"人"},{"t":"ch","v":"出"},{"t":"ch","v":"燈"},{"t":"ch","v":"今"},{"t":"ch","v":"誕"}],"sign":[{"t":"ch","v":"鈴"},{"t":"ch","v":"星"},{"t":"ch","v":"襪"},{"t":"ch","v":"發"}]},{"name":"數字座標","concept":"判斷順序","kind":"grid2","from":"寄件人：新來的分類機　收件人：送信組","intro":"新的分類機只印兩個數字。一個是直欄、一個是橫列，可是哪個在前面呢？從例子判斷，再解開信。","len":6,"hints":["看例子：那個字在第幾橫列、第幾直欄？和密碼的兩個數字比一比。","第一個數字是直欄（從左往右數），第二個數字是橫列（從上往下數）。"],"table":["心","亮","安","晶","雪","平","樂","雲","大","蠟","河","光","福","家","冰","願","帽","花","鈴","喜","迎","月","星","爐","松"],"cols":5,"keys":["心","亮","安","晶","雪","平","樂","雲","大","蠟","河","光","福","家","冰","願","帽","花","鈴","喜","迎","月","星","爐","松"],"tokens":[{"t":"txt","v":"42"},{"t":"txt","v":"43"},{"t":"txt","v":"12"},{"t":"txt","v":"31"},{"t":"txt","v":"54"},{"t":"txt","v":"22"}],"examples":[{"code":[{"t":"txt","v":"13"}],"plain":"河"}]},{"name":"聖誕老人的大密碼","concept":"綜合挑戰","kind":"binary","from":"寄件人：聖誕老人　收件人：北極村的每一位小幫手","intro":"最後一關！燈泡密碼多了一個陷阱。仔細看例子：燈泡算出來的數字，和密碼本上的號碼一樣嗎？","len":8,"hints":["先把兩個例子的燈泡都算成數字（燈泡代表 16、8、4、2、1），再看那個字在密碼本是幾號。兩個例子都差一樣多嗎？","燈泡算出來的數字減 3，才是密碼本的號碼。"],"table":["使","謝","迎","幫","麥","餅","心","友","風","歡","送","願","光","忙","燭","夢","帽","你","湯","鐘","禮","物","門","信","月","河","林","火"],"cols":7,"keys":["使","謝","迎","幫","麥","餅","心","友","風","歡","送","願","光","忙","燭","夢","帽","你","湯","鐘","禮","物","門","信","月","河","林","火"],"tokens":[{"t":"bulb","v":[0,0,1,0,1]},{"t":"bulb","v":[0,0,1,0,1]},{"t":"bulb","v":[1,0,1,0,1]},{"t":"bulb","v":[0,0,1,1,1]},{"t":"bulb","v":[1,0,0,0,1]},{"t":"bulb","v":[0,1,1,1,0]},{"t":"bulb","v":[1,1,0,0,0]},{"t":"bulb","v":[1,1,0,0,1]}],"examples":[{"code":[{"t":"bulb","v":[0,0,1,0,0]}],"plain":"使"},{"code":[{"t":"bulb","v":[1,1,1,1,1]}],"plain":"火"}]}];
+})();
+</script>
+
+<script>
+/* 麋鹿郵局：看例子和密碼本找出規律，把密碼信解開。答案只在後端，網頁送出後由後端判斷對錯。對外公開 window.POST */
+(function(){
+  var A=window.APP,LV=window.POST_LEVELS||[];
+  function $(id){return document.getElementById(id);}
+  function each(list,fn){Array.prototype.forEach.call(list,fn);}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls) e.className=cls;if(text!==undefined) e.textContent=text;return e;}
+  var P={lv:0,progress:{},slots:[],used:[],hints:0,tries:0,busy:false};
+
+  /* 看過幾則提示：記在這台裝置上，離開再回來不會歸零 */
+  function hintKey(i){return 'npv_post_h_'+i;}
+  function seenHints(i){try{return Math.min(2,Number(localStorage.getItem(hintKey(i))||0));}catch(e){return 0;}}
+  function setSeen(i,n){try{localStorage.setItem(hintKey(i),String(n));}catch(e){}}
+
+  /* ---------- 密碼記號 ---------- */
+  function bulbSvg(bits){
+    var s='';
+    bits.forEach(function(b,i){
+      var x=10+i*20;
+      s+='<path d="M'+(x-2)+',3 h4 v4 h-4Z" fill="#7e8fa8"/>';
+      s+='<circle cx="'+x+'" cy="15" r="7.5" fill="'+(b?'#ffd35c':'#5d6984')+'" stroke="'+(b?'#e0a43a':'#9aa4ba')+'" stroke-width="1.5"/>';
+      if(b) s+='<circle cx="'+x+'" cy="15" r="11" fill="#ffd35c" opacity=".25"/>';
+    });
+    return '<svg class="pt-bulbs" viewBox="0 0 '+(bits.length*20)+' 28" aria-label="'+bits.map(function(b){return b?'亮':'暗';}).join('')+'"><path d="M0,4 Q'+(bits.length*10)+',10 '+(bits.length*20)+',4" stroke="#2e6a57" stroke-width="2" fill="none"/>'+s+'</svg>';
+  }
+  function pigSvg(r,c,dot,size){
+    var w=size||34,m=5,a=m,b=w-m,s='';
+    var line=function(x1,y1,x2,y2){s+='<path d="M'+x1+','+y1+' L'+x2+','+y2+'" stroke="#1d2a44" stroke-width="3" stroke-linecap="round"/>';};
+    if(r>0) line(a,a,b,a);
+    if(r<2) line(a,b,b,b);
+    if(c>0) line(a,a,a,b);
+    if(c<2) line(b,a,b,b);
+    if(dot) s+='<circle cx="'+(w/2)+'" cy="'+(w/2)+'" r="3.4" fill="#d6453d"/>';
+    return '<svg class="pt-pig" viewBox="0 0 '+w+' '+w+'" width="'+w+'" height="'+w+'" aria-hidden="true">'+s+'</svg>';
+  }
+  function tokenEl(k){
+    var d=el('div','pt-tok pt-'+k.t);
+    if(k.t==='num'||k.t==='txt'||k.t==='ch'||k.t==='expr') d.textContent=String(k.v);
+    else if(k.t==='bulb') d.innerHTML=bulbSvg(k.v);
+    else if(k.t==='seq') d.textContent=k.v.map(function(x){return x==='?'?'？':x;}).join('，');
+    else if(k.t==='pig') d.innerHTML=pigSvg(k.r,k.c,k.g===1);
+    return d;
+  }
+
+  /* ---------- 密碼本 ---------- */
+  function keyTable(lv){
+    var g=el('div','pt-table');g.style.gridTemplateColumns='repeat('+lv.cols+',1fr)';
+    lv.table.forEach(function(ch,i){var c=el('div','pt-cell');c.appendChild(el('small','',String(i+1)));c.appendChild(el('b','',ch));g.appendChild(c);});
+    return g;
+  }
+  function keyGrid(lv){
+    var g=el('div','pt-table pt-coord');g.style.gridTemplateColumns='2.2em repeat(5,1fr)';
+    var heads=lv.kind==='grid'?['A','B','C','D','E']:['1','2','3','4','5'];
+    g.appendChild(el('div','pt-hd',''));
+    heads.forEach(function(h){g.appendChild(el('div','pt-hd',h));});
+    for(var r=0;r<5;r++){
+      g.appendChild(el('div','pt-hd',String(r+1)));
+      for(var c=0;c<5;c++){var cell=el('div','pt-cell');cell.appendChild(el('b','',lv.table[r*5+c]));g.appendChild(cell);}
+    }
+    var wrap=el('div','');wrap.appendChild(g);
+    wrap.appendChild(el('p','pt-note',lv.kind==='grid'?'上面的字母是直欄，左邊的數字是橫列。':'上面和左邊都是數字，哪一個先寫呢？看看例子。'));
+    return wrap;
+  }
+  function keyRing(lv){
+    var n=lv.ring.length,R=92,cx=120,cy=120,s='';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#2e6a57" stroke-width="20" opacity=".9"/>';
+    for(var j=0;j<24;j++){var a=j/24*Math.PI*2;s+='<circle cx="'+(cx+Math.cos(a)*(R+11)).toFixed(1)+'" cy="'+(cy+Math.sin(a)*(R+11)).toFixed(1)+'" r="3" fill="'+(j%3?'#d6453d':'#f4bd52')+'"/>';}
+    lv.ring.forEach(function(ch,i){
+      var a=-Math.PI/2+i/n*Math.PI*2,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;
+      s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="15" fill="#fffaf2" stroke="#c9a26b" stroke-width="1.5"/>';
+      s+='<text x="'+x.toFixed(1)+'" y="'+(y+6).toFixed(1)+'" text-anchor="middle" font-size="17" font-weight="800" fill="#1d2a44">'+ch+'</text>';
+    });
+    s+='<path d="M'+(cx-34)+','+(cy-8)+' A36,36 0 0 1 '+(cx+34)+','+(cy-8)+'" stroke="#d6453d" stroke-width="3" fill="none"/><path d="M'+(cx+34)+','+(cy-8)+' l-9,-2 M'+(cx+34)+','+(cy-8)+' l2,-9" stroke="#d6453d" stroke-width="3" stroke-linecap="round"/>';
+    s+='<text x="'+cx+'" y="'+(cy+18)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#a8322d">順時針</text>';
+    var w=el('div','pt-ring');w.innerHTML='<svg viewBox="0 0 240 240" aria-label="花圈轉盤">'+s+'</svg>';
+    return w;
+  }
+  function keyPig(lv){
+    var w=el('div','pt-pigkey');
+    [0,1].forEach(function(g){
+      var box=el('div','pt-piggrid');
+      for(var i=0;i<9;i++){
+        var r=Math.floor(i/3),c=i%3,cell=el('div','pt-pigcell'+(r<2?' bb':'')+(c<2?' br':''));
+        cell.appendChild(el('b','',lv.table[g*9+i]));
+        if(g) cell.appendChild(el('i','pt-dot',''));
+        box.appendChild(cell);
+      }
+      var col=el('div','');col.appendChild(el('p','pt-note',g?'第二張（符號裡有小圓點）':'第一張（沒有圓點）'));col.appendChild(box);
+      w.appendChild(col);
+    });
+    return w;
+  }
+  function renderKey(lv){
+    var box=$('ptKey');box.innerHTML='';
+    $('ptKeyH').textContent=lv.ring?'花圈轉盤':'密碼本';
+    if(lv.kind==='grid'||lv.kind==='grid2') box.appendChild(keyGrid(lv));
+    else if(lv.ring) box.appendChild(keyRing(lv));
+    else if(lv.kind==='pig') box.appendChild(keyPig(lv));
+    else if(lv.table) box.appendChild(keyTable(lv));
+    else box.appendChild(el('p','pt-note','這封信沒有密碼本，答案就藏在信裡面的字。'));
+    if(lv.eqs){
+      var e=el('div','pt-eqs');e.appendChild(el('p','pt-h','先解開這三個算式'));
+      lv.eqs.forEach(function(q){e.appendChild(el('div','pt-eq',q));});
+      box.insertBefore(e,box.firstChild);
+    }
+  }
+
+  /* ---------- 信 ---------- */
+  function renderLetter(lv){
+    $('ptFrom').textContent=lv.from;
+    $('ptIntro').textContent=lv.intro;
+    var ex=$('ptEx');ex.innerHTML='';
+    if(lv.examples&&lv.examples.length){
+      ex.appendChild(el('p','pt-h','例子（左邊是密碼 → 右邊是解開後的樣子）'));
+      var row=el('div','pt-exrow');
+      lv.examples.forEach(function(x){
+        var it=el('div','pt-exitem');
+        x.code.forEach(function(k){it.appendChild(tokenEl(k));});
+        it.appendChild(el('span','pt-arrow','→'));
+        it.appendChild(el('b','pt-plain',x.plain));
+        row.appendChild(it);
+      });
+      ex.appendChild(row);
+    }
+    if(lv.sign){
+      ex.appendChild(el('p','pt-h','信最後的署名（寄信的是聖誕老人）'));
+      var sg=el('div','pt-exrow');var it2=el('div','pt-exitem');
+      lv.sign.forEach(function(k){it2.appendChild(tokenEl(k));});
+      it2.appendChild(el('span','pt-arrow','→'));it2.appendChild(el('b','pt-plain','聖誕老人'));
+      sg.appendChild(it2);ex.appendChild(sg);
+    }
+    ex.hidden=!ex.children.length;
+    var ci=$('ptCipher');ci.innerHTML='';ci.className='pt-cipher'+(lv.tiles?' line':'');
+    lv.tokens.forEach(function(k,i){
+      var col=el('div','pt-col');
+      col.appendChild(tokenEl(k));
+      ci.appendChild(col);
+    });
+  }
+
+  /* ---------- 答案格與字盤 ---------- */
+  function renderSlots(){
+    var lv=LV[P.lv],box=$('ptSlots');box.innerHTML='';
+    for(var i=0;i<lv.len;i++){
+      (function(i){
+        var b=el('button','pt-slot'+(P.slots[i]?' full':''),P.slots[i]?P.slots[i].ch:'');
+        b.type='button';
+        b.setAttribute('aria-label','第 '+(i+1)+' 個字'+(P.slots[i]?'：'+P.slots[i].ch:'（空）'));
+        b.addEventListener('click',function(){if(P.slots[i]){clearSlot(i);}});
+        box.appendChild(b);
+      })(i);
+    }
+    var full=P.slots.filter(function(x){return x;}).length===lv.len;
+    $('ptSubmit').disabled=!full||P.busy;
+    each($('ptKeys').children,function(b,i){b.disabled=!!(lv.tiles&&P.used[i]);});
+  }
+  function clearSlot(i){
+    var s=P.slots[i];if(!s) return;
+    if(s.k!==undefined) P.used[s.k]=false;
+    P.slots[i]=null;$('ptMsg').textContent='';renderSlots();
+  }
+  function put(ch,k){
+    var lv=LV[P.lv];
+    for(var i=0;i<lv.len;i++){
+      if(!P.slots[i]){P.slots[i]={ch:ch,k:lv.tiles?k:undefined};if(lv.tiles) P.used[k]=true;$('ptMsg').textContent='';renderSlots();return;}
+    }
+    A.toast('答案格已經滿了，點格子可以清掉');
+  }
+  function renderKeys(lv){
+    var box=$('ptKeys');box.innerHTML='';
+    lv.keys.forEach(function(ch,k){
+      var b=el('button','pt-k',ch);b.type='button';
+      b.addEventListener('click',function(){put(ch,k);});
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------- 提示 ---------- */
+  function renderHints(){
+    var lv=LV[P.lv],box=$('ptHints');box.innerHTML='';
+    for(var i=0;i<P.hints;i++) box.appendChild(el('p','fx-hintbox pt-hint','提示 '+(i+1)+'：'+lv.hints[i]));
+    $('ptHint').textContent=P.hints>=2?'提示已用完':'提示（'+P.hints+'/2）';
+    $('ptHint').disabled=P.hints>=2;
+    $('ptGoal').textContent=lv.concept+'・'+(P.hints?'看了提示，最多 '+(3-P.hints)+' 顆星':'不看提示就解開，三顆星');
+  }
+  function askHint(){
+    if(P.hints>=2) return;
+    var left=3-P.hints-1;
+    A.ask('看提示 '+(P.hints+1)+' 的話，這一關最多只能拿 '+left+' 顆星。要看嗎？','看提示').then(function(ok){
+      if(!ok) return;
+      P.hints++;setSeen(P.lv,Math.max(seenHints(P.lv),P.hints));renderHints();
+    });
+  }
+
+  /* ---------- 送出 ---------- */
+  function starText(n){var s='';for(var i=0;i<3;i++) s+=i<n?'★':'☆';return s;}
+  function answerText(){return P.slots.map(function(x){return x?x.ch:'';}).join('');}
+  function submit(){
+    var lv=LV[P.lv],ans=answerText();
+    if(ans.length!==lv.len||P.busy) return;
+    P.busy=true;renderSlots();
+    $('ptMsg').className='pt-msg';$('ptMsg').textContent='郵差麋鹿正在核對……';
+    var req=A.S.me?A.call('submitPost',A.auth(),P.lv,ans,P.hints):A.call('checkPost',P.lv,ans);
+    req.then(function(r){
+      P.busy=false;
+      if(!r.correct){
+        P.tries++;
+        $('ptMsg').className='pt-msg bad';
+        $('ptMsg').textContent='還不對喔！再檢查一次規則（已經試了 '+P.tries+' 次）';
+        var sl=$('ptSlots');sl.classList.remove('shake');void sl.offsetWidth;sl.classList.add('shake');
+        renderSlots();return;
+      }
+      $('ptMsg').textContent='';renderSlots();
+      showResult(ans,r);
+    }).catch(function(e){
+      P.busy=false;renderSlots();
+      $('ptMsg').className='pt-msg bad';$('ptMsg').textContent='沒有送出去：'+A.errText(e);
+    });
+  }
+  function showResult(ans,r){
+    var lv=LV[P.lv],stars=3-P.hints,pts=Math.round((100+50*P.lv)*[0,.4,.7,1][stars]);
+    $('prStars2').textContent=starText(stars);
+    $('prTitle2').textContent=['','信送出去了！','解得好！','密碼高手！'][stars];
+    $('prAnswer2').textContent='「'+ans+'」';
+    $('prInfo2').textContent=(P.hints?'看了 '+P.hints+' 則提示':'沒有看提示')+'・'+pts+' 分';
+    $('prNext2').hidden=P.lv>=LV.length-1;
+    $('prLogin2').hidden=!!A.S.me;
+    $('prNext2').disabled=!A.S.me;
+    if(A.S.me){
+      P.progress=r.levels||P.progress;
+      var msg=r.newBest?(r.prevBest?'刷新紀錄！':'成績已記錄！'):'成績已記錄（沒有超過你的最佳紀錄 '+r.prevBest+' 分）';
+      if(r.energy>0) msg+='　全班雪橇能量 +'+r.energy;
+      $('prSave2').textContent=msg;$('prSave2').className='msg ok';
+      if(A.refresh) A.refresh().catch(function(){});
+    }else{
+      $('prSave2').textContent='答對了！登入後才會記錄成績和雪橇能量，也才能挑戰下一封信';$('prSave2').className='small';
+    }
+    A.show('postResult');
+  }
+
+  /* ---------- 關卡選單 ---------- */
+  function unlocked(i){return i===0||(!!A.S.me&&!!P.progress[i]);}
+  function envSvg(i){
+    return '<svg viewBox="0 0 120 80" style="width:100%;max-width:110px;height:auto" aria-hidden="true">'+
+      '<rect x="6" y="10" width="108" height="64" rx="6" fill="#fffaf2" stroke="#c9a26b" stroke-width="2"/>'+
+      '<path d="M8,14 L60,50 L112,14" stroke="#c9a26b" stroke-width="2" fill="none"/>'+
+      '<rect x="88" y="18" width="18" height="22" rx="2" fill="'+['#d6453d','#2e6a57','#4f86c6','#e08a2a'][i%4]+'"/>'+
+      '<rect x="91" y="21" width="12" height="16" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 1.5"/>'+
+      '<text x="40" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="#a8322d">'+['？','⇄','A1','↻','≡','●','…','#','＋','✎','12','★'][i%12]+'</text></svg>';
+  }
+  function renderLevels(){
+    var box=$('ptLevels');box.innerHTML='';
+    var done=0,stars=0;
+    LV.forEach(function(lv,i){
+      var best=P.progress[i+1],open=unlocked(i);
+      if(best){done++;stars+=best.stars;}
+      var b=el('button','pk-lv'+(open?'':' locked')+(best?' done':''));
+      b.innerHTML='<span class="pk-no">第 '+(i+1)+' 封</span><div class="fx-mini">'+envSvg(i)+'</div><b></b><span class="fx-tag"></span><span class="pk-st">'+(best?starText(best.stars):(open?'☆☆☆':'🔒'))+'</span><small></small>';
+      b.querySelector('b').textContent=lv.name;
+      b.querySelector('.fx-tag').textContent=lv.concept;
+      b.querySelector('small').textContent=best?('最佳 '+best.points+' 分'):(open?lv.len+' 個字':(A.S.me?'先解開上一封':'登入後解鎖'));
+      b.addEventListener('click',function(){
+        if(!open){
+          if(!A.S.me){A.S.after=function(){loadProgress().then(function(){openLevel(i);});};A.openLogin();A.toast('登入後就能挑戰更多封信');}
+          else A.toast('要先解開第 '+i+' 封信');
+          return;
+        }
+        openLevel(i);
+      });
+      box.appendChild(b);
+    });
+    $('ptSummary').textContent=A.S.me?('已解開 '+done+' / '+LV.length+' 封・共 '+stars+' 顆星'):'還沒登入：可以先解第 1 封信，登入後成績才會記錄';
+  }
+  function loadProgress(){
+    if(!A.S.me){P.progress={};renderLevels();return Promise.resolve();}
+    $('ptSummary').textContent='讀取你的進度中…';
+    return A.call('getPostProgress',A.auth()).then(function(r){P.progress=r.levels||{};renderLevels();})
+      .catch(function(e){$('ptSummary').textContent='進度讀取失敗：'+A.errText(e);});
+  }
+  function openLevel(i){
+    var lv=LV[i];
+    P.lv=i;P.slots=[];P.used=[];P.tries=0;P.busy=false;P.hints=seenHints(i);
+    $('ptTitle').textContent='第 '+(i+1)+' 封　'+lv.name;
+    $('ptMsg').textContent='';
+    renderLetter(lv);renderKey(lv);renderKeys(lv);renderSlots();renderHints();
+    $('ptSelect').hidden=true;$('ptGame').hidden=false;$('postView').scrollTop=0;
+  }
+  function backToLevels(){$('ptGame').hidden=true;$('ptSelect').hidden=false;renderLevels();}
+
+  /* ---------- 按鈕 ---------- */
+  $('ptHint').addEventListener('click',askHint);
+  $('ptSubmit').addEventListener('click',submit);
+  $('ptBackspace').addEventListener('click',function(){for(var i=P.slots.length-1;i>=0;i--){if(P.slots[i]){clearSlot(i);return;}}});
+  $('ptClear').addEventListener('click',function(){P.slots=[];P.used=[];$('ptMsg').textContent='';renderSlots();});
+  $('ptBack').addEventListener('click',function(){A.hide('postView');});
+  $('ptBack2').addEventListener('click',function(){A.hide('postView');});
+  $('ptLevelsBtn').addEventListener('click',backToLevels);
+  $('ptToRank').addEventListener('click',function(){if(window.RANK){A.hide('postView');window.RANK.open('post');}});
+  $('prNext2').addEventListener('click',function(){A.hide('postResult');if(unlocked(P.lv+1)) openLevel(P.lv+1);else backToLevels();});
+  $('prMenu2').addEventListener('click',function(){A.hide('postResult');backToLevels();});
+  $('prLogin2').addEventListener('click',function(){A.hide('postResult');A.S.after=function(){loadProgress();};A.openLogin();});
+
+  window.POST={
+    open:function(){A.show('postView');$('ptGame').hidden=true;$('ptSelect').hidden=false;$('postView').scrollTop=0;renderLevels();loadProgress();},
+    onLogin:function(){if(!$('postView').hidden) loadProgress();}
+  };
+  window.POST_OK=true;
+})();
+</script>
+
+<script>
 /* 背景音樂：預設關閉，按左下角按鈕開關，選擇記在這台裝置上。
    依目前打開的畫面換歌：村莊用主題曲、遊戲和博物館用遊戲背景樂、平安夜追蹤站用平安夜。
    歌曲結尾和下一輪開頭交叉淡入淡出，聽不出斷點。切到別的分頁或鎖螢幕就暫停。
@@ -3669,7 +4135,7 @@ window.FX=makeFX();
     game:{src:'audio/game.m4a',start:0.35,tail:3.5},
     eve:{src:'audio/eve.m4a',start:0.15,tail:5}
   };
-  var GAME_VIEWS=['packView','factoryView','museumView','storyView'];
+  var GAME_VIEWS=['packView','factoryView','postView','museumView','storyView'];
   var EVE_VIEWS=['trackerView'];
   var VOL=0.32, SWITCH_FADE=1.5, KEY='npv_bgm';
 
