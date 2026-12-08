@@ -516,6 +516,8 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
 .fx-gap{min-height:8px;border-radius:6px;font-size:12.5px;color:var(--pine);font-weight:800;cursor:pointer}
 .fx-gap:hover{background:#e8f0f7}
 .fx-gap.on{min-height:26px;line-height:26px;padding-left:8px;background:#eaf4ee;border:2px dashed var(--pine)}
+.fx-exit{display:block;width:100%;margin:4px 0 2px;padding:8px 10px;border:2px solid var(--pine);border-radius:10px;background:#fff;color:var(--pine);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.fx-exit:hover{background:#eaf4ee}
 .fx-empty{color:var(--muted);font-size:13px;text-align:center;margin:10px}
 body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step button{pointer-events:none;opacity:.5}
 @media (max-width:820px){
@@ -594,7 +596,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
 </div>
 <div class="testTag" id="testTag" hidden>測試模式：所有小屋都打開</div>
 <div class="swipeHint" id="swipeHint" hidden>← 左右滑動看整個村莊 →</div>
-<div class="foot">北極村 v0.8 · 2026-12-05・網頁 1205-0906</div>
+<div class="foot">北極村 v0.8 · 2026-12-05・網頁 1208-0925</div>
 
 <!-- 使用者選單 -->
 <div class="pop" id="userMenu" hidden>
@@ -635,7 +637,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     <p class="msg" id="lgMsg"></p>
     <div class="lg-foot">
       <span><button class="link" id="lgSkip">先逛逛，等一下再登入</button><button class="link" id="lgTeacher">老師</button></span>
-      <span class="ver">版本 v0.8 · 2026-12-05・網頁 1205-0906</span>
+      <span class="ver">版本 v0.8 · 2026-12-05・網頁 1208-0925</span>
     </div>
   </div>
 </section>
@@ -781,7 +783,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
           <button class="btn ghost" id="pkHint">提示<span id="pkHintN"></span></button>
           <button class="btn ghost" id="pkReset">清空重來</button>
         </div>
-        <p class="small">小技巧：把禮物直接拖進箱子；點箱子裡的禮物可以拿回來。電腦上可以按 R 旋轉、F 翻面。</p>
+        <p class="small">小技巧：點一下禮物會順時針轉，箱子裡的也可以；想拿出來就把它拖出箱子。電腦上可以按 R 旋轉、F 翻面。</p>
       </div>
     </div>
   </div>
@@ -2273,7 +2275,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     var left=P.pieces.filter(function(l){return !P.placed[l];}).length;
     $('pkLeft').textContent=left?'還有 '+left+' 個禮物':'全部裝好了！';
     $('pkRot').disabled=$('pkFlip').disabled=!P.hand;
-    $('pkHand').textContent=P.hand?'手上的禮物：可以旋轉或翻面，再點箱子放進去':'先點一個禮物（或直接拖進箱子）';
+    $('pkHand').textContent=P.hand?'再點一下禮物可以順時針轉，也可以翻面；點箱子放進去':'先點一個禮物（或直接拖進箱子）。箱子裡的禮物點一下也會轉';
   }
   function renderAll(){renderBoard();renderTray();}
 
@@ -2307,8 +2309,9 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     if(f.getAttribute('data-l')!==P.hand+key(P.orient[P.hand])){f.innerHTML=trayPiece(P.hand);f.setAttribute('data-l',P.hand+key(P.orient[P.hand]));}
     f.hidden=false;f.style.left=e.clientX+'px';f.style.top=e.clientY+'px';
   }
-  function startDrag(e,fromBoard){
+  function startDrag(e,fromBoard,extra){
     P.drag={x:e.clientX,y:e.clientY,moved:false,fromBoard:fromBoard};
+    if(extra) Object.keys(extra).forEach(function(k){P.drag[k]=extra[k];});
     window.addEventListener('pointermove',onMove);
     window.addEventListener('pointerup',onUp);
     window.addEventListener('pointercancel',onUp);
@@ -2332,9 +2335,25 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
       var at=clampCell(e);
       if(!tryPlace(at[0],at[1])){P.ghostAt=null;P.grab=[0,0];renderAll();if(P.hand) A.toast('這裡放不下，換個位置或轉一轉');}
     }else if(!d.moved&&d.fromBoard){
-      /* 點一下箱子裡的禮物：拿回手上 */
-      P.grab=[0,0];P.ghostAt=null;renderAll();
+      /* 點一下箱子裡的禮物：在原地順時針轉 90 度 */
+      rotateInBox(d.l,d.cells);
+    }else if(!d.moved&&d.wasSel){
+      /* 已經選起來的禮物再點一下：順時針轉 90 度 */
+      P.ghostAt=null;rotateHand();
     }else{P.ghostAt=null;P.grab=[0,0];renderAll();}
+  }
+  /* 箱子裡的禮物轉 90 度：盡量留在原來的位置，放不下就往旁邊找一格；真的放不下就拿在手上 */
+  function rotateInBox(l,old){
+    var o=P.orient[l],a=anchorOf(o);
+    var r0=Math.min.apply(null,old.map(function(x){return x[0];})),c0=Math.min.apply(null,old.map(function(x){return x[1];}));
+    var ar=a[0]+r0,ac=a[1]+c0;
+    P.orient[l]=rot(o);P.hand=l;P.grab=[0,0];P.ghostAt=null;
+    var tries=[[0,0],[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[-1,1],[1,-1],[1,1],[0,-2],[0,2],[-2,0],[2,0]];
+    for(var i=0;i<tries.length;i++){
+      if(tryPlace(ar+tries[i][0],ac+tries[i][1])) return;
+    }
+    renderAll();
+    A.toast('轉完放不下了，禮物先拿在手上，換個位置再放');
   }
   function bindBoard(){
     var svg=$('pkBoard');
@@ -2350,7 +2369,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
         var o=P.orient[l],a=anchorOf(o),r0=Math.min.apply(null,cells.map(function(x){return x[0];})),c0=Math.min.apply(null,cells.map(function(x){return x[1];}));
         P.grab=at?[a[0]+r0-at[0],a[1]+c0-at[1]]:[0,0];
         P.ghostAt=at;renderAll();
-        startDrag(e,true);
+        startDrag(e,true,{l:l,cells:cells});
         return;
       }
       if(P.hand){
@@ -2367,10 +2386,9 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     $('pkTray').addEventListener('pointerdown',function(e){
       var b=e.target.closest('.pk-piece');if(!b||P.done) return;
       e.preventDefault();
-      var l=b.getAttribute('data-l');
-      if(P.hand!==l){P.hand=l;P.grab=[0,0];renderAll();}
-      else if(e.pointerType!=='mouse'){/* 已選中的再點一下：保持選中，方便拖曳 */}
-      startDrag(e,false);
+      var l=b.getAttribute('data-l'),wasSel=P.hand===l;
+      if(!wasSel){P.hand=l;P.grab=[0,0];renderAll();}
+      startDrag(e,false,{wasSel:wasSel});
     });
   }
 
@@ -2422,14 +2440,20 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     A.show('packResult');
     if(!A.S.me) return;
     var placements=Object.keys(P.placed).map(function(l){return {l:l,cells:P.placed[l]};});
+    /* 先在畫面上記成過關：不用等伺服器回覆（要 2～4 秒）就能按「下一關」 */
+    var lk=P.lv+1,temp=!P.progress[lk];
+    if(temp) P.progress[lk]={points:pts,stars:stars,seconds:sec,pending:true};
     A.call('submitPack',A.auth(),P.lv,placements,sec,P.hints).then(function(r){
-      P.progress=r.levels||P.progress;
+      P.progress=r.levels||P.progress;renderLevels();
       var msg=r.newBest?(r.prevBest?'刷新紀錄！':'成績已記錄！'):'成績已記錄（沒有超過你的最佳紀錄 '+r.prevBest+' 分）';
       if(r.energy>0) msg+='　全班雪橇能量 +'+r.energy;
       $('prSave').textContent=msg;$('prSave').className='msg ok';
       $('prNext').disabled=false;
       if(A.refresh) A.refresh().catch(function(){});
-    }).catch(function(e){$('prSave').textContent='成績沒有存到：'+A.errText(e);$('prSave').className='msg';});
+    }).catch(function(e){
+      if(temp&&P.progress[lk]&&P.progress[lk].pending) delete P.progress[lk];
+      $('prSave').textContent='成績沒有存到：'+A.errText(e);$('prSave').className='msg';
+    });
   }
 
   /* ---------- 綁定按鈕 ---------- */
@@ -2923,6 +2947,10 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
       '<path d="M11,-16 q4,-8 8,-10" stroke="#a86a3d" stroke-width="5" stroke-linecap="round"/><ellipse cx="22" cy="-27" rx="6" ry="4.5" fill="#a86a3d"/>'+
       '<path d="M19,-31 q-2,-8 -7,-10 M17,-36 l-5,1 M24,-31 q2,-8 7,-9 M28,-37 l4,-2" stroke="#e9d3a8" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="24" cy="-28" r="1" fill="#1d2a44"/></g>';
   }
+  function redNose(x,y,k,glow){
+    var nx=(x+28*k).toFixed(1),ny=(y-27*k).toFixed(1);
+    return (glow?'<circle cx="'+nx+'" cy="'+ny+'" r="'+(14*k).toFixed(1)+'" fill="#ff5a4e" opacity=".28"/>':'')+'<circle cx="'+nx+'" cy="'+ny+'" r="'+(3.4*k).toFixed(1)+'" fill="#ff3b30"/>';
+  }
   function fir(x,y,h,col){
     var p=function(a,b){return (x+a*h).toFixed(1)+','+(y-b*h).toFixed(1);};
     return '<path d="M'+p(0,1)+' L'+p(.26,.62)+' L'+p(.14,.62)+' L'+p(.36,.3)+' L'+p(.2,.3)+' L'+p(.42,0)+' L'+p(-.42,0)+' L'+p(-.2,.3)+' L'+p(-.36,.3)+' L'+p(-.14,.62)+' L'+p(-.26,.62)+'Z" fill="'+col+'"/>';
@@ -3180,6 +3208,117 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
       [['Stille Nacht',258,30],['Silent Night',258,64],['平安夜',258,98],['Douce nuit',258,132]].forEach(function(b,i){s+='<rect x="'+(b[1]-48)+'" y="'+b[2]+'" width="96" height="26" rx="13" fill="#fffaf2" opacity=".95"/>'+label(b[1],b[2]+18,b[0],12,['#a8322d','#2e6a57','#d6453d','#3c79a8'][i]);});
       s+=label(258,176,'三百多種語言',12,'#3c79a8');
       return svg(s,['#16285a','#4a6aa0']);
+    },
+    store:function(){
+      var s='<rect x="0" y="170" width="320" height="20" fill="#f4f8fc"/>';
+      s+='<rect x="14" y="44" width="184" height="128" fill="#c98a4a"/><rect x="8" y="30" width="196" height="18" fill="#7a4a32"/>'+label(106,44,'百貨公司',12,'#fff3cf');
+      for(var i=0;i<4;i++) s+='<rect x="'+(26+i*44)+'" y="60" width="30" height="36" fill="#ffd35c" stroke="#7a4a32" stroke-width="3"/>';
+      s+='<rect x="82" y="112" width="48" height="60" fill="#5a3a2c"/><rect x="86" y="116" width="40" height="56" fill="#ffe7a3"/><path d="M106,116 V172" stroke="#5a3a2c" stroke-width="2"/>';
+      [[44,130],[168,130]].forEach(function(w){s+='<circle cx="'+w[0]+'" cy="'+w[1]+'" r="13" fill="none" stroke="#2e6a57" stroke-width="7"/><circle cx="'+w[0]+'" cy="'+(w[1]+12)+'" r="3.5" fill="#d6453d"/>';});
+      s+=person(214,182,{body:'#4f86c6',hat:'hair',hatColor:'#5a3a2c',s:.72,arm:'<path d="M12,-44 q16,-6 22,-20" stroke="#4f86c6" stroke-width="7" stroke-linecap="round" fill="none"/>'});
+      s+='<g transform="rotate(-6 268 100)"><rect x="228" y="34" width="82" height="112" rx="5" fill="#d6453d" stroke="#fffaf2" stroke-width="3"/>'+label(269,56,'1939',13,'#fff3cf');
+      s+=deer(254,128,1.15)+redNose(254,128,1.15)+'</g>';
+      return svg(s,['#bcd3ea','#e6eef7']);
+    },
+    fog:function(){
+      var s=snowDots(14,43,90);
+      s+=sleigh(52,132,.85);
+      [[104,128],[142,120],[180,112],[218,104]].forEach(function(d){s+=deer(d[0],d[1],1.02);});
+      var nx=258,ny=96,k=1.12;
+      s+='<path d="M'+(nx+28*k)+','+(ny-27*k)+' L320,30 L320,100Z" fill="#ffd0c8" opacity=".35"/>';
+      s+=deer(nx,ny,k)+redNose(nx,ny,k,true);
+      s+='<rect x="-10" y="142" width="340" height="20" rx="10" fill="#e8eef6" opacity=".45"/><rect x="-20" y="58" width="150" height="16" rx="8" fill="#e8eef6" opacity=".3"/><rect x="170" y="30" width="120" height="12" rx="6" fill="#e8eef6" opacity=".25"/>';
+      s+='<rect x="0" y="166" width="320" height="24" fill="#dfe6ef"/>';
+      return svg(s,['#3b4560','#7a879f']);
+    },
+    record:function(){
+      var s='<circle cx="104" cy="98" r="78" fill="#1d2a44"/>';
+      [64,52,40].forEach(function(r){s+='<circle cx="104" cy="98" r="'+r+'" fill="none" stroke="#3b4560" stroke-width="1.5"/>';});
+      s+='<circle cx="104" cy="98" r="26" fill="#d6453d"/><circle cx="104" cy="98" r="4" fill="#fffaf2"/>'+label(104,92,'1949',10,'#fff3cf');
+      s+='<path d="M50,52 Q70,40 84,46" stroke="#fff" stroke-width="3" opacity=".25" fill="none" stroke-linecap="round"/>';
+      s+=label(214,58,'♪',30,'#d6453d')+label(250,40,'♫',24,'#2e6a57')+label(292,70,'♪',22,'#d6453d');
+      s+=deer(214,174,1.6)+redNose(214,174,1.6,true);
+      return svg(s,['#fbeedd','#f3dfc4']);
+    },
+    market:function(){
+      var s=snowDots(20,47,80)+'<rect x="0" y="160" width="320" height="30" fill="#e3ecf6"/>';
+      s+=fir(160,150,96,'#2e6a57');
+      [[132,80],[178,94],[150,116],[186,128],[128,134]].forEach(function(b,i){s+='<circle cx="'+b[0]+'" cy="'+b[1]+'" r="3.5" fill="'+['#ffd35c','#d6453d','#9fd3ee'][i%3]+'"/>';});
+      s+=star(160,52,8,3.4,'#ffd35c');
+      [[14,'#c98a4a'],[218,'#a86a3d']].forEach(function(st){
+        var x=st[0];
+        s+='<rect x="'+x+'" y="112" width="88" height="54" fill="'+st[1]+'"/><path d="M'+(x-6)+',114 L'+(x+44)+',86 L'+(x+94)+',114Z" fill="#9a4a3c"/><path d="M'+(x-6)+',114 L'+(x+44)+',86 L'+(x+94)+',114" stroke="#f4f8fc" stroke-width="4" fill="none"/>';
+        s+='<rect x="'+(x+6)+'" y="128" width="76" height="22" fill="#fff3cf"/>';
+        for(var j=0;j<5;j++) s+='<circle cx="'+(x+8+j*18)+'" cy="'+(118+(j%2)*3)+'" r="2.6" fill="#ffd35c"/>';
+      });
+      [[30,138],[44,138],[58,138]].forEach(function(g){s+='<path d="M'+g[0]+','+g[1]+' q5,-8 10,0 v8 h-10Z" fill="#a86a3d"/>';});
+      [[236,134,'#d6453d'],[252,134,'#2e6a57'],[268,134,'#4f86c6']].forEach(function(t){s+='<rect x="'+t[0]+'" y="'+t[1]+'" width="10" height="14" rx="2" fill="'+t[2]+'"/><circle cx="'+(t[0]+5)+'" cy="'+(t[1]-3)+'" r="4" fill="#f3c9a8"/>';});
+      s+='<rect x="14" y="16" width="112" height="26" rx="13" fill="#fffaf2"/>'+label(70,34,'德勒斯登 1434',11.5,'#a8322d');
+      return svg(s,['#0e1a3a','#2f4f86']);
+    },
+    wreath:function(){
+      var s='<rect x="0" y="160" width="320" height="30" fill="#c9a26b"/>';
+      var cx=130,cy=104,R=58;
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#7a4a32" stroke-width="10"/><circle cx="'+cx+'" cy="'+cy+'" r="10" fill="#7a4a32"/>';
+      for(var i=0;i<8;i++){var a=i*Math.PI/4;s+='<path d="M'+cx+','+cy+' L'+(cx+Math.cos(a)*R).toFixed(1)+','+(cy+Math.sin(a)*R).toFixed(1)+'" stroke="#7a4a32" stroke-width="5"/>';}
+      for(var j=0;j<23;j++){
+        var b=-Math.PI/2+j/23*Math.PI*2,x=cx+Math.cos(b)*R,y=cy+Math.sin(b)*R,big=j%6===0,lit=j<9;
+        var h=big?16:10,w=big?6:4;
+        s+='<rect x="'+(x-w/2).toFixed(1)+'" y="'+(y-h).toFixed(1)+'" width="'+w+'" height="'+h+'" fill="'+(big?'#fffaf2':'#d6453d')+'"/>';
+        if(lit) s+='<path d="M'+x.toFixed(1)+','+(y-h-8).toFixed(1)+' q-3,4 0,7 q3,-3 0,-7Z" fill="#ffb03a"/>';
+      }
+      s+=person(250,178,{body:'#2b2b3a',hat:'hair',hatColor:'#6b5a4a',s:.9,arm:'<path d="M-12,-46 q-16,-6 -22,-18" stroke="#2b2b3a" stroke-width="7" stroke-linecap="round" fill="none"/>'});
+      s+=bubble(200,18,112,'還有 14 天！');
+      s+='<rect x="12" y="16" width="96" height="26" rx="13" fill="#fffaf2"/>'+label(60,34,'漢堡 1839',11.5,'#a8322d');
+      return svg(s,['#f3dfc4','#ead0a8']);
+    },
+    calendar:function(){
+      var s='<rect x="40" y="14" width="240" height="164" rx="8" fill="#2e6a57" stroke="#f4bd52" stroke-width="4"/>'+label(160,36,'降臨曆',14,'#fff3cf');
+      for(var i=0;i<24;i++){
+        var r=Math.floor(i/6),c=i%6,x=54+c*36,y=46+r*32,n=i+1,open=n<=5;
+        if(open){
+          s+='<rect x="'+x+'" y="'+y+'" width="30" height="26" rx="3" fill="#fff3cf"/>';
+          s+=n===5?star(x+15,y+13,8,3.4,'#f4bd52'):'<circle cx="'+(x+15)+'" cy="'+(y+13)+'" r="7" fill="'+['#7a4a32','#d6453d','#4f86c6','#a86a3d'][n%4]+'"/>';
+          s+='<path d="M'+x+','+y+' l-8,4 v22 l8,0Z" fill="#d6453d" opacity=".85"/>';
+        }else{
+          s+='<rect x="'+x+'" y="'+y+'" width="30" height="26" rx="3" fill="#d6453d" stroke="#f4bd52" stroke-width="1"/>'+label(x+15,y+18,String(n),11,'#fff');
+        }
+      }
+      return svg(s,['#f3e3c3','#e9d3a8']);
+    },
+    tokyo:function(){
+      var s=snowDots(10,53,60);
+      [[0,70,50],[46,50,40],[82,84,46],[226,60,44],[266,44,54]].forEach(function(b){
+        s+='<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+(190-b[1])+'" fill="#26304a"/>';
+        for(var y=b[1]+8;y<170;y+=14) for(var x=b[0]+6;x<b[0]+b[2]-6;x+=12) if((x*7+y*3)%5) s+='<rect x="'+x+'" y="'+y+'" width="6" height="7" fill="#ffd35c" opacity=".75"/>';
+      });
+      s+='<rect x="0" y="168" width="320" height="22" fill="#3b4560"/>';
+      s+=fir(170,166,118,'#2e6a57');
+      for(var k=0;k<14;k++){var t=k/14,yy=60+t*100,xx=170+Math.sin(k*1.7)*(14+t*30);s+='<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="3" fill="'+['#ffd35c','#ff8fd0','#9fd3ee'][k%3]+'"/>';}
+      s+=star(170,46,9,3.8,'#ffd35c');
+      s+='<rect x="96" y="16" width="70" height="26" rx="13" fill="#fffaf2"/>'+label(131,34,'日本',12,'#a8322d');
+      return svg(s,['#0e1a3a','#3a3f6e']);
+    },
+    bucket:function(){
+      var s='<rect x="0" y="160" width="320" height="30" fill="#c9a26b"/>';
+      s+='<path d="M60,74 L156,74 L144,164 L72,164Z" fill="#fffaf2" stroke="#c9bfae" stroke-width="2"/>';
+      for(var i=0;i<4;i++){var x=68+i*24;s+='<path d="M'+x+',74 L'+(x+12)+',74 L'+(x+11)+',164 L'+(x+3)+',164Z" fill="#d6453d" opacity=".9"/>';}
+      [[72,64],[96,56],[120,60],[142,66],[108,70]].forEach(function(d){s+='<ellipse cx="'+d[0]+'" cy="'+d[1]+'" rx="16" ry="11" fill="#c98a4a"/><ellipse cx="'+(d[0]-4)+'" cy="'+(d[1]-3)+'" rx="8" ry="4" fill="#e0a85a"/>';});
+      s+=label(108,124,'炸雞',16,'#1d2a44');
+      s+='<g transform="rotate(4 248 92)"><rect x="196" y="22" width="104" height="132" rx="6" fill="#fff" stroke="#d6453d" stroke-width="4"/>'+santaFace(248,74,.9)+label(248,128,'聖誕節就吃',11,'#a8322d')+label(248,144,'1974 年',11,'#55617c')+'</g>';
+      return svg(s,['#fbe3c4','#f3cf9e']);
+    },
+    queue:function(){
+      var s='<rect x="0" y="166" width="320" height="24" fill="#c9d3e0"/>';
+      s+='<rect x="8" y="50" width="96" height="118" fill="#fffaf2" stroke="#c9bfae"/><rect x="2" y="38" width="108" height="20" fill="#d6453d"/>'+label(56,53,'炸雞店',12,'#fff');
+      s+='<rect x="30" y="104" width="44" height="64" fill="#5a3a2c"/><rect x="18" y="66" width="76" height="28" fill="#ffd35c" opacity=".7"/>';
+      [[122,'#4f86c6'],[148,'#2e6a57'],[174,'#a86a3d'],[200,'#7a68e0']].forEach(function(p,i){s+=person(p[0],176,{body:p[1],hat:'hair',hatColor:'#3a2a22',s:.72});});
+      s+='<rect x="226" y="140" width="80" height="10" rx="2" fill="#c9bfae"/>';
+      s+='<path d="M234,140 v-34 q32,-12 64,0 v34Z" fill="#fffaf2" stroke="#e7d6bb" stroke-width="2"/><path d="M234,106 q32,-12 64,0 q-32,12 -64,0Z" fill="#fff"/>';
+      [[246,100],[262,96],[278,98],[290,104],[256,108],[272,110]].forEach(function(b){s+='<path d="M'+b[0]+','+(b[1]-5)+' q-6,3 -4,8 q4,5 8,0 q2,-5 -4,-8Z" fill="#e2384d"/><path d="M'+(b[0]-2)+','+(b[1]-6)+' l2,-3 l2,3" stroke="#2e6a57" stroke-width="1.6" fill="none"/>';});
+      s+=label(266,164,'草莓蛋糕',11,'#55617c');
+      s+=bubble(124,18,124,'提早好幾週預訂！');
+      return svg(s,['#bcd3ea','#e6eef7']);
     },
     quiz:function(){
       var s=snowDots(24,13,190)+star(160,72,40,17,'#f4bd52')+label(160,150,'小問答時間！',20,'#fff');
@@ -3522,6 +3661,11 @@ window.FX=makeFX();
       h+=gapHtml(path,i);
       if(i<list.length) h+=rowHtml(list[i],path.concat([i]).join('.'));
     }
+    /* 游標在「重複」「如果」裡面時，在這一層最下面放一顆「跳出去」的按鈕 */
+    if(path.length&&X.cur.path.join('.')===path.join('.')){
+      var parent=blockAt(path.join('.')),name=parent&&parent.t==='if'?'如果':'重複';
+      h+='<button class="fx-exit" data-exit="1">⤴ 「'+name+'」裡面放好了，下一張卡放到外面</button>';
+    }
     return h;
   }
   function renderProg(){
@@ -3542,6 +3686,10 @@ window.FX=makeFX();
   $('fxPalette').addEventListener('click',function(e){var b=e.target.closest('.fx-card');if(b) insert(b.getAttribute('data-t'));});
   $('fxProg').addEventListener('click',function(e){
     if(X.running) return;
+    if(e.target.closest('[data-exit]')){
+      var p=X.cur.path.slice(),idx=p.pop();
+      X.cur={path:p,at:idx+1};renderProg();return;
+    }
     var g=e.target.closest('.fx-gap');
     if(g){X.cur={path:g.getAttribute('data-path')?g.getAttribute('data-path').split('.').map(Number):[],at:Number(g.getAttribute('data-at'))};renderProg();return;}
     var a=e.target.closest('[data-act]');if(!a) return;
@@ -3711,13 +3859,19 @@ window.FX=makeFX();
     $('frSave').textContent=A.S.me?'正在把成績送到北極…':'登入後才會記錄成績和雪橇能量';
     A.show('factoryResult');
     if(!A.S.me) return;
+    /* 先在畫面上記成過關，不用等伺服器回覆就能按「下一關」 */
+    var lk=X.lv+1,temp=!X.progress[lk];
+    if(temp) X.progress[lk]={points:pts,stars:stars,seconds:n,pending:true};
     A.call('submitFactory',A.auth(),X.lv,X.prog).then(function(r){
-      X.progress=r.levels||X.progress;
+      X.progress=r.levels||X.progress;renderLevels();
       var msg=r.newBest?(r.prevBest?'刷新紀錄！':'成績已記錄！'):'成績已記錄（沒有超過你的最佳紀錄 '+r.prevBest+' 分）';
       if(r.energy>0) msg+='　全班雪橇能量 +'+r.energy;
       $('frSave').textContent=msg;$('frSave').className='msg ok';
       if(A.refresh) A.refresh().catch(function(){});
-    }).catch(function(e){$('frSave').textContent='成績沒有存到：'+A.errText(e);$('frSave').className='msg';});
+    }).catch(function(e){
+      if(temp&&X.progress[lk]&&X.progress[lk].pending) delete X.progress[lk];
+      $('frSave').textContent='成績沒有存到：'+A.errText(e);$('frSave').className='msg';
+    });
   }
 
   /* ---------- 關卡選單 ---------- */
