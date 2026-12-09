@@ -201,11 +201,14 @@ svg.mail{width:17px;height:17px;vertical-align:-3px;margin-right:4px;flex:none}
 .cp-hint.pub .btn{margin:6px 0 0;display:inline-flex;align-items:center;background:#7a5cc7;color:#fff;border:0}
 .cp-hint.dm{display:flex;gap:8px;align-items:flex-start;background:#f2edff;border:1px solid #c9b8f2;color:#3f2c7a}
 .cp-hint.dm svg.mail{width:22px;height:22px;color:#7a5cc7;margin-top:1px}
-.dm-lock{max-width:420px;margin:10px auto;padding:20px;border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(29,42,68,.1);text-align:center;color:var(--ink)}
+.dm-lock,.dm-h,.dm-close,.cards>.empty{column-span:all;-webkit-column-span:all}
+.dm-lock{break-inside:avoid;max-width:460px;margin:10px auto 24px;padding:20px;border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(29,42,68,.1);text-align:center;color:var(--ink)}
 .dm-lock>svg.mail{width:44px;height:44px;color:#7a5cc7;margin:0}
 .dm-lock h3{margin:6px 0}
 .dm-row{display:flex;gap:8px;justify-content:center;margin-top:10px}
-.dm-row input{width:130px;font-size:20px;text-align:center;letter-spacing:.3em}
+.dm-row{flex-wrap:wrap}
+.dm-row input{width:150px;font-size:20px;text-align:center;letter-spacing:.3em}
+.dm-row input::placeholder{font-size:15px;letter-spacing:normal}
 .dm-h{color:#4a2f9a;margin:6px 0 10px;font-size:16px}
 .dm-close{display:block;margin:6px auto 16px}
 .tc-code.pin{background:#efe9ff;color:#5a3fb0}
@@ -619,7 +622,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
 </div>
 <div class="testTag" id="testTag" hidden>測試模式：所有小屋都打開</div>
 <div class="swipeHint" id="swipeHint" hidden>← 左右滑動看整個村莊 →</div>
-<div class="foot">北極村 v0.9.1 · 2026-12-09・網頁 1209-1117</div>
+<div class="foot">北極村 v0.9.1 · 2026-12-09・網頁 1209-1133</div>
 
 <!-- 使用者選單 -->
 <div class="pop" id="userMenu" hidden>
@@ -660,7 +663,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     <p class="msg" id="lgMsg"></p>
     <div class="lg-foot">
       <span><button class="link" id="lgSkip">先逛逛，等一下再登入</button><button class="link" id="lgTeacher">老師</button></span>
-      <span class="ver">版本 v0.9.1 · 2026-12-09・網頁 1209-1117</span>
+      <span class="ver">版本 v0.9.1 · 2026-12-09・網頁 1209-1133</span>
     </div>
   </div>
 </section>
