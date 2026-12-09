@@ -188,6 +188,27 @@ label select,label input{display:block;width:100%;margin-top:5px;padding:11px 12
 .wc-from{padding:4px 16px 12px;font-size:13px;color:var(--muted);text-align:right}
 .wc-tag{display:inline-block;margin:0 0 12px 14px;font-size:11.5px;background:#3b4560;color:#fff;border-radius:99px;padding:2px 9px}
 .wc-new{position:absolute;right:-6px;top:-6px}
+svg.mail{width:17px;height:17px;vertical-align:-3px;margin-right:4px;flex:none}
+.wcard.dm{outline:2px dashed #7a5cc7;outline-offset:-2px}
+.wcard.dm .wc-top span{display:inline-flex;align-items:center}
+.wc-tag.dm{background:#7a5cc7}
+.chips button.dm{color:#6a4bbf;border-color:#b9a6ea}
+.chips button.dm.on{background:#7a5cc7;color:#fff;border-color:#7a5cc7}
+.chips button.dm svg.mail{width:16px;height:16px}
+.dm-n{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px;border-radius:99px;background:#d6453d;color:#fff;font-size:12px;line-height:18px}
+.cp-hint{margin:8px 0 2px;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.6}
+.cp-hint.pub{background:#fff4e0;border:1px solid #f0c27a;color:#6b4a12}
+.cp-hint.pub .btn{margin:6px 0 0;display:inline-flex;align-items:center;background:#7a5cc7;color:#fff;border:0}
+.cp-hint.dm{display:flex;gap:8px;align-items:flex-start;background:#f2edff;border:1px solid #c9b8f2;color:#3f2c7a}
+.cp-hint.dm svg.mail{width:22px;height:22px;color:#7a5cc7;margin-top:1px}
+.dm-lock{max-width:420px;margin:10px auto;padding:20px;border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(29,42,68,.1);text-align:center;color:var(--ink)}
+.dm-lock>svg.mail{width:44px;height:44px;color:#7a5cc7;margin:0}
+.dm-lock h3{margin:6px 0}
+.dm-row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.dm-row input{width:130px;font-size:20px;text-align:center;letter-spacing:.3em}
+.dm-h{color:#4a2f9a;margin:6px 0 10px;font-size:16px}
+.dm-close{display:block;margin:6px auto 16px}
+.tc-code.pin{background:#efe9ff;color:#5a3fb0}
 .wcard.s1{background:#fff6f0}.wcard.s1 .wc-top{background:#d6453d}
 .wcard.s2{background:#eef5ff}.wcard.s2 .wc-top{background:#4f86c6}
 .wcard.s3{background:#eff7f2}.wcard.s3 .wc-top{background:#2e6a57}
@@ -598,7 +619,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
 </div>
 <div class="testTag" id="testTag" hidden>測試模式：所有小屋都打開</div>
 <div class="swipeHint" id="swipeHint" hidden>← 左右滑動看整個村莊 →</div>
-<div class="foot">北極村 v0.8.1 · 2026-12-08・網頁 1209-0938</div>
+<div class="foot">北極村 v0.9 · 2026-12-09・網頁 1209-1103</div>
 
 <!-- 使用者選單 -->
 <div class="pop" id="userMenu" hidden>
@@ -639,7 +660,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     <p class="msg" id="lgMsg"></p>
     <div class="lg-foot">
       <span><button class="link" id="lgSkip">先逛逛，等一下再登入</button><button class="link" id="lgTeacher">老師</button></span>
-      <span class="ver">版本 v0.8.1 · 2026-12-08・網頁 1209-0938</span>
+      <span class="ver">版本 v0.9 · 2026-12-09・網頁 1209-1103</span>
     </div>
   </div>
 </section>
@@ -663,6 +684,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     <button data-f="all" class="on">全部</button>
     <button data-f="大家">給大家</button>
     <button data-f="me" id="fMe" hidden>給我的</button>
+    <button data-f="dm" id="fDm" class="dm" hidden>私訊</button>
     <button data-f="老師">給老師</button>
     <button data-f="聖誕老人">許願</button>
     <button data-f="mine" id="fMine" hidden>我寫的</button>
@@ -685,9 +707,11 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
       <div class="chips" id="cpTo">
         <button data-to="大家" class="on">大家</button>
         <button data-to="同學">某位同學</button>
+        <button data-to="私訊" class="dm">私訊</button>
         <button data-to="老師">老師</button>
         <button data-to="聖誕老人">聖誕老人（許願）</button>
       </div>
+      <div class="cp-hint" id="cpHint" hidden></div>
       <div class="two" id="cpPick" hidden>
         <label>班級<select id="cpCls"></select></label>
         <label>同學<select id="cpName"></select></label>
@@ -1054,7 +1078,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
 /* 取代 google.script.run：用 fetch 呼叫 Apps Script 的資料 API */
 (function(){
   var API_URL="https://script.google.com/macros/s/AKfycbw1heVHkJlsyZ7bgTrWeG5ERnvHWXSCyQS1Oc3qCocOXCUVyH_XsExXjbt9BFBDs31C/exec";
-  var FUNCS=["getBoot","loginStudent","joinGuest","getCards","postCard","getPackProgress","submitPack","getRank","getMuseum","getFactoryProgress","submitFactory","getPostProgress","checkPost","submitPost","answerQuiz","teacherSetStory","teacherLogin","teacherSetCards","teacherSetSetting","teacherSetStation","teacherSetGuest","teacherAddStudents","teacherRemoveStudent","teacherSetPassword"];
+  var FUNCS=["getBoot","loginStudent","joinGuest","getCards","postCard","getPackProgress","submitPack","getRank","getMuseum","getFactoryProgress","submitFactory","getPostProgress","checkPost","submitPost","answerQuiz","teacherSetStory","teacherLogin","teacherSetCards","teacherSetSetting","teacherSetStation","teacherSetGuest","teacherAddStudents","teacherRemoveStudent","teacherSetPassword","teacherImportPins"];
   function invoke(fn,args){
     if(window.MOCK_API){
       return new Promise(function(res,rej){setTimeout(function(){
@@ -1662,9 +1686,11 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     5:'<svg viewBox="0 0 26 26"><circle cx="13" cy="6.5" r="4.5" fill="#fff"/><path d="M8 11 H18 L22 14 L20 16 L17 14.5 L18.5 23 L15 23.5 L13 18 L11 23.5 L7.5 23 L9 14.5 L6 16 L4 14Z" fill="#fff"/></svg>',
     6:'<svg viewBox="0 0 26 26"><path d="M15 3 A10 10 0 1 0 23 17 A8 8 0 1 1 15 3Z" fill="#fff3cf"/><path d="M20 4 L21 6.5 L23.5 7 L21 8 L20 10.5 L19 8 L16.5 7 L19 6.5Z" fill="#fff"/></svg>'
   };
+  var MAIL='<svg class="mail" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="currentColor"/><path d="M3.5 6.5 L12 13 L20.5 6.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   var SWATCH={1:'#d6453d',2:'#4f86c6',3:'#2e6a57',4:'#d99a2b',5:'#a86a3d',6:'#4a4fae'};
   function toLabel(c){
     if(c.toType==='同學') return '給 '+(String(c.to||'').split(' ')[1]||c.to||'同學');
+    if(c.toType==='私訊') return '私訊給 '+(String(c.to||'').split(' ')[1]||c.to||'同學');
     if(c.toType==='聖誕老人') return '給 聖誕老人（許願）';
     return '給 '+(c.toType||'大家');
   }
@@ -1673,10 +1699,16 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     d.className='wcard s'+(c.style||1);
     var top=document.createElement('div');top.className='wc-top';
     var to=document.createElement('span');to.textContent=toLabel(c);
+    if(c.toType==='私訊'){d.className+=' dm';to.insertAdjacentHTML('afterbegin',MAIL);}
     top.appendChild(to);top.insertAdjacentHTML('beforeend',ICON[c.style]||ICON[1]);
     var p=document.createElement('p');p.className='wc-text';p.textContent=c.text;
     var fr=document.createElement('div');fr.className='wc-from';fr.textContent='— '+c.from+(c.t?'　'+mmdd(c.t):'');
     d.appendChild(top);d.appendChild(p);d.appendChild(fr);
+    if(c.toType==='私訊'){
+      var dt=document.createElement('span');dt.className='wc-tag dm';
+      dt.textContent=c._dmNote||'只有收件人看得到';
+      d.appendChild(dt);
+    }
     if(c.status&&c.status!=='公開'){
       var tg=document.createElement('span');tg.className='wc-tag';
       tg.textContent=c.status==='待審核'?'等待老師審核':'沒有公開';
@@ -1717,6 +1749,8 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     $('mShare').hidden=!(m&&m.t==='s');
     $('fMe').hidden=!(m&&m.t==='s');
     $('fMine').hidden=!m;
+    $('fDm').hidden=!m;
+    if(!m){S.dm=null;S.mine=[];try{Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('npv_dm_pin|')===0) sessionStorage.removeItem(k);});}catch(e){}}
   }
 
   /* ---------- 登入 ---------- */
@@ -1847,16 +1881,79 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     loadCards();
   }
   function closeTree(){hide('treeView');}
+  /* 私訊密碼只記在這個分頁（關掉分頁或登出就要重新輸入），共用平板也不會被下一個人看到 */
+  function dmKey(){return 'npv_dm_pin|'+myKey();}
+  function dmPin(v){
+    try{
+      if(v===undefined) return sessionStorage.getItem(dmKey())||'';
+      if(v) sessionStorage.setItem(dmKey(),v);else sessionStorage.removeItem(dmKey());
+    }catch(e){}
+    return '';
+  }
   function loadCards(){
-    return swr('cards',function(r){
-      S.cards=r.cards||[];S.mine=r.mine||[];S.loaded=true;renderCards();
-    },'getCards',auth()).catch(function(e){if(!e.hadCache) $('tvCount').textContent='卡片載入失敗：'+errText(e);});
+    var user=myKey(),old=cacheGet('cardsPub','');
+    if(old&&!S.loaded){S.cards=old;S.loaded=true;renderCards();}
+    return call('getCards',auth(),dmPin()).then(function(r){
+      cacheSet('cardsPub',r.cards||[],'');
+      if(myKey()!==user) return;
+      S.cards=r.cards||[];S.mine=r.mine||[];S.dm=r.dm||null;S.loaded=true;
+      if(S.dm&&S.dm.error){dmPin('');}
+      renderCards();
+    }).catch(function(e){if(!old) $('tvCount').textContent='卡片載入失敗：'+errText(e);});
+  }
+  function openDm(pin){
+    var btn=$('dmGo');if(btn) busy(btn,true,'打開中…');
+    return call('getCards',auth(),pin).then(function(r){
+      S.cards=r.cards||[];S.mine=r.mine||[];S.dm=r.dm||null;
+      if(S.dm&&S.dm.ok){dmPin(pin);toast('私訊打開了');}
+      renderCards();
+      if(S.dm&&S.dm.error&&$('dmMsg')) $('dmMsg').textContent=S.dm.error;
+    }).catch(function(e){if($('dmMsg')) $('dmMsg').textContent=errText(e);if(btn) busy(btn,false);});
+  }
+  /* 「私訊」分頁：學生要先輸入私訊密碼 */
+  function renderDm(box){
+    var dm=S.dm,el;
+    if(!dm){box.innerHTML='<p class="empty">私訊讀取中…</p>';return 0;}
+    if(!dm.ok){
+      el=document.createElement('div');el.className='dm-lock';
+      el.innerHTML=MAIL+'<h3></h3><p class="small">私訊只有收件人看得到。為了不讓別人冒用你的名字偷看，打開前要輸入老師給你的 4 位數「私訊密碼」。</p>'+
+        '<div class="dm-row"><input id="dmPin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 位數密碼"><button class="btn main" id="dmGo">打開私訊</button></div><p class="msg" id="dmMsg"></p>';
+      el.querySelector('h3').textContent=dm.inboxCount?'你有 '+dm.inboxCount+' 封私訊':'目前沒有寄給你的私訊';
+      box.appendChild(el);
+      if(dm.error) $('dmMsg').textContent=dm.error;
+      var go=function(){var v=$('dmPin').value.replace(/\D/g,'');if(v.length!==4){$('dmMsg').textContent='請輸入 4 位數字';return;}openDm(v);};
+      $('dmGo').addEventListener('click',go);
+      $('dmPin').addEventListener('keydown',function(e){if(e.key==='Enter') go();});
+      return 1;
+    }
+    var n=0;
+    function section(title,list,note){
+      if(!list.length) return;
+      var h=document.createElement('h3');h.className='dm-h';h.textContent=title;box.appendChild(h);
+      list.forEach(function(c){c._dmNote=note(c);box.appendChild(cardEl(c));n++;});
+    }
+    section('寄給你的私訊（'+dm.inbox.length+'）',dm.inbox,function(){return '只有你看得到';});
+    section('你寄出的私訊（'+dm.sent.length+'）',dm.sent,function(c){return '只有 '+(String(c.to).split(' ')[1]||c.to)+' 看得到';});
+    if(!n) box.insertAdjacentHTML('beforeend','<p class="empty">還沒有私訊。寫卡片時選「私訊」，就能寫一封只有對方看得到的信。</p>');
+    else{var lk=document.createElement('button');lk.className='btn ghost dm-close';lk.textContent='看完了，把私訊鎖起來';
+      lk.addEventListener('click',function(){dmPin('');if(S.dm&&S.dm.need){S.dm.ok=false;S.dm.inbox=[];S.dm.sent=[];S.dm.error='';}renderCards();});
+      if(S.dm.need) box.appendChild(lk);}
+    return 1;
   }
   function renderCards(highlight){
     var f=S.filter,mk=myKey(),list;
     if(f==='me'&&!(S.me&&S.me.t==='s')) f=S.filter='all';
     if(f==='mine'&&!S.me) f=S.filter='all';
+    if(f==='dm'&&!S.me) f=S.filter='all';
     each($('tvFilter').children,function(b){b.classList.toggle('on',b.getAttribute('data-f')===f);});
+    var dmN=S.dm?(S.dm.ok?S.dm.inbox.length:S.dm.inboxCount):0;
+    $('fDm').innerHTML=MAIL+'私訊'+(dmN?'<b class="dm-n">'+dmN+'</b>':'');
+    if(f==='dm'){
+      var bx=$('tvCards');bx.innerHTML='';renderDm(bx);
+      $('tvCount').textContent=S.loaded?'已經掛上 '+S.cards.length+' 張祝福卡':'卡片載入中…';
+      $('tvEmpty').hidden=true;
+      return;
+    }
     if(f==='all') list=S.mine.concat(S.cards);
     else if(f==='me') list=S.cards.filter(function(c){return c.toType==='同學'&&c.to===S.me.cls+' '+S.me.name;});
     else if(f==='mine') list=S.mine.concat(S.cards.filter(function(c){return c.by===mk;}));
@@ -1885,17 +1982,30 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
       box.appendChild(b);
     }
   })();
+  /* 私訊按鈕加上信封圖示，讓學生一眼看出來 */
+  $('cpTo').querySelector('[data-to="私訊"]').innerHTML=MAIL+'私訊';
+  $('fDm').innerHTML=MAIL+'私訊';
   function cpPreview(){
     var t=$('cpText').value,n=charLen(t);
     $('cpCnt').textContent=n+' / 50';$('cpCnt').classList.toggle('full',n>=50);
-    var to=S.toType==='同學'?($('cpCls').value+' '+($('cpName').value||'○○')):'';
+    var to=(S.toType==='同學'||S.toType==='私訊')?($('cpCls').value+' '+($('cpName').value||'○○')):'';
     var c={style:S.style,toType:S.toType,to:to,text:t.trim()||'（在這裡寫下你的祝福）',from:S.me?S.me.display:'你',t:now(),status:'公開'};
     var p=$('cpPreview');p.innerHTML='';p.appendChild(cardEl(c));
   }
   function setTo(t){
     S.toType=t;
     each($('cpTo').children,function(b){b.classList.toggle('on',b.getAttribute('data-to')===t);});
-    $('cpPick').hidden=t!=='同學';
+    $('cpPick').hidden=!(t==='同學'||t==='私訊');
+    var h=$('cpHint');
+    if(t==='同學'){
+      h.className='cp-hint pub';h.hidden=false;
+      h.innerHTML='<b>這是公開的祝福卡</b>，老師審核通過後，<b>所有人</b>都看得到內容。如果只想讓這位同學看到，請改選「私訊」。<button type="button" class="btn small-btn" id="cpToDm"></button>';
+      $('cpToDm').innerHTML=MAIL+'改成私訊';
+      $('cpToDm').addEventListener('click',function(){setTo('私訊');});
+    }else if(t==='私訊'){
+      h.className='cp-hint dm';h.hidden=false;
+      h.innerHTML=MAIL+'<span><b>私訊只有收件的同學看得到</b>，不會掛上留言樹。老師審核時也會看到內容。同學要輸入自己的私訊密碼才能打開。</span>';
+    }else h.hidden=true;
     cpPreview();
   }
   function setStyle(s){
@@ -1923,10 +2033,17 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   $('cpSend').addEventListener('click',function(){
     var text=$('cpText').value.trim(),btn=this;
     if(!text){$('cpMsg').textContent='請寫一點祝福的話';return;}
-    if(S.toType==='同學'&&!$('cpName').value){$('cpMsg').textContent='請選擇要寫給哪一位同學';return;}
+    if((S.toType==='同學'||S.toType==='私訊')&&!$('cpName').value){$('cpMsg').textContent='請選擇要寫給哪一位同學';return;}
     busy(btn,true,'送出中…');$('cpMsg').textContent='';
     call('postCard',auth(),{toType:S.toType,toCls:$('cpCls').value,toName:$('cpName').value,text:text,style:S.style}).then(function(r){
       hide('composeView');
+      if(r.card.toType==='私訊'){
+        var who=String(r.card.to).split(' ')[1]||r.card.to;
+        toast(r.status==='公開'?'私訊已送出，只有 '+who+' 看得到':'私訊已送出！老師看過後，只有 '+who+' 看得到');
+        if(S.dm){S.dm.sentCount++;if(S.dm.ok) S.dm.sent.unshift(r.card);}
+        renderCards();
+        return;
+      }
       if(r.status==='公開'){
         S.cards.unshift(r.card);
         if(S.boot){S.boot.latest=[r.card].concat(S.boot.latest||[]).slice(0,15);applyBoot();}
@@ -2864,6 +2981,18 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     box.appendChild(grid);
   }
 
+  /* 列印私訊密碼條：一人一條，剪下來發給學生 */
+  function printPins(roster){
+    var w=window.open('','_blank');
+    if(!w){A.toast('瀏覽器擋住了新視窗，請允許彈出視窗後再按一次');return;}
+    var esc=function(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});};
+    var rows=roster.slice().sort(function(a,b){return a.cls<b.cls?-1:a.cls>b.cls?1:0;}).map(function(s){
+      return '<div class="slip"><b>'+esc(clsLabel(s.cls))+'　'+esc(s.name)+'</b><span>私訊密碼：<em>'+esc(s.pin||'—')+'</em></span><small>北極村祝福留言樹 → 私訊 → 輸入這 4 位數。不要告訴別人喔！</small></div>';
+    }).join('');
+    w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>北極村私訊密碼條</title><style>body{font-family:system-ui,sans-serif;margin:12mm}.slip{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:9px 6px;border-bottom:1px dashed #999;break-inside:avoid}.slip b{font-size:16px;min-width:9em}.slip em{font-style:normal;font-size:20px;font-weight:700;letter-spacing:.15em}.slip small{color:#666;width:100%}</style></head><body>'+rows+'</body></html>');
+    w.document.close();
+    setTimeout(function(){try{w.focus();w.print();}catch(e){}},300);
+  }
   function renderRoster(box,d){
     var form=el('div','tc-panel');
     form.appendChild(el('h3','','新增學生'));
@@ -2891,8 +3020,33 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     form.appendChild(msg);
     box.appendChild(form);
 
+    /* 匯入私訊密碼：老師自己貼上，送到伺服器寫進「名單」 */
+    var ip=el('div','tc-panel');
+    ip.appendChild(el('h3','','匯入私訊密碼'));
+    ip.appendChild(el('p','small','一行一位：班級、姓名、4 位數密碼，中間用空白、Tab 或逗號隔開，可以直接從 Excel 複製三欄貼上。匯入的密碼會取代原本的；沒列到的學生維持原樣。'));
+    var pins=el('textarea');pins.rows=4;pins.placeholder='409 顧芸瑄 0427\n409 簡浚恩 1234';
+    pins.setAttribute('autocomplete','off');pins.setAttribute('spellcheck','false');
+    ip.appendChild(pins);
+    var pmsg=el('p','msg');
+    ip.appendChild(btn('匯入','main',function(){
+      var b=this,v=pins.value;
+      if(!v.trim()){A.toast('請先貼上密碼');return;}
+      tcall(b,'teacherImportPins',v).then(function(r){
+        var res=r.result||{done:0,skipped:[]};
+        T.lastPins=res;render();
+      },function(){});
+    }));
+    if(T.lastPins){
+      var pt='已匯入 '+T.lastPins.done+' 位';
+      if(T.lastPins.skipped.length) pt+='　略過 '+T.lastPins.skipped.length+' 位：'+T.lastPins.skipped.join('、');
+      pmsg.textContent=pt;pmsg.className=T.lastPins.skipped.length?'msg':'msg ok';T.lastPins=null;
+    }
+    ip.appendChild(pmsg);
+    box.appendChild(ip);
+
     var tbl=el('div','tc-table');
-    tbl.appendChild(el('p','small','共 '+d.roster.length+' 位學生。分享碼由系統自動產生，學生的分享連結會用到。'));
+    tbl.appendChild(el('p','small','共 '+d.roster.length+' 位學生。分享碼由系統自動產生，學生的分享連結會用到。私訊密碼是學生打開「寄給自己的私訊」時要輸入的 4 位數；要換一組新的，把試算表「名單」的私訊密碼欄清空即可。'));
+    tbl.appendChild(btn('列印私訊密碼條','main',function(){printPins(d.roster);}));
     var by={},order=[];
     d.roster.forEach(function(s){if(!by[s.cls]){by[s.cls]=[];order.push(s.cls);}by[s.cls].push(s);});
     order.sort();
@@ -2902,6 +3056,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
         var r=el('div','tc-row');
         r.appendChild(el('b','',s.name));
         r.appendChild(el('span','tc-code',s.code||'—'));
+        r.appendChild(el('span','tc-code pin','私訊密碼 '+(s.pin||'—')));
         r.appendChild(el('span','tc-sub','打包站 '+s.packLevels+'/'+d.packCount+' 關・精靈工廠 '+(s.factoryLevels||0)+'/'+(d.factoryCount||12)+' 關・麋鹿郵局 '+(s.postLevels||0)+'/'+(d.postCount||12)+' 封・博物館答對 '+(s.museumCorrect||0)+' 則'));
         r.appendChild(btn('移除','ghost small-btn',function(){
           var b=this;A.ask('要把「'+clsLabel(s.cls)+' '+s.name+'」從名單移除嗎？已經寫的卡片和成績會保留，但他就不能再登入了。','移除').then(function(ok){if(ok) tcall(b,'teacherRemoveStudent',s.cls,s.name);});
