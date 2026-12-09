@@ -31,6 +31,7 @@
     if(!window.MUSEUM_OK) miss.push('博物館');
     if(!window.FACTORY_OK) miss.push('精靈工廠');
     if(!window.POST_OK) miss.push('麋鹿郵局');
+    if(!window.HANGAR_OK) miss.push('雪橇航線中心');
     if(!window.BGM_OK) miss.push('背景音樂');
     if(miss.length) bar('以下程式沒有啟動：'+miss.join('、'));
   },5000);
@@ -584,6 +585,78 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   .user .meta span{display:none}
   .user b{max-width:7em;overflow:hidden;text-overflow:ellipsis}
 }
+
+/* ---------- 雪橇航線中心 ---------- */
+.hg-goaltext{max-width:1100px;margin:6px auto 4px;padding:0 20px;font-size:15px;line-height:1.6;color:var(--ink)}
+.hg-game{display:flex;gap:16px;max-width:1100px;margin:8px auto 24px;padding:0 16px;align-items:flex-start}
+.hg-mapwrap{flex:1 1 620px;min-width:0;background:#fff;border-radius:20px;box-shadow:0 6px 18px rgba(29,42,68,.1);padding:8px}
+#hgMap{display:block;width:100%;height:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.hg-side{flex:0 0 290px;display:flex;flex-direction:column;gap:10px;background:#fff;border-radius:20px;box-shadow:0 6px 18px rgba(29,42,68,.1);padding:14px;color:var(--ink)}
+.hg-dist{display:flex;align-items:baseline;justify-content:space-between}
+.hg-dist span{font-size:14px;color:var(--muted)}
+.hg-dist b{font-size:30px;color:#d6453d}
+.hg-todo{display:flex;flex-wrap:wrap;gap:6px}
+.hg-chip{font-size:13.5px;padding:4px 10px;border-radius:99px;background:#f2f4f8;color:#4a5670}
+.hg-chip.ok{background:#e3f4ea;color:#1f6b45}
+.hg-route{margin:0;font-size:14px;line-height:1.6;min-height:22px;color:#3b4560}
+.hg-msg{margin:0;font-size:14px;line-height:1.6;padding:8px 10px;border-radius:10px;background:#f6f8fb;color:#4a5670}
+.hg-msg.ok{background:#e3f4ea;color:#1f6b45}
+.hg-btns{display:flex;gap:8px}
+.hg-btns .btn{flex:1}
+.hg-fly{font-size:18px;padding:12px}
+.hg-tries{border-top:1px solid #e6ebf2;padding-top:8px}
+.hg-try{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:3px 0;color:#4a5670}
+.hg-try b{flex:none;min-width:58px;color:var(--ink)}
+.hg-try.best b{color:#d6453d}
+.hg-try.best b::after{content:' ★';color:#e0a43a}
+.hg-bg{fill:#eef5fb}
+.hg-edge{stroke:#a9bbd2;stroke-width:7;stroke-linecap:round}
+.hg-edge.lane{stroke-width:5}
+.hg-edge.closed{stroke:#e07b73;stroke-dasharray:14 12;stroke-width:6}
+line.hg-route{stroke:#d6453d;stroke-width:9;stroke-linecap:round;opacity:.9}
+line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:round}
+.hg-pill rect{fill:#fff;stroke:#c3d0e1;stroke-width:2}
+.hg-pill text{font-size:21px;font-weight:800;fill:#2c3a55}
+.hg-pill.cheap rect{fill:#e3f4ea;stroke:#8cc9a6}.hg-pill.cheap text{fill:#1f6b45}
+.hg-pill.dear rect{fill:#fde8e6;stroke:#eba69f}.hg-pill.dear text{fill:#a2352d}
+.hg-pill.closed rect{fill:#fde8e6;stroke:#e07b73}.hg-pill.closed text{fill:#a2352d;font-size:18px}
+.hg-mountain path{fill:#b9c8dc}.hg-mountain path.snow{fill:#fff}
+.hg-wind path{stroke:#6f8db3;stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hg-windtxt{font-size:21px;font-weight:800;fill:#4f6d93}
+.hg-node{cursor:pointer}
+.hg-node .hit{fill:transparent}
+.hg-node .ring{fill:none;stroke:transparent;stroke-width:5}
+.hg-node .disc{fill:#fff;stroke:#c3d0e1;stroke-width:3}
+.hg-node.k-home .disc{stroke:#2e6a57;stroke-width:4}
+.hg-node.k-house .disc{stroke:#d6453d;stroke-width:4}
+.hg-node .ic{font-size:36px}
+.hg-node .nm{font-size:20px;font-weight:800;fill:#2c3a55;paint-order:stroke;stroke:#eef5fb;stroke-width:6px}
+.hg-node .tag{font-size:16px;font-weight:700;fill:#2e6a57;paint-order:stroke;stroke:#eef5fb;stroke-width:5px}
+.hg-node .badge{font-size:24px}
+.hg-node.can .ring{stroke:#3aa76d;stroke-dasharray:8 7;animation:hgSpin 6s linear infinite}
+.hg-node.cur .ring{stroke:#d6453d;stroke-width:6}
+.hg-node:hover .disc{fill:#f7fbff}
+@keyframes hgSpin{to{stroke-dashoffset:-60}}
+.hg-sleigh{font-size:40px;pointer-events:none}
+.hg-bg.sea{fill:#dcebf8}
+.hg-grid circle,.hg-grid line{fill:none;stroke:#c3d8ec;stroke-width:2;stroke-dasharray:6 8}
+.hg-note{font-size:18px;font-weight:700;fill:#6c86a6}
+.hg-node .tag.urgent{fill:#c0392b}
+.hg-sub{margin:-6px 0 0;font-size:13px;color:var(--muted)}
+.hg-load{display:flex;flex-direction:column;gap:8px}
+.hg-cap,.hg-due{border-radius:12px;padding:8px 10px;background:#f6f8fb;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px}
+.hg-cap b{font-size:22px;letter-spacing:2px}
+.hg-cap b .off{filter:grayscale(1);opacity:.25}
+.hg-cap small,.hg-due small{flex-basis:100%;font-size:13px;color:#4a5670}
+.hg-cap.out{background:#fff4e0}.hg-cap.out small{color:#a2601a;font-weight:700}
+.hg-due{background:#fff4e0}.hg-due b{color:#a2352d}
+.hg-due.ok{background:#e3f4ea}.hg-due.ok small{color:#1f6b45}
+.hg-due.bad{background:#fde8e6}.hg-due.bad small{color:#a2352d;font-weight:700}
+@media (max-width:860px){
+  .hg-game{flex-direction:column;align-items:stretch}
+  .hg-mapwrap{flex:none}
+  .hg-side{flex:none}
+}
 </style>
 
 </head>
@@ -622,7 +695,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
 </div>
 <div class="testTag" id="testTag" hidden>測試模式：所有小屋都打開</div>
 <div class="swipeHint" id="swipeHint" hidden>← 左右滑動看整個村莊 →</div>
-<div class="foot">北極村 v0.9.1 · 2026-12-09・網頁 1209-1133</div>
+<div class="foot">北極村 v0.10 · 2026-12-09・網頁 1209-1430</div>
 
 <!-- 使用者選單 -->
 <div class="pop" id="userMenu" hidden>
@@ -663,7 +736,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     <p class="msg" id="lgMsg"></p>
     <div class="lg-foot">
       <span><button class="link" id="lgSkip">先逛逛，等一下再登入</button><button class="link" id="lgTeacher">老師</button></span>
-      <span class="ver">版本 v0.9.1 · 2026-12-09・網頁 1209-1133</span>
+      <span class="ver">版本 v0.10 · 2026-12-09・網頁 1209-1430</span>
     </div>
   </div>
 </section>
@@ -997,6 +1070,70 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   </div>
 </section>
 
+<!-- 雪橇航線中心 -->
+<section class="page" id="hangarView" hidden>
+  <div class="topbar">
+    <button class="btn ghost" id="hgBack">← 回村莊</button>
+    <h2>雪橇航線中心</h2>
+    <button class="btn ghost" id="hgToRank">排行榜</button>
+  </div>
+  <div id="hgSelect">
+    <div class="pk-intro">
+      <p class="tv-count">幫聖誕老人規劃最短航線！</p>
+      <p class="tv-sub">今晚要把禮物送到好多地方。點地圖上的地點，排出雪橇的航線；每條路都標著距離，加起來越短，雪橇越省力。越後面的關卡會遇到封路、順風逆風這些考驗。找出最短的航線，就能拿到三顆星！</p>
+      <p class="small" id="hgSummary"></p>
+    </div>
+    <div class="pk-levels" id="hgLevels"></div>
+    <div class="spacer"></div>
+    <div class="bottombar"><button class="btn ghost" id="hgBack2">← 回村莊</button></div>
+  </div>
+  <div id="hgGame" hidden>
+    <div class="pk-head">
+      <button class="btn ghost" id="hgLevelsBtn">← 關卡</button>
+      <div class="pk-title"><b id="hgTitle"></b><span id="hgGoal"></span></div>
+      <button class="btn ghost" id="hgHint">提示</button>
+    </div>
+    <p class="hg-goaltext" id="hgGoalText"></p>
+    <p class="fx-hintbox" id="hgHintBox" hidden></p>
+    <div class="hg-game">
+      <div class="hg-mapwrap"><svg id="hgMap" viewBox="0 0 1000 620" aria-label="航線地圖"></svg></div>
+      <div class="hg-side">
+        <div class="hg-dist"><span id="hgDistLabel">目前航線</span><b id="hgDist">0 公里</b></div>
+        <p class="hg-sub" id="hgSub" hidden></p>
+        <div class="hg-todo" id="hgTodo"></div>
+        <div class="hg-load" id="hgLoad" hidden></div>
+        <p class="hg-route" id="hgRoute"></p>
+        <p class="hg-msg" id="hgMsg"></p>
+        <div class="hg-btns">
+          <button class="btn ghost" id="hgUndo">↶ 退一步</button>
+          <button class="btn ghost" id="hgClear">重新規劃</button>
+        </div>
+        <button class="btn main hg-fly" id="hgFly">🛷 起飛</button>
+        <div class="hg-tries">
+          <p class="fx-h">試過的航線</p>
+          <div id="hgTries"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="overlay" id="hangarResult" hidden>
+  <div class="sheet result">
+    <div class="sheet-top"><h2 id="hrTitle">送到了！</h2></div>
+    <div class="if-body">
+      <p class="pr-stars" id="hrStars">★★★</p>
+      <p id="hrInfo"></p>
+      <p class="small" id="hrSave"></p>
+      <button class="btn main" id="hrLogin" hidden>登入記錄成績</button>
+    </div>
+    <div class="sheet-btns">
+      <button class="btn ghost" id="hrMenu">關卡選單</button>
+      <button class="btn ghost" id="hrAgain">再挑戰</button>
+      <button class="btn main" id="hrNext">下一關</button>
+    </div>
+  </div>
+</section>
+
 <!-- 麋鹿郵局 -->
 <section class="page" id="postView" hidden>
   <div class="topbar">
@@ -1081,7 +1218,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
 /* 取代 google.script.run：用 fetch 呼叫 Apps Script 的資料 API */
 (function(){
   var API_URL="https://script.google.com/macros/s/AKfycbw1heVHkJlsyZ7bgTrWeG5ERnvHWXSCyQS1Oc3qCocOXCUVyH_XsExXjbt9BFBDs31C/exec";
-  var FUNCS=["getBoot","loginStudent","joinGuest","getCards","postCard","getPackProgress","submitPack","getRank","getMuseum","getFactoryProgress","submitFactory","getPostProgress","checkPost","submitPost","answerQuiz","teacherSetStory","teacherLogin","teacherSetCards","teacherSetSetting","teacherSetStation","teacherSetGuest","teacherAddStudents","teacherRemoveStudent","teacherSetPassword","teacherImportPins"];
+  var FUNCS=["getBoot","loginStudent","joinGuest","getCards","postCard","getPackProgress","submitPack","getRank","getMuseum","getFactoryProgress","submitFactory","getPostProgress","checkPost","submitPost","answerQuiz","teacherSetStory","teacherLogin","teacherSetCards","teacherSetSetting","teacherSetStation","teacherSetGuest","teacherAddStudents","teacherRemoveStudent","teacherSetPassword","teacherImportPins","getHangarProgress","submitHangar"];
   function invoke(fn,args){
     if(window.MOCK_API){
       return new Promise(function(res,rej){setTimeout(function(){
@@ -1788,6 +1925,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     if(window.MUSEUM) window.MUSEUM.onLogin();
     if(window.FACTORY) window.FACTORY.onLogin();
     if(window.POST) window.POST.onLogin();
+    if(window.HANGAR) window.HANGAR.onLogin();
   }
   each($('lgTabs').children,function(b){b.addEventListener('click',function(){setTab(b.getAttribute('data-tab'));});});
   $('lgCls').addEventListener('change',function(){fillNames($('lgCls'),$('lgName'),'選自己的名字');});
@@ -1856,7 +1994,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   $('shClose').addEventListener('click',function(){hide('shareView');});
 
   /* ---------- 小屋 ---------- */
-  var READY={tree:true,pack:true,rank:true,museum:true,factory:true,post:true};
+  var READY={tree:true,pack:true,rank:true,museum:true,factory:true,post:true,hangar:true};
   function stationOf(id){return ((S.boot&&S.boot.stations)||[]).filter(function(s){return s.id===id;})[0];}
   function info(title,tag,desc,kind,note){
     $('ifTop').className='sheet-top'+(kind?' '+kind:'');
@@ -1872,6 +2010,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     if(id==='museum'&&window.MUSEUM){window.MUSEUM.open();return;}
     if(id==='factory'&&window.FACTORY){window.FACTORY.open();return;}
     if(id==='post'&&window.POST){window.POST.open();return;}
+    if(id==='hangar'&&window.HANGAR){window.HANGAR.open();return;}
     if(!READY[id]){info(name,m.tag,m.desc,'build','精靈們正在努力蓋這間小屋，完成後就能進來玩！');return;}
   });
   $('ifClose').addEventListener('click',function(){hide('infoView');});
@@ -2802,13 +2941,15 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     {id:'pack',name:'禮物打包站',open:true},
     {id:'factory',name:'精靈工廠',open:true},
     {id:'post',name:'麋鹿郵局',open:true},
-    {id:'hangar',name:'雪橇航線中心',open:false}
+    {id:'hangar',name:'雪橇航線中心',open:false,station:'hangar'}
   ];
   var R={game:'pack',side:'s',data:null};
 
   function renderChips(){
     var box=$('rkGames');box.innerHTML='';
     GAMES.forEach(function(g){
+      /* 還沒開放的小屋（照試算表的開放日期），排行榜也先鎖著 */
+      if(g.station){var st=((A.S.boot&&A.S.boot.stations)||[]).filter(function(x){return x.id===g.station;})[0];g.open=!!(st&&st.open);}
       var b=document.createElement('button');
       b.textContent=g.name+(g.open?'':'（尚未開放）');
       b.disabled=!g.open;
@@ -2853,7 +2994,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
       $('rkEnergy').textContent=total.toLocaleString('en-US')+' / '+goal.toLocaleString('en-US');
       $('rkEnergyBar').style.width=Math.min(100,total/goal*100).toFixed(1)+'%';
     }
-    $('rkPlay').textContent={pack:'去打包',factory:'去寫程式',post:'去解密碼'}[R.game]||'去玩';
+    $('rkPlay').textContent={pack:'去打包',factory:'去寫程式',post:'去解密碼',hangar:'去規劃航線'}[R.game]||'去玩';
     each($('rkTabs').children,function(t){t.classList.toggle('on',t.getAttribute('data-side')===R.side);});
     $('rkStuBox').classList.toggle('hide-narrow',R.side!=='s');
     $('rkGuestBox').classList.toggle('hide-narrow',R.side!=='g');
@@ -2867,7 +3008,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   each($('rkTabs').children,function(t){t.addEventListener('click',function(){R.side=t.getAttribute('data-side');render();});});
   $('rkBack').addEventListener('click',function(){A.hide('rankView');});
   $('rkBack2').addEventListener('click',function(){A.hide('rankView');});
-  $('rkPlay').addEventListener('click',function(){A.hide('rankView');if(R.game==='factory'&&window.FACTORY) window.FACTORY.open();else if(R.game==='post'&&window.POST) window.POST.open();else if(window.PACK) window.PACK.open();});
+  $('rkPlay').addEventListener('click',function(){A.hide('rankView');if(R.game==='hangar'&&window.HANGAR) window.HANGAR.open();else if(R.game==='factory'&&window.FACTORY) window.FACTORY.open();else if(R.game==='post'&&window.POST) window.POST.open();else if(window.PACK) window.PACK.open();});
 
   window.RANK={
     open:function(game){
@@ -4649,6 +4790,512 @@ window.FX=makeFX();
 </script>
 
 <script>
+/* 雪橇航線中心的關卡與航線計算（由 tools/sync-hangar.js 產生，請不要手動修改） */
+(function(){
+function makeHX() {
+  function nodeOf(lv, id) {
+    for (var i = 0; i < lv.nodes.length; i++) if (lv.nodes[i].id === id) return lv.nodes[i];
+    return null;
+  }
+  function nameOf(lv, id) { var n = nodeOf(lv, id); return n ? n.name : String(id); }
+  function isHome(lv, id) { var n = nodeOf(lv, id); return !!(n && n.kind === 'home'); }
+
+  /* 從 a 飛到 b 的距離；沒有路（或封路、單行道反方向）回傳 -1 */
+  function cost(lv, a, b) {
+    for (var i = 0; i < lv.edges.length; i++) {
+      var e = lv.edges[i];
+      if (e.closed) continue;
+      if (e.a === a && e.b === b) return e.d;
+      if (e.b === a && e.a === b && !e.oneway) return typeof e.back === 'number' ? e.back : e.d;
+    }
+    return -1;
+  }
+
+  /* 把航線從頭飛一遍：每一站的距離、送到哪些地方、雪橇上還有幾份、急件有沒有遲到 */
+  function trace(lv, route) {
+    var cap = lv.cap || 0, load = cap, dist = 0, delivered = {}, late = '', bad = '', i;
+    var dl = lv.deadline || null;
+    function arrive(id) {
+      if (isHome(lv, id)) load = cap;
+      if ((lv.must || []).indexOf(id) >= 0 && !delivered[id] && id !== lv.start) {
+        if (!cap || load > 0) {
+          if (dl && dl.id === id && dist > dl.d && !late) late = id;
+          delivered[id] = true;
+          if (cap) load--;
+        }
+      }
+    }
+    if (route.length) arrive(route[0]);
+    for (i = 1; i < route.length; i++) {
+      var c = cost(lv, route[i - 1], route[i]);
+      if (c < 0) { bad = '從' + nameOf(lv, route[i - 1]) + '沒有路可以直接飛到' + nameOf(lv, route[i]); break; }
+      dist += c;
+      arrive(route[i]);
+    }
+    return { dist: dist, delivered: delivered, load: load, late: late, bad: bad, hops: route.length - 1 };
+  }
+
+  /* 檢查航線：每一段都要有路、要送的都送到、急件沒遲到、最後停在終點 */
+  function check(lv, route) {
+    if (!route || typeof route.length !== 'number' || route.length < 2 || route.length > 80) return { ok: false, msg: '航線的格式不正確' };
+    if (route[0] !== lv.start) return { ok: false, msg: '航線要從' + nameOf(lv, lv.start) + '出發' };
+    for (var k = 1; k < route.length; k++) if (!nodeOf(lv, route[k])) return { ok: false, msg: '航線裡有不存在的地點' };
+    var t = trace(lv, route);
+    if (t.bad) return { ok: false, msg: t.bad };
+    if (t.late) return { ok: false, msg: nameOf(lv, t.late) + '的急件超過 ' + lv.deadline.d + ' 公里才送到，來不及了！要更早送到', dist: t.dist };
+    var miss = [];
+    (lv.must || []).forEach(function (m) { if (m !== lv.start && !t.delivered[m]) miss.push(nameOf(lv, m)); });
+    if (miss.length) return { ok: false, msg: '還沒送到：' + miss.join('、') + (lv.cap && t.load === 0 ? '（雪橇空了，要回' + nameOf(lv, lv.start) + '補貨）' : ''), dist: t.dist };
+    if (route[route.length - 1] !== lv.end) return { ok: false, msg: '最後要停在' + nameOf(lv, lv.end), dist: t.dist };
+    return { ok: true, dist: t.dist, hops: t.hops, value: lv.metric === 'stops' ? t.hops : t.dist };
+  }
+
+  /* 星星：和最短一樣三顆；距離多 15% 以內（比站數時多 1 站以內）兩顆；有送完就一顆。每看一次提示少一顆（最少一顆） */
+  function stars(lv, value, hints) {
+    var two = lv.metric === 'stops' ? lv.best + 1 : Math.floor(lv.best * 1.15);
+    var s = value <= lv.best ? 3 : value <= two ? 2 : 1;
+    return Math.max(1, s - (hints || 0));
+  }
+
+  /* 最短航線：在「位置＋送到哪些＋雪橇上幾份」的所有狀態裡找最便宜的路（同步腳本用來算正解） */
+  function optimum(lv) {
+    var must = (lv.must || []).filter(function (m) { return m !== lv.start; });
+    var full = (1 << must.length) - 1, cap = lv.cap || 0, dl = lv.deadline || null;
+    var dist = {}, prev = {}, open = [], i;
+    function key(n, m, l) { return n + '|' + m + '|' + l; }
+    function land(n, m, l, d) {
+      if (isHome(lv, n)) l = cap;
+      var k = must.indexOf(n);
+      if (k >= 0 && !(m & (1 << k)) && (!cap || l > 0)) {
+        if (dl && dl.id === n && d > dl.d) return null;
+        m = m | (1 << k);
+        if (cap) l--;
+      }
+      return [n, m, l];
+    }
+    var s0 = land(lv.start, 0, cap, 0), k0 = key(s0[0], s0[1], s0[2]);
+    dist[k0] = 0; open.push({ k: k0, s: s0, d: 0, dd: 0 });
+    while (open.length) {
+      var bi = 0;
+      for (i = 1; i < open.length; i++) if (open[i].d < open[bi].d) bi = i;
+      var cur = open.splice(bi, 1)[0];
+      if (cur.d > dist[cur.k]) continue;
+      var st = cur.s;
+      if (st[0] === lv.end && st[1] === full) {
+        var route = [], kk = cur.k;
+        while (kk) { route.unshift(kk.split('|')[0]); kk = prev[kk]; }
+        return { value: cur.d, route: route, orders: 1 };
+      }
+      for (i = 0; i < lv.nodes.length; i++) {
+        var nb = lv.nodes[i].id, c = cost(lv, st[0], nb);
+        if (c < 0 || nb === st[0]) continue;
+        var dd = cur.dd + c, step = lv.metric === 'stops' ? 1 : c;
+        var ns = land(nb, st[1], st[2], dd);
+        if (!ns) continue;
+        var nk = key(ns[0], ns[1], ns[2]), nd = cur.d + step;
+        if (dist[nk] === undefined || nd < dist[nk]) {
+          dist[nk] = nd; prev[nk] = cur.k;
+          open.push({ k: nk, s: ns, d: nd, dd: dd });
+        }
+      }
+    }
+    return null;
+  }
+
+  return { cost: cost, trace: trace, check: check, stars: stars, optimum: optimum, nodeOf: nodeOf, nameOf: nameOf, isHome: isHome };
+}
+
+window.HANGAR_LEVELS=[{"name":"第一趟送貨","concept":"最短路徑","goal":"把禮物送到雪人家。比一比每條路線加起來的距離，找出最短的！","nodes":[{"id":"N","name":"北極村","x":120,"y":320,"icon":"🎄","kind":"home"},{"id":"A","name":"松樹林","x":430,"y":140,"icon":"🌲","kind":"place"},{"id":"B","name":"冰湖","x":430,"y":500,"icon":"🧊","kind":"place"},{"id":"S","name":"雪人家","x":840,"y":320,"icon":"⛄","kind":"house"}],"edges":[{"a":"N","b":"A","d":8},{"a":"A","b":"S","d":9},{"a":"N","b":"B","d":5},{"a":"B","b":"S","d":10},{"a":"A","b":"B","d":4}],"start":"N","end":"S","must":["S"],"metric":"dist","best":15,"hint":["N","B"],"wind":"","cap":0,"deadline":null,"bg":""},{"name":"繞路反而近","concept":"直線不一定最短","goal":"麋鹿牧場就在正對面，可是中間有座大冰山。直接飛過去真的最近嗎？","nodes":[{"id":"N","name":"北極村","x":100,"y":330,"icon":"🎄","kind":"home"},{"id":"C","name":"雪松坡","x":330,"y":120,"icon":"🌲","kind":"place"},{"id":"D","name":"鈴鐺橋","x":650,"y":130,"icon":"🔔","kind":"place"},{"id":"E","name":"冰屋","x":480,"y":530,"icon":"🛖","kind":"place"},{"id":"R","name":"麋鹿牧場","x":890,"y":330,"icon":"🦌","kind":"house"}],"edges":[{"a":"N","b":"R","d":30,"deco":"mountain"},{"a":"N","b":"C","d":9},{"a":"C","b":"D","d":8},{"a":"D","b":"R","d":7},{"a":"N","b":"E","d":12},{"a":"E","b":"R","d":14},{"a":"C","b":"E","d":6,"lt":0.28}],"start":"N","end":"R","must":["R"],"metric":"dist","best":24,"hint":["N","C"],"wind":"","cap":0,"deadline":null,"bg":""},{"name":"順路送一份","concept":"一定要經過的點","goal":"要去姜餅屋，可是雪人家也有一份禮物要先送。怎麼走最順路？","nodes":[{"id":"N","name":"北極村","x":100,"y":320,"icon":"🎄","kind":"home"},{"id":"P","name":"天文台","x":380,"y":130,"icon":"🔭","kind":"place"},{"id":"S","name":"雪人家","x":420,"y":470,"icon":"⛄","kind":"house"},{"id":"Q","name":"冰湖","x":690,"y":500,"icon":"🧊","kind":"place"},{"id":"G","name":"姜餅屋","x":900,"y":290,"icon":"🍪","kind":"house"}],"edges":[{"a":"N","b":"P","d":3},{"a":"P","b":"G","d":5},{"a":"N","b":"S","d":10},{"a":"S","b":"G","d":12},{"a":"P","b":"S","d":6},{"a":"S","b":"Q","d":6},{"a":"Q","b":"G","d":2}],"start":"N","end":"G","must":["S","G"],"metric":"dist","best":17,"hint":["N","P","S"],"wind":"","cap":0,"deadline":null,"bg":""},{"name":"送三戶再回家","concept":"安排拜訪順序","goal":"三戶人家都要送到，最後回到北極村。先送哪一戶，總距離最短？注意：地圖沒有照比例畫，看起來長的路不一定遠，要看數字！","nodes":[{"id":"N","name":"北極村","x":500,"y":540,"icon":"🎄","kind":"home"},{"id":"A","name":"雪人家","x":160,"y":290,"icon":"⛄","kind":"house"},{"id":"B","name":"姜餅屋","x":500,"y":90,"icon":"🍪","kind":"house"},{"id":"C","name":"企鵝家","x":840,"y":290,"icon":"🐧","kind":"house"},{"id":"M","name":"冰湖","x":500,"y":345,"icon":"🧊","kind":"place"}],"edges":[{"a":"N","b":"A","d":10},{"a":"N","b":"C","d":15},{"a":"A","b":"B","d":12},{"a":"B","b":"C","d":10},{"a":"A","b":"C","d":10,"lt":0.3},{"a":"N","b":"M","d":5},{"a":"M","b":"A","d":7},{"a":"M","b":"B","d":4},{"a":"M","b":"C","d":11}],"start":"N","end":"N","must":["A","B","C"],"metric":"dist","best":39,"hint":["N","M","B"],"wind":"","cap":0,"deadline":null,"bg":""},{"name":"暴風雪封路","concept":"有限制時另找路線","goal":"暴風雪把北極村往外的兩條路封住了（紅色虛線不能走）！三戶人家都要送到再回北極村。同一個地點可以經過不只一次。","nodes":[{"id":"N","name":"北極村","x":110,"y":320,"icon":"🎄","kind":"home"},{"id":"A","name":"麋鹿牧場","x":400,"y":120,"icon":"🦌","kind":"house"},{"id":"B","name":"天文台","x":400,"y":520,"icon":"🔭","kind":"house"},{"id":"M","name":"冰屋","x":580,"y":320,"icon":"🛖","kind":"place"},{"id":"P","name":"松樹林","x":760,"y":120,"icon":"🌲","kind":"place"},{"id":"C","name":"糖果屋","x":890,"y":420,"icon":"🍭","kind":"house"}],"edges":[{"a":"N","b":"A","d":5,"closed":true},{"a":"N","b":"B","d":5,"closed":true},{"a":"N","b":"M","d":10},{"a":"A","b":"M","d":7},{"a":"B","b":"M","d":6},{"a":"M","b":"C","d":6},{"a":"A","b":"P","d":7},{"a":"P","b":"C","d":13},{"a":"B","b":"C","d":18},{"a":"M","b":"P","d":4},{"a":"A","b":"B","d":6,"lt":0.3}],"start":"N","end":"N","must":["A","B","C"],"metric":"dist","best":51,"hint":["N","M","C"],"wind":"","cap":0,"deadline":null,"bg":""},{"name":"順風和逆風","concept":"去程回程不一樣","goal":"今晚吹西風（從左往右吹）！往右飛是順風、比較近，往左飛是逆風、比較遠。每條路兩個方向的距離不一樣；同一個地點也可以經過不只一次。","nodes":[{"id":"N","name":"北極村","x":500,"y":540,"icon":"🎄","kind":"home"},{"id":"A","name":"企鵝家","x":170,"y":300,"icon":"🐧","kind":"house"},{"id":"B","name":"姜餅屋","x":500,"y":80,"icon":"🍪","kind":"house"},{"id":"C","name":"雪人家","x":830,"y":300,"icon":"⛄","kind":"house"},{"id":"M","name":"冰湖","x":500,"y":320,"icon":"🧊","kind":"place"}],"edges":[{"a":"A","b":"B","d":9,"back":18},{"a":"B","b":"C","d":4,"back":9},{"a":"A","b":"N","d":5,"back":8},{"a":"N","b":"C","d":10,"back":18},{"a":"A","b":"M","d":3,"back":12},{"a":"M","b":"C","d":3,"back":13},{"a":"N","b":"M","d":6},{"a":"M","b":"B","d":3}],"start":"N","end":"N","must":["A","B","C"],"metric":"dist","best":32,"hint":["N","A","M"],"wind":"E","cap":0,"deadline":null,"bg":""},{"name":"最少降落","concept":"「最好」不一定是最短","goal":"魔法鈴鐺每降落一次就要重新充電，很花時間。這一關不比距離，比「降落次數」最少！（抵達終點那次也算一次）","nodes":[{"id":"N","name":"北極村","x":90,"y":310,"icon":"🎄","kind":"home"},{"id":"P","name":"雪松坡","x":300,"y":130,"icon":"🌲","kind":"place"},{"id":"Q","name":"鈴鐺橋","x":500,"y":130,"icon":"🔔","kind":"place"},{"id":"R","name":"冰屋","x":700,"y":130,"icon":"🛖","kind":"place"},{"id":"M","name":"冰湖","x":500,"y":330,"icon":"🧊","kind":"place"},{"id":"U","name":"天文台","x":330,"y":510,"icon":"🔭","kind":"place"},{"id":"V","name":"麋鹿牧場","x":670,"y":510,"icon":"🦌","kind":"place"},{"id":"K","name":"糖果屋","x":910,"y":310,"icon":"🍭","kind":"house"}],"edges":[{"a":"N","b":"P","d":4},{"a":"P","b":"Q","d":4},{"a":"Q","b":"R","d":4},{"a":"R","b":"K","d":4},{"a":"N","b":"M","d":12},{"a":"M","b":"K","d":13},{"a":"N","b":"U","d":8},{"a":"U","b":"V","d":9},{"a":"V","b":"K","d":8},{"a":"P","b":"M","d":6},{"a":"M","b":"V","d":7}],"start":"N","end":"K","must":["K"],"metric":"stops","best":2,"hint":["N","M"],"wind":"","cap":0,"deadline":null,"bg":""},{"name":"雪橇只裝得下 2 份","concept":"容量限制","goal":"雪橇一次只裝得下 2 份禮物！4 戶人家都要送到，禮物送完要回北極村補貨，最後也要回到北極村。哪兩戶排同一趟最省？","nodes":[{"id":"N","name":"北極村","x":500,"y":330,"icon":"🎄","kind":"home"},{"id":"A","name":"雪人家","x":150,"y":140,"icon":"⛄","kind":"house"},{"id":"B","name":"企鵝家","x":160,"y":520,"icon":"🐧","kind":"house"},{"id":"C","name":"姜餅屋","x":850,"y":140,"icon":"🍪","kind":"house"},{"id":"D","name":"糖果屋","x":840,"y":520,"icon":"🍭","kind":"house"}],"edges":[{"a":"N","b":"A","d":8},{"a":"N","b":"B","d":7},{"a":"N","b":"C","d":13},{"a":"N","b":"D","d":8},{"a":"A","b":"B","d":14},{"a":"C","b":"D","d":13},{"a":"A","b":"C","d":8},{"a":"B","b":"D","d":12}],"start":"N","end":"N","must":["A","B","C","D"],"metric":"dist","best":56,"hint":["N","B","D"],"wind":"","cap":2,"deadline":null,"bg":""},{"name":"送五戶","concept":"找出好策略","goal":"五戶人家都要送到再回北極村。5 戶有 120 種先後順序，一個一個試太久了，想想看有沒有好方法！提醒：地圖沒有照比例畫，一定要看數字。","nodes":[{"id":"N","name":"北極村","x":500,"y":540,"icon":"🎄","kind":"home"},{"id":"A","name":"企鵝家","x":130,"y":400,"icon":"🐧","kind":"house"},{"id":"B","name":"雪人家","x":220,"y":140,"icon":"⛄","kind":"house"},{"id":"C","name":"姜餅屋","x":500,"y":90,"icon":"🍪","kind":"house"},{"id":"D","name":"糖果屋","x":780,"y":140,"icon":"🍭","kind":"house"},{"id":"E","name":"麋鹿牧場","x":870,"y":400,"icon":"🦌","kind":"house"},{"id":"M","name":"冰湖","x":650,"y":300,"icon":"🧊","kind":"place"}],"edges":[{"a":"N","b":"A","d":16},{"a":"A","b":"B","d":9},{"a":"B","b":"C","d":4},{"a":"C","b":"D","d":11},{"a":"D","b":"E","d":7},{"a":"E","b":"N","d":11},{"a":"N","b":"M","d":8},{"a":"D","b":"M","d":6},{"a":"E","b":"M","d":11},{"a":"A","b":"E","d":10,"lt":0.27},{"a":"C","b":"N","d":8,"lt":0.3}],"start":"N","end":"N","must":["A","B","C","D","E"],"metric":"dist","best":52,"hint":["N","C","B"],"wind":"","cap":0,"deadline":null,"bg":""},{"name":"急件先送","concept":"有時間限制的順序","goal":"姜餅屋訂了冰淇淋蛋糕，要在飛行 15 公里以內送到，不然會融化！四戶都送到後回北極村。","nodes":[{"id":"N","name":"北極村","x":500,"y":540,"icon":"🎄","kind":"home"},{"id":"A","name":"企鵝家","x":150,"y":330,"icon":"🐧","kind":"house"},{"id":"B","name":"雪人家","x":320,"y":100,"icon":"⛄","kind":"house"},{"id":"C","name":"姜餅屋","x":680,"y":100,"icon":"🍪","kind":"house"},{"id":"D","name":"糖果屋","x":850,"y":330,"icon":"🍭","kind":"house"},{"id":"M","name":"冰湖","x":500,"y":330,"icon":"🧊","kind":"place"}],"edges":[{"a":"N","b":"A","d":9},{"a":"A","b":"B","d":8},{"a":"B","b":"C","d":10},{"a":"C","b":"D","d":8},{"a":"D","b":"N","d":9},{"a":"N","b":"M","d":6},{"a":"M","b":"C","d":9},{"a":"M","b":"A","d":7},{"a":"M","b":"B","d":8},{"a":"M","b":"D","d":7}],"start":"N","end":"N","must":["A","B","C","D"],"metric":"dist","best":55,"hint":["N","M","C"],"wind":"","cap":0,"deadline":{"id":"C","d":15},"bg":""},{"name":"北歐航線","concept":"真實地圖＋分趟送","goal":"換成真實地圖！北歐的禮物特別大，雪橇一次只裝得下 3 份，要分兩趟送完北歐五國的首都，最後回北極村。哪幾個城市排同一趟最省？數字是真實距離（四捨五入到百公里）。","nodes":[{"id":"N","name":"北極村","x":500,"y":80,"icon":"🎄","kind":"home"},{"id":"R","name":"雷克雅維克","x":120,"y":260,"icon":"🇮🇸","kind":"house"},{"id":"O","name":"奧斯陸","x":330,"y":380,"icon":"🇳🇴","kind":"house"},{"id":"S","name":"斯德哥爾摩","x":650,"y":390,"icon":"🇸🇪","kind":"house"},{"id":"H","name":"赫爾辛基","x":880,"y":260,"icon":"🇫🇮","kind":"house"},{"id":"C","name":"哥本哈根","x":470,"y":520,"icon":"🇩🇰","kind":"house"}],"edges":[{"a":"N","b":"R","d":2900},{"a":"N","b":"O","d":3300,"lt":0.4},{"a":"N","b":"H","d":3300},{"a":"R","b":"O","d":1700},{"a":"O","b":"S","d":400},{"a":"S","b":"H","d":400},{"a":"O","b":"C","d":500},{"a":"C","b":"S","d":500},{"a":"N","b":"S","d":3400,"lt":0.4},{"a":"N","b":"C","d":3800,"lt":0.5},{"a":"O","b":"H","d":800,"lt":0.6}],"start":"N","end":"N","must":["R","O","S","H","C"],"metric":"dist","best":15900,"hint":["N","R","O"],"wind":"","cap":3,"deadline":null,"bg":"nordic"},{"name":"平安夜大航線","concept":"綜合挑戰","goal":"平安夜到了！聖誕老人要把禮物送到世界七個城市，最後回北極村。數字是真實距離（四捨五入到百公里）。12/24 的追蹤站，雪橇也會飛過這些城市喔！","nodes":[{"id":"N","name":"北極村","x":500,"y":90,"icon":"🎄","kind":"home"},{"id":"L","name":"倫敦","x":330,"y":250,"icon":"🇬🇧","kind":"house"},{"id":"I","name":"羅馬","x":560,"y":330,"icon":"🇮🇹","kind":"house"},{"id":"Y","name":"紐約","x":130,"y":210,"icon":"🇺🇸","kind":"house"},{"id":"J","name":"里約熱內盧","x":250,"y":500,"icon":"🇧🇷","kind":"house"},{"id":"K","name":"高雄","x":750,"y":350,"icon":"🇹🇼","kind":"house"},{"id":"T","name":"東京","x":880,"y":200,"icon":"🇯🇵","kind":"house"},{"id":"S","name":"雪梨","x":860,"y":520,"icon":"🇦🇺","kind":"house"}],"edges":[{"a":"N","b":"L","d":4300},{"a":"N","b":"Y","d":5500},{"a":"N","b":"T","d":6000},{"a":"N","b":"K","d":7500},{"a":"L","b":"I","d":1400},{"a":"L","b":"Y","d":5600},{"a":"Y","b":"J","d":7800},{"a":"J","b":"I","d":9200},{"a":"T","b":"K","d":2400},{"a":"K","b":"S","d":7100},{"a":"T","b":"S","d":7800},{"a":"S","b":"J","d":13500},{"a":"I","b":"K","d":9700}],"start":"N","end":"N","must":["L","I","Y","J","K","T","S"],"metric":"dist","best":49500,"hint":["N","L","I"],"wind":"","cap":0,"deadline":null,"bg":"world"}];
+window.HX=makeHX();
+})();
+</script>
+
+<script>
+/* 雪橇航線中心：點地圖上的地點排出航線，找出最短的路。對外公開 window.HANGAR
+   航線計算（距離、檢查、星星）在 HangarLevels.html 的 HX，和後端共用同一份。 */
+(function(){
+  var A=window.APP,LV=window.HANGAR_LEVELS||[],HX=window.HX;
+  function $(id){return document.getElementById(id);}
+  var H={lv:0,route:[],progress:{},flying:false,hints:0,showHint:false,seq:0,timer:0};
+
+  function starText(n){var s='';for(var i=0;i<3;i++) s+=i<n?'★':'☆';return s;}
+  function unit(lv){return lv.metric==='stops'?' 次':' 公里';}
+  function num(v){v=Number(v)||0;return v>=1000?v.toLocaleString('en-US'):String(v);}
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function nameOf(id){return HX.nameOf(LV[H.lv],id);}
+
+  /* ---------- 記在這台裝置上：提示、試過的航線、還沒飛的航線 ---------- */
+  function ls(k,v){
+    try{
+      if(v===undefined) return JSON.parse(localStorage.getItem(k)||'null');
+      localStorage.setItem(k,JSON.stringify(v));
+    }catch(e){}
+    return null;
+  }
+  function seenHints(i){return Number(ls('npv_hg_h_'+i))||0;}
+  function triesOf(i){return ls('npv_hg_t_'+i)||[];}
+  function addTry(i,value,route){
+    var t=triesOf(i);t.unshift({v:value,r:route});ls('npv_hg_t_'+i,t.slice(0,6));
+  }
+  function saveRoute(){ls('npv_hg_r_'+H.lv,H.route);}
+  function loadRoute(i){
+    var r=ls('npv_hg_r_'+i),lv=LV[i];
+    if(!r||!r.length||r[0]!==lv.start) return [lv.start];
+    for(var k=1;k<r.length;k++) if(HX.cost(lv,r[k-1],r[k])<0) return [lv.start];
+    return r;
+  }
+
+  /* ---------- 地圖 ---------- */
+  function xy(lv,id){var n=HX.nodeOf(lv,id);return [n.x,n.y];}
+  function lanes(e){return typeof e.back==='number'&&e.back!==e.d;}
+  function edgeOf(lv,a,b){
+    for(var i=0;i<lv.edges.length;i++){var e=lv.edges[i];if((e.a===a&&e.b===b)||(e.a===b&&e.b===a)) return e;}
+    return null;
+  }
+  /* 線段兩端各縮進 cut，順風逆風的路分成兩條車道（off：往旁邊偏移） */
+  function seg(lv,a,b,off,cut){
+    var p=xy(lv,a),q=xy(lv,b),dx=q[0]-p[0],dy=q[1]-p[1],L=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+    cut=cut||0;
+    return {x1:p[0]+ux*cut+nx*off,y1:p[1]+uy*cut+ny*off,x2:q[0]-ux*cut+nx*off,y2:q[1]-uy*cut+ny*off,nx:nx,ny:ny,mx:(p[0]+q[0])/2+nx*off,my:(p[1]+q[1])/2+ny*off};
+  }
+  /* 從 a 飛到 b 時走哪條車道 */
+  function laneOff(lv,a,b){var e=edgeOf(lv,a,b);if(!e||!lanes(e)) return 0;return e.a===a?11:-11;}
+  function pill(x,y,text,cls){
+    var w=Math.max(40,String(text).length*15+20);
+    return '<g class="hg-pill '+(cls||'')+'"><rect x="'+(x-w/2)+'" y="'+(y-16)+'" width="'+w+'" height="32" rx="16"/><text x="'+x+'" y="'+(y+7)+'" text-anchor="middle">'+esc(text)+'</text></g>';
+  }
+  function line(s,cls,marker){
+    return '<line class="'+cls+'" x1="'+s.x1.toFixed(1)+'" y1="'+s.y1.toFixed(1)+'" x2="'+s.x2.toFixed(1)+'" y2="'+s.y2.toFixed(1)+'"'+(marker?' marker-end="url(#'+marker+')"':'')+'/>';
+  }
+  /* 雪橇停在地點的左邊；飛行時在路線正中間 */
+  var SLX=-92,SLY=14,FLX=-22,FLY=14;
+  function drawMap(){
+    var lv=LV[H.lv],s='',labels='',i;
+    var last=H.route[H.route.length-1];
+    s+='<defs>'+
+      '<marker id="hgArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#8a9bb3"/></marker>'+
+      '<marker id="hgArrowR" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#d6453d"/></marker>'+
+      '</defs>';
+    s+='<rect class="hg-bg'+(lv.bg?' sea':'')+'" x="0" y="0" width="1000" height="620" rx="24"/>';
+    if(lv.bg){
+      /* 真實地圖關：從北極往下看的經緯線（示意） */
+      var N0=xy(lv,lv.start);
+      s+='<g class="hg-grid">';
+      for(i=1;i<=4;i++) s+='<circle cx="'+N0[0]+'" cy="'+N0[1]+'" r="'+(i*150)+'"/>';
+      for(i=0;i<12;i++){var ang=i*Math.PI/6;s+='<line x1="'+N0[0]+'" y1="'+N0[1]+'" x2="'+(N0[0]+Math.cos(ang)*900).toFixed(0)+'" y2="'+(N0[1]+Math.sin(ang)*900).toFixed(0)+'"/>';}
+      s+='</g><text class="hg-note" x="24" y="600">地點位置是示意圖・路上的數字是真實距離（公里）</text>';
+    }
+    if(lv.wind){
+      s+='<g class="hg-wind" transform="translate(30,40)"><path d="M0 0 H70 M52 -12 L72 0 L52 12"/><path d="M0 22 H50 M34 12 L52 22 L34 32"/></g>';
+      s+='<text class="hg-windtxt" x="112" y="48">西風：往右 ▶ 近、往左 ◀ 遠</text>';
+    }
+    /* 路 */
+    lv.edges.forEach(function(e){
+      if(e.closed){
+        var c=seg(lv,e.a,e.b,0,0);
+        s+=line(c,'hg-edge closed');
+        labels+=pill(c.mx,c.my,'❄ 封路','closed');
+        return;
+      }
+      if(lanes(e)){
+        var f=seg(lv,e.a,e.b,11,44),g=seg(lv,e.b,e.a,11,44);
+        s+=line(f,'hg-edge lane','hgArrow')+line(g,'hg-edge lane','hgArrow');
+        var cheapF=e.d<e.back;
+        /* 標籤加上方向箭頭：往右 ▶、往左 ◀，一眼看出哪個方向是順風 */
+        var dir=function(sg,v){return sg.x2>sg.x1+4?v+' ▶':sg.x2<sg.x1-4?'◀ '+v:v;};
+        labels+=pill(f.mx+f.nx*26,f.my+f.ny*26,dir(f,num(e.d)),cheapF?'cheap':'dear');
+        labels+=pill(g.mx+g.nx*26,g.my+g.ny*26,dir(g,num(e.back)),cheapF?'dear':'cheap');
+        return;
+      }
+      var m=seg(lv,e.a,e.b,0,0),t=typeof e.lt==='number'?e.lt:.5,lx=m.x1+(m.x2-m.x1)*t,ly=m.y1+(m.y2-m.y1)*t;
+      s+=line(m,'hg-edge');
+      if(e.deco==='mountain'){
+        s+='<g class="hg-mountain" transform="translate('+lx+','+(ly-6)+')"><path d="M-62 26 L-22 -38 L0 -8 L18 -30 L60 26Z"/><path class="snow" d="M-22 -38 L-10 -18 L-22 -22 L-32 -20Z M18 -30 L28 -14 L18 -17 L10 -16Z"/></g>';
+        ly+=48;
+      }
+      labels+=pill(lx,ly,num(e.d));
+    });
+    /* 提示（金色虛線） */
+    if(H.showHint&&lv.hint){
+      for(i=1;i<lv.hint.length;i++) s+=line(seg(lv,lv.hint[i-1],lv.hint[i],laneOff(lv,lv.hint[i-1],lv.hint[i]),34),'hg-hint');
+    }
+    /* 目前的航線 */
+    for(i=1;i<H.route.length;i++){
+      var a=H.route[i-1],b=H.route[i];
+      s+=line(seg(lv,a,b,laneOff(lv,a,b),36),'hg-route','hgArrowR');
+    }
+    /* 距離標籤畫在航線上面，才不會被紅線蓋住 */
+    s+=labels;
+    /* 地點 */
+    var seen=HX.trace(lv,H.route).delivered,dl=lv.deadline;
+    lv.nodes.forEach(function(n){
+      var can=!H.flying&&n.id!==last&&HX.cost(lv,last,n.id)>=0;
+      var cls='hg-node k-'+n.kind+(n.id===last?' cur':'')+(can?' can':'');
+      s+='<g class="'+cls+'" data-id="'+esc(n.id)+'" transform="translate('+n.x+','+n.y+')" role="button" aria-label="'+esc(n.name)+'">';
+      s+='<circle class="hit" r="52"/><circle class="ring" r="40"/><circle class="disc" r="33"/>';
+      s+='<text class="ic" y="12" text-anchor="middle">'+n.icon+'</text>';
+      s+='<text class="nm" y="62" text-anchor="middle">'+esc(n.name)+'</text>';
+      if(n.id===lv.start||n.id===lv.end){
+        var tag=lv.start===lv.end?'起點・終點':(n.id===lv.start?'起點':'終點');
+        if(lv.cap&&n.kind==='home') tag+='・補貨';
+        s+='<text class="tag" y="-46" text-anchor="middle">'+tag+'</text>';
+      }
+      if(dl&&dl.id===n.id) s+='<text class="tag urgent" y="-46" text-anchor="middle">⏰ '+num(dl.d)+' 公里內</text>';
+      if(lv.must.indexOf(n.id)>=0&&n.id!==lv.start) s+='<text class="badge" x="26" y="-20">'+(seen[n.id]?'✅':(dl&&dl.id===n.id?'⏰':'🎁'))+'</text>';
+      s+='</g>';
+    });
+    var p=xy(lv,last);
+    s+='<text id="hgSleigh" class="hg-sleigh" x="'+(p[0]+SLX)+'" y="'+(p[1]+SLY)+'">🛷</text>';
+    $('hgMap').innerHTML=s;
+  }
+
+  /* ---------- 側邊資訊 ---------- */
+  /* 急件：第一次抵達的時候飛了多遠（還沒到回傳 -1） */
+  function arriveAt(lv,id){
+    var d=0;
+    for(var i=1;i<H.route.length;i++){d+=HX.cost(lv,H.route[i-1],H.route[i]);if(H.route[i]===id) return d;}
+    return -1;
+  }
+  function renderSide(){
+    var lv=LV[H.lv],box=$('hgTodo'),tr=HX.trace(lv,H.route),seen=tr.delivered;
+    var stops=lv.metric==='stops';
+    $('hgDistLabel').textContent=stops?'降落次數':'目前航線';
+    $('hgDist').textContent=(stops?tr.hops:num(tr.dist))+unit(lv);
+    $('hgSub').hidden=!stops;
+    if(stops) $('hgSub').textContent='飛行距離 '+num(tr.dist)+' 公里（這一關不比距離，只比降落幾次）';
+    var ld=$('hgLoad'),lh='';
+    if(lv.cap){
+      var gifts='';for(var g=0;g<lv.cap;g++) gifts+='<span class="'+(g<tr.load?'':'off')+'">🎁</span>';
+      lh+='<div class="hg-cap'+(tr.load?'':' out')+'"><span>雪橇上的禮物</span><b>'+gifts+'</b><small>'+(tr.load?'還有 '+tr.load+' 份':'空了！回'+esc(nameOf(lv.start))+'補貨')+'</small></div>';
+    }
+    if(lv.deadline){
+      var dl=lv.deadline,at=arriveAt(lv,dl.id),cls='',txt;
+      if(at>=0&&at<=dl.d){cls=' ok';txt='✅ 準時送到（飛了 '+num(at)+' 公里時）';}
+      else if(at>dl.d){cls=' bad';txt='❌ 飛了 '+num(at)+' 公里才送到，蛋糕融化了！退回去重新規劃';}
+      else if(tr.dist>dl.d){cls=' bad';txt='❌ 已經飛了 '+num(tr.dist)+' 公里，來不及了！退回去重新規劃';}
+      else txt='還剩 '+num(dl.d-tr.dist)+' 公里可以飛';
+      lh+='<div class="hg-due'+cls+'"><b>⏰ '+esc(nameOf(dl.id))+'急件：'+num(dl.d)+' 公里內送到</b><small>'+txt+'</small></div>';
+    }
+    ld.innerHTML=lh;ld.hidden=!lh;
+    var h='';
+    lv.must.forEach(function(id){
+      if(id===lv.end&&lv.end!==lv.start) return;
+      var n=HX.nodeOf(lv,id);
+      h+='<span class="hg-chip'+(seen[id]?' ok':'')+'">'+(seen[id]?'✅ ':(lv.deadline&&lv.deadline.id===id?'⏰ ':'🎁 '))+esc(n.name)+'</span>';
+    });
+    var atEnd=H.route.length>1&&H.route[H.route.length-1]===lv.end;
+    h+='<span class="hg-chip end'+(atEnd?' ok':'')+'">'+(atEnd?'✅ ':'🏁 ')+'最後停在'+esc(nameOf(lv.end))+'</span>';
+    box.innerHTML=h;
+    $('hgRoute').textContent=H.route.map(nameOf).join(' → ');
+    var r=HX.check(lv,H.route);
+    $('hgFly').disabled=!r.ok||H.flying;
+    $('hgUndo').disabled=H.route.length<2||H.flying;
+    $('hgClear').disabled=H.route.length<2||H.flying;
+    var msg=$('hgMsg');
+    if(H.flying){msg.textContent='雪橇出發了！';msg.className='hg-msg';}
+    else if(r.ok){msg.textContent='航線完成！按「起飛」看看總共飛多遠。也可以退一步，試試別的走法。';msg.className='hg-msg ok';}
+    else if(H.route.length<2){msg.textContent='點地圖上和雪橇相連的地點（綠色圈圈），一站一站排出航線。';msg.className='hg-msg';}
+    else{msg.textContent=r.msg;msg.className='hg-msg';}
+    renderTries();
+  }
+  function renderTries(){
+    var lv=LV[H.lv],t=triesOf(H.lv),box=$('hgTries');
+    if(!t.length){box.innerHTML='<p class="small">還沒有。起飛之後，這裡會列出每次的距離，方便比較。</p>';return;}
+    var min=Math.min.apply(null,t.map(function(x){return x.v;}));
+    box.innerHTML=t.map(function(x){
+      return '<div class="hg-try'+(x.v===min?' best':'')+'"><b>'+num(x.v)+unit(lv)+'</b><span>'+esc(x.r.map(function(id){return HX.nameOf(lv,id);}).join('→'))+'</span></div>';
+    }).join('');
+  }
+  function render(){drawMap();renderSide();hintBtn();}
+
+  /* ---------- 操作 ---------- */
+  function tap(id){
+    if(H.flying) return;
+    var lv=LV[H.lv],last=H.route[H.route.length-1];
+    if(id===last) return;
+    if(HX.cost(lv,last,id)<0){
+      var e=edgeOf(lv,last,id);
+      A.toast(e&&e.closed?'這條路被暴風雪封住了，換一條路吧':'從'+nameOf(last)+'沒有路可以直接飛到'+nameOf(id));
+      return;
+    }
+    H.route.push(id);saveRoute();render();
+  }
+  $('hgMap').addEventListener('click',function(e){
+    var g=e.target.closest('.hg-node');
+    if(g) tap(g.getAttribute('data-id'));
+  });
+  $('hgUndo').addEventListener('click',function(){if(H.flying||H.route.length<2) return;H.route.pop();saveRoute();render();});
+  $('hgClear').addEventListener('click',function(){if(H.flying) return;H.route=[LV[H.lv].start];saveRoute();render();});
+
+  /* ---------- 起飛動畫 ---------- */
+  function fly(){
+    var lv=LV[H.lv];
+    if(H.flying||!HX.check(lv,H.route).ok) return;
+    H.flying=true;render();
+    var pts=[],i;
+    for(i=1;i<H.route.length;i++){
+      var s=seg(lv,H.route[i-1],H.route[i],laneOff(lv,H.route[i-1],H.route[i]),0);
+      pts.push([s.x1,s.y1,s.x2,s.y2]);
+    }
+    var k=0,t=0,STEP=16,PER=520;
+    clearInterval(H.timer);
+    H.timer=setInterval(function(){
+      var sl=$('hgSleigh');
+      if(!sl){clearInterval(H.timer);return;}
+      t+=STEP;
+      var p=pts[k],f=Math.min(1,t/PER),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+      sl.setAttribute('x',(p[0]+(p[2]-p[0])*e+FLX).toFixed(1));
+      sl.setAttribute('y',(p[1]+(p[3]-p[1])*e+FLY).toFixed(1));
+      if(f>=1){k++;t=0;if(k>=pts.length){clearInterval(H.timer);setTimeout(finish,250);}}
+    },STEP);
+  }
+  function stopFly(){clearInterval(H.timer);H.flying=false;}
+  $('hgFly').addEventListener('click',fly);
+
+  /* ---------- 過關 ---------- */
+  function finish(){
+    var lv=LV[H.lv],r=HX.check(lv,H.route);
+    H.flying=false;
+    if(!r.ok){render();return;}
+    var value=r.value,stars=HX.stars(lv,value,H.hints),pts=Math.round((100+50*H.lv)*[0,.4,.7,1][stars]);
+    addTry(H.lv,value,H.route.slice());
+    $('hrStars').textContent=starText(stars);
+    $('hrTitle').textContent=value<=lv.best?(lv.metric==='stops'?'最少降落！':'最短航線！'):['','送到了！','很接近了！','最短航線！'][stars];
+    var info=lv.metric==='stops'?'你降落了 '+value+' 次・最少 '+lv.best+' 次':'你的航線 '+num(value)+unit(lv)+'・最短 '+num(lv.best)+unit(lv);
+    if(value>lv.best) info+='（還可以'+(lv.metric==='stops'?'少降落 ':'再短 ')+num(value-lv.best)+unit(lv)+'）';
+    if(H.hints) info+='・看了提示';
+    $('hrInfo').textContent=info+'・'+pts+' 分';
+    $('hrNext').hidden=H.lv>=LV.length-1;
+    $('hrLogin').hidden=!!A.S.me;
+    $('hrNext').disabled=!A.S.me;
+    $('hrSave').className='small';
+    $('hrSave').textContent=A.S.me?'正在把成績送到北極…':'登入後才會記錄成績和雪橇能量';
+    render();
+    A.show('hangarResult');
+    if(!A.S.me) return;
+    var seq=H.seq=(H.seq||0)+1,mine=function(){return seq===H.seq;};
+    A.submit('hangar','submitHangar',[H.lv,H.route.slice(),H.hints],{key:H.lv+1,points:pts,stars:stars,seconds:value},function(e,wait){
+      if(!mine()) return;
+      $('hrSave').textContent='網路不太穩，成績先存在這台裝置上，'+wait+' 秒後自動補送（可以先玩下一關）';$('hrSave').className='small';
+    }).then(function(res){
+      H.progress=A.overlay('hangar',res.levels||H.progress);renderLevels();
+      if(!mine()) return;
+      var msg=res.resent?'成績已記錄！':res.newBest?(res.prevBest?'刷新紀錄！':'成績已記錄！'):'成績已記錄（沒有超過你的最佳紀錄 '+res.prevBest+' 分）';
+      if(res.energy>0) msg+='　全班雪橇能量 +'+res.energy;
+      $('hrSave').textContent=msg;$('hrSave').className='msg ok';
+    }).catch(function(e){
+      H.progress=A.overlay('hangar',settled(H.progress));renderLevels();
+      if(!mine()){A.toast('有一筆成績沒存到：'+A.errText(e));return;}
+      $('hrSave').textContent='成績沒有存到：'+A.errText(e);$('hrSave').className='msg';
+    });
+    H.progress=A.overlay('hangar',H.progress);
+    var ahead=A.queue().length-1;
+    if(ahead>0){$('hrSave').textContent='前面還有 '+ahead+' 筆成績在排隊，會依序送出（可以先玩下一關）';$('hrSave').className='small';}
+  }
+  function settled(lv){var o={},k;for(k in lv) if(lv.hasOwnProperty(k)&&!lv[k].pending) o[k]=lv[k];return o;}
+  A.onSaved('hangar',function(r,it,handled){
+    if(handled||!A.S.me) return;
+    H.progress=A.overlay('hangar',r&&r.levels?r.levels:settled(H.progress));renderLevels();
+  });
+
+  /* ---------- 提示：最短航線的前幾段（金色虛線），用了少一顆星，冷卻 60 秒 ---------- */
+  function hintText(){
+    var lv=LV[H.lv];
+    return '最短航線的開頭（金色虛線）：'+lv.hint.map(nameOf).join(' → ')+' → ……後面要靠你自己想！';
+  }
+  function hintBtn(){
+    var b=$('hgHint'),s=A.hintLeft('hangar');
+    if(H.hints){b.textContent=H.showHint?'收起提示':'再看提示';b.disabled=false;return;}
+    b.textContent='提示'+(s>0?'（'+s+' 秒）':'');
+    b.disabled=s>0;
+  }
+  setInterval(function(){if(!$('hangarView').hidden&&!$('hgGame').hidden&&!H.hints) hintBtn();},1000);
+  $('hgHint').addEventListener('click',function(){
+    if(H.hints){H.showHint=!H.showHint;$('hgHintBox').hidden=!H.showHint;render();return;}
+    var wait=A.hintLeft('hangar');
+    if(wait>0){A.toast('提示要等 '+wait+' 秒後才能再用');return;}
+    A.ask('看提示的話，這一關最多只能拿 2 顆星。看完要等 1 分鐘才能再看別關的提示。要看嗎？','看提示').then(function(ok){
+      if(!ok||A.hintLeft('hangar')>0) return;
+      H.hints=1;ls('npv_hg_h_'+H.lv,1);A.hintUsed('hangar');
+      H.showHint=true;$('hgHintBox').textContent=hintText();$('hgHintBox').hidden=false;render();
+    });
+  });
+
+  /* ---------- 關卡選單 ---------- */
+  function unlocked(i){return i===0||(!!A.S.me&&!!H.progress[i]);}
+  function miniSvg(lv){
+    var s='';
+    lv.edges.forEach(function(e){
+      var p=xy(lv,e.a),q=xy(lv,e.b);
+      s+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="'+(e.closed?'#e59a94':'#9fb3cc')+'" stroke-width="16"'+(e.closed?' stroke-dasharray="30 24"':'')+'/>';
+    });
+    lv.nodes.forEach(function(n){
+      s+='<circle cx="'+n.x+'" cy="'+n.y+'" r="46" fill="'+(n.kind==='home'?'#2e6a57':n.kind==='house'?'#d6453d':'#f4bd52')+'" stroke="#fff" stroke-width="10"/>';
+    });
+    return '<svg viewBox="0 0 1000 620" style="width:100%;max-width:130px;height:auto">'+s+'</svg>';
+  }
+  function renderLevels(){
+    var box=$('hgLevels');box.innerHTML='';
+    var done=0,stars=0;
+    LV.forEach(function(lv,i){
+      var best=H.progress[i+1],open=unlocked(i);
+      if(best){done++;stars+=best.stars;}
+      var b=document.createElement('button');
+      b.className='pk-lv'+(open?'':' locked')+(best?' done':'');
+      b.innerHTML='<span class="pk-no">第 '+(i+1)+' 關</span><div class="fx-mini">'+miniSvg(lv)+'</div><b></b><span class="fx-tag"></span><span class="pk-st">'+(best?starText(best.stars):(open?'☆☆☆':'🔒'))+'</span><small></small>';
+      b.querySelector('b').textContent=lv.name;
+      b.querySelector('.fx-tag').textContent=lv.concept;
+      b.querySelector('small').textContent=best?('最佳 '+num(best.seconds)+unit(lv)+'・'+best.points+' 分'):(open?(lv.must.filter(function(m){return m!==lv.start;}).length+' 個地方要送'):(A.S.me?'先完成上一關':'登入後解鎖'));
+      b.addEventListener('click',function(){
+        if(!open){
+          if(!A.S.me){A.S.after=function(){loadProgress().then(function(){openLevel(i);});};A.openLogin();A.toast('登入後就能挑戰更多關卡');}
+          else A.toast('要先完成第 '+i+' 關');
+          return;
+        }
+        openLevel(i);
+      });
+      box.appendChild(b);
+    });
+    $('hgSummary').textContent=A.S.me?('已完成 '+done+' / '+LV.length+' 關・共 '+stars+' 顆星'):'還沒登入：可以先玩第 1 關，登入後成績才會記錄';
+  }
+  function loadProgress(){
+    if(!A.S.me){H.progress={};renderLevels();return Promise.resolve();}
+    $('hgSummary').textContent='讀取你的進度中…';
+    return A.loadProgress('hangar','getHangarProgress',function(lv){H.progress=lv;renderLevels();})
+      .catch(function(e){if(!e.hadCache) $('hgSummary').textContent='進度讀取失敗：'+A.errText(e);});
+  }
+  function openLevel(i){
+    stopFly();
+    var lv=LV[i];
+    H.lv=i;H.route=loadRoute(i);H.hints=seenHints(i);H.showHint=H.hints>0;
+    $('hgTitle').textContent='第 '+(i+1)+' 關　'+lv.name;
+    $('hgGoal').textContent=lv.concept+'・'+(lv.metric==='stops'?'降落次數最少':'找出最短的航線')+'就能三顆星';
+    $('hgGoalText').textContent=lv.goal;
+    $('hgHintBox').textContent=hintText();$('hgHintBox').hidden=!H.showHint;
+    $('hgSelect').hidden=true;$('hgGame').hidden=false;$('hangarView').scrollTop=0;
+    render();
+  }
+  function backToLevels(){stopFly();$('hgGame').hidden=true;$('hgSelect').hidden=false;renderLevels();}
+
+  /* ---------- 按鈕 ---------- */
+  $('hgBack').addEventListener('click',function(){stopFly();A.hide('hangarView');});
+  $('hgBack2').addEventListener('click',function(){stopFly();A.hide('hangarView');});
+  $('hgLevelsBtn').addEventListener('click',backToLevels);
+  $('hgToRank').addEventListener('click',function(){stopFly();if(window.RANK){A.hide('hangarView');window.RANK.open('hangar');}});
+  $('hrNext').addEventListener('click',function(){A.hide('hangarResult');if(unlocked(H.lv+1)) openLevel(H.lv+1);else backToLevels();});
+  $('hrAgain').addEventListener('click',function(){A.hide('hangarResult');H.route=[LV[H.lv].start];saveRoute();render();});
+  $('hrMenu').addEventListener('click',function(){A.hide('hangarResult');backToLevels();});
+  $('hrLogin').addEventListener('click',function(){A.hide('hangarResult');A.S.after=function(){loadProgress();};A.openLogin();});
+
+  window.HANGAR={
+    open:function(){A.show('hangarView');$('hgGame').hidden=true;$('hgSelect').hidden=false;$('hangarView').scrollTop=0;renderLevels();loadProgress();},
+    onLogin:function(){if(!$('hangarView').hidden) loadProgress();}
+  };
+  window.HANGAR_OK=true;
+})();
+</script>
+
+<script>
 /* 背景音樂：預設關閉，按左下角按鈕開關，選擇記在這台裝置上。
    依目前打開的畫面換歌：村莊用主題曲、遊戲和博物館用遊戲背景樂、平安夜追蹤站用平安夜。
    歌曲結尾和下一輪開頭交叉淡入淡出，聽不出斷點。切到別的分頁或鎖螢幕就暫停。
@@ -4659,7 +5306,7 @@ window.FX=makeFX();
     game:{src:'audio/game.m4a',start:0.35,tail:3.5},
     eve:{src:'audio/eve.m4a',start:0.15,tail:5}
   };
-  var GAME_VIEWS=['packView','factoryView','postView','museumView','storyView'];
+  var GAME_VIEWS=['packView','factoryView','postView','hangarView','museumView','storyView'];
   var EVE_VIEWS=['trackerView'];
   var VOL=0.32, SWITCH_FADE=1.5, KEY='npv_bgm';
 
