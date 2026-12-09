@@ -312,6 +312,8 @@ textarea{width:100%;border-radius:14px;border:1.5px solid #dccfb9;padding:12px;r
 /* ---------- 背景音樂按鈕 ---------- */
 #bgmBtn{position:fixed;left:12px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:55;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(13,24,54,.62);color:rgba(255,255,255,.75);display:grid;place-items:center;padding:0;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent}
 #bgmBtn svg{width:22px;height:22px}
+#qBadge{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom));z-index:56;max-width:calc(100vw - 140px);padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(13,24,54,.86);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#qBadge.bad{background:rgba(184,50,43,.92)}
 #bgmBtn.on{background:linear-gradient(135deg,#d6453d,#b8322b);color:#fff;border-color:rgba(255,255,255,.6)}
 #bgmBtn.on svg{animation:bgmBob 1.6s ease-in-out infinite}
 #bgmBtn.wait{background:rgba(214,69,61,.55);color:#fff}
@@ -596,7 +598,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
 </div>
 <div class="testTag" id="testTag" hidden>測試模式：所有小屋都打開</div>
 <div class="swipeHint" id="swipeHint" hidden>← 左右滑動看整個村莊 →</div>
-<div class="foot">北極村 v0.8.1 · 2026-12-08・網頁 1208-1044</div>
+<div class="foot">北極村 v0.8.1 · 2026-12-08・網頁 1209-0938</div>
 
 <!-- 使用者選單 -->
 <div class="pop" id="userMenu" hidden>
@@ -637,7 +639,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     <p class="msg" id="lgMsg"></p>
     <div class="lg-foot">
       <span><button class="link" id="lgSkip">先逛逛，等一下再登入</button><button class="link" id="lgTeacher">老師</button></span>
-      <span class="ver">版本 v0.8.1 · 2026-12-08・網頁 1208-1044</span>
+      <span class="ver">版本 v0.8.1 · 2026-12-08・網頁 1209-0938</span>
     </div>
   </div>
 </section>
@@ -1056,12 +1058,12 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   function invoke(fn,args){
     if(window.MOCK_API){
       return new Promise(function(res,rej){setTimeout(function(){
-        try{if(typeof window.migrate_==="function") window.migrate_();var v=window[fn].apply(null,JSON.parse(JSON.stringify(args)));res(v===undefined?null:JSON.parse(JSON.stringify(v)));}catch(e){rej(e);}
+        try{if(typeof window.migrate_==="function") window.migrate_();var v=window[fn].apply(null,JSON.parse(JSON.stringify(args)));res(v===undefined?null:JSON.parse(JSON.stringify(v)));}catch(e){if(e&&typeof e==="object") e.server=true;rej(e);}
       },250);});
     }
     return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:fn,args:args}),credentials:"omit",redirect:"follow"})
       .then(function(r){if(!r.ok) throw new Error("伺服器回應錯誤（"+r.status+"）");return r.json();},function(){throw new Error("連不上伺服器，請檢查網路後再試一次");})
-      .then(function(j){if(!j||!j.ok) throw new Error((j&&j.error)||"伺服器沒有回應內容");return j.data;});
+      .then(function(j){if(!j||!j.ok){var er=new Error((j&&j.error)||"伺服器沒有回應內容");er.server=!!j;throw er;}return j.data;});
   }
   function runner(ok,fail){
     var r={withSuccessHandler:function(f){return runner(f,fail);},withFailureHandler:function(f){return runner(ok,f);}};
@@ -1846,9 +1848,9 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   }
   function closeTree(){hide('treeView');}
   function loadCards(){
-    return call('getCards',auth()).then(function(r){
+    return swr('cards',function(r){
       S.cards=r.cards||[];S.mine=r.mine||[];S.loaded=true;renderCards();
-    }).catch(function(e){$('tvCount').textContent='卡片載入失敗：'+errText(e);});
+    },'getCards',auth()).catch(function(e){if(!e.hadCache) $('tvCount').textContent='卡片載入失敗：'+errText(e);});
   }
   function renderCards(highlight){
     var f=S.filter,mk=myKey(),list;
@@ -2018,10 +2020,28 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   relayout();
 
   /* ---------- 開機 ---------- */
+  var BK='npv_boot_v1';
+  function bootSave(b){
+    try{
+      var c={},k;for(k in b) if(b.hasOwnProperty(k)&&k!=='me'&&k!=='inviter'&&k!=='authError') c[k]=b[k];
+      localStorage.setItem(BK,JSON.stringify({off:b.serverNow-Date.now(),b:c}));
+    }catch(e){}
+  }
+  function bootLoad(){try{return JSON.parse(localStorage.getItem(BK)||'null');}catch(e){return null;}}
+  /* 重填班級選單時保留已經選好的班級 */
+  function refillClasses(){
+    var a=$('lgCls').value,g=$('lgGCls').value,sig=JSON.stringify(S.boot.classes||[]);
+    if(refillClasses.sig===sig) return;
+    refillClasses.sig=sig;
+    fillClasses($('lgCls'));fillClasses($('lgGCls'));
+    if(a){$('lgCls').value=a;if($('lgCls').value===a) fillNames($('lgCls'),$('lgName'),'選自己的名字');}
+    if(g){$('lgGCls').value=g;}
+  }
   function refresh(){
     return call('getBoot',auth()).then(function(b){
-      S.boot=b;S.offset=b.serverNow-Date.now();
+      S.boot=b;S.offset=b.serverNow-Date.now();bootSave(b);
       if(S.me&&!b.me){S.me=null;store(null);updateUser();if(b.authError) toast(b.authError);}
+      if(S.boot.classes) refillClasses();
       applyBoot();
     });
   }
@@ -2029,21 +2049,34 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     var saved=store();
     S.me=saved;updateUser();
     if(!saved) openLogin();
+    var cached=bootLoad(),timersOn=false;
+    function timers(){
+      if(timersOn) return;timersOn=true;
+      setInterval(tick,1000);
+      setInterval(function(){refresh().catch(function(){});},90000);
+    }
+    if(cached&&cached.b&&cached.b.stations){
+      /* 先用上次記住的資料畫出村莊，伺服器回來再更新 */
+      S.boot=cached.b;S.offset=cached.off||0;
+      applyBoot();tick();refillClasses();timers();
+      $('lgGo').disabled=false;$('lgGo').textContent='進入北極村';$('userBtn').disabled=false;
+    }
     call('getBoot',authOf(saved),B.from||'').then(function(b){
-      S.boot=b;S.offset=b.serverNow-Date.now();
+      S.boot=b;S.offset=b.serverNow-Date.now();bootSave(b);
       if(b.inviter&&!B.inviter) B.inviter=b.inviter;
       if(b.me){S.me=b.me;store(b.me);}
       else if(saved){S.me=null;store(null);if(b.authError){openLogin();$('lgMsg').textContent=b.authError;}}
       updateUser();applyBoot();tick();
-      fillClasses($('lgCls'));fillClasses($('lgGCls'));
+      refillClasses();
       if(B.inviter){$('lgInviter').textContent=B.inviter.name+' 邀請你來北極村！';show('lgInviter');hide('lgPick');if(!S.me) setTab('g');}
       if(!b.guestOpen){$('lgGGo').disabled=true;$('lgGGo').textContent='目前暫停讓新的親友加入';}
       else{$('lgGGo').disabled=false;$('lgGGo').textContent='進入北極村';}
       $('lgGo').disabled=false;$('lgGo').textContent='進入北極村';
       $('userBtn').disabled=false;
-      setInterval(tick,1000);
-      setInterval(function(){refresh().catch(function(){});},90000);
+      timers();
+      qRun();
     }).catch(function(e){
+      if(cached&&cached.b){toast('網路不太穩，先顯示上次的資料；連上後會自動更新');qRun();return;}
       show('loginView');
       var em=errText(e);
       $('lgMsg').textContent=em.indexOf('連不上')===0?em:'連不上伺服器：'+em+'。請重新整理再試一次。';
@@ -2072,11 +2105,130 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   }
   function hintUsed(game){try{localStorage.setItem('npv_hint_at_'+game,String(Date.now()));}catch(e){}}
 
+  /* ---------- 記住上次的資料：先顯示，伺服器回來再換成最新的 ----------
+     只影響「畫面什麼時候出現」，分數、過關、能量一律由伺服器決定 */
+  var CK='npv_c1_';
+  function ckey(name,user){return CK+name+'|'+(user===undefined?myKey():user);}
+  function cacheGet(name,user){try{var v=JSON.parse(localStorage.getItem(ckey(name,user))||'null');return v?v.d:null;}catch(e){return null;}}
+  function cacheSet(name,d,user){try{localStorage.setItem(ckey(name,user),JSON.stringify({t:Date.now(),d:d}));}catch(e){}}
+  /* swr(名稱, onData, 伺服器函式, 參數…)：有記住的就先 onData(資料,false)，伺服器回來再 onData(資料,true)
+     失敗時 e.hadCache 表示畫面上已經有上次的資料 */
+  function swr(name,onData,fn){
+    var args=Array.prototype.slice.call(arguments,2),user=myKey(),old=cacheGet(name,user);
+    if(old!==null) onData(old,false);
+    return call.apply(null,args).then(function(d){
+      cacheSet(name,d,user);
+      if(myKey()===user) onData(d,true);
+      return d;
+    },function(e){e.hadCache=old!==null;throw e;});
+  }
+  /* 網路不穩時自動再試（最多 2 次），伺服器明確回覆的錯誤不重試 */
+  function callRetry(onRetry,fn){
+    var args=Array.prototype.slice.call(arguments,1),n=0;
+    function go(){
+      return call.apply(null,args).catch(function(e){
+        if(e&&e.server||n>=2) throw e;
+        n++;if(onRetry) onRetry(n);
+        return new Promise(function(r){setTimeout(r,n*2000);}).then(go);
+      });
+    }
+    return go();
+  }
+
+  /* ---------- 成績補送佇列 ----------
+     過關的成績先存在這台裝置上，再依順序送到伺服器；送不出去就自動補送，送到為止。
+     伺服器會重新檢查解答、自己算分數，能量只加「進步的部分」，所以重送不會重複加分。 */
+  var QK='npv_outbox_v1',Q={busy:false,timer:0,wait:{},on:{},savedAt:{},note:''};
+  var PERMANENT=/要先完成|還沒有成功|沒有這一關|程式太長|沒有收到擺法|禮物|名單裡找不到|停用|找不到這個親友|請先登入/;
+  function qList(){try{return JSON.parse(localStorage.getItem(QK)||'[]');}catch(e){return [];}}
+  function qSave(l){try{localStorage.setItem(QK,JSON.stringify(l));}catch(e){}qBadge();}
+  var qEl=document.createElement('button');
+  qEl.id='qBadge';qEl.type='button';qEl.hidden=true;document.body.appendChild(qEl);
+  qEl.addEventListener('click',function(){
+    if(Q.note&&!qList().length){Q.note='';qBadge();return;}
+    clearTimeout(Q.timer);qRun();toast('正在重新送出成績…');
+  });
+  function qBadge(){
+    var n=qList().length;
+    if(n){qEl.className='';qEl.textContent='📮 有 '+n+' 筆成績還在送往北極…'+(Q.busy?'':'（點一下馬上重送）');qEl.hidden=false;}
+    else if(Q.note){qEl.className='bad';qEl.textContent=Q.note+'（點一下關閉）';qEl.hidden=false;}
+    else qEl.hidden=true;
+  }
+  /* 把還在佇列裡的成績先算進關卡進度（只影響畫面：讓下一關先打開） */
+  function overlay(game,levels){
+    var out={},k,me=myKey();
+    for(k in levels) if(levels.hasOwnProperty(k)) out[k]=levels[k];
+    qList().forEach(function(it){
+      if(it.game!==game||it.user!==me) return;
+      var v=it.view,cur=out[v.key];
+      if(!cur||cur.points<v.points) out[v.key]={points:v.points,stars:v.stars,seconds:v.seconds,pending:true};
+    });
+    return out;
+  }
+  /* 讀關卡進度：先顯示記住的；如果讀取期間有成績剛存好，就不用比較舊的那份蓋掉 */
+  function loadProgress(game,fn,onData){
+    var started=Date.now(),user=myKey(),old=cacheGet(game+'Progress',user);
+    if(old) onData(overlay(game,old),false);
+    return call(fn,auth()).then(function(r){
+      if(myKey()!==user) return;
+      if((Q.savedAt[game+'|'+user]||0)>started) return;
+      cacheSet(game+'Progress',r.levels||{},user);
+      onData(overlay(game,r.levels||{}),true);
+    },function(e){e.hadCache=!!old;throw e;});
+  }
+  /* submit(遊戲, 伺服器函式, 參數, 畫面用的成績 {key,points,stars,seconds}, onRetry) → 送到時 resolve，確定失敗才 reject */
+  function submit(game,fn,args,view,onRetry){
+    var it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),game:game,fn:fn,args:args,auth:auth(),user:myKey(),view:view,tries:0};
+    var l=qList();l.push(it);qSave(l);
+    return new Promise(function(res,rej){
+      Q.wait[it.id]={res:res,rej:rej,onRetry:onRetry};
+      clearTimeout(Q.timer);qRun();
+    });
+  }
+  function qDrop(id){qSave(qList().filter(function(x){return x.id!==id;}));}
+  function qRun(){
+    if(Q.busy) return;
+    var it=qList()[0];
+    if(!it){qBadge();return;}
+    Q.busy=true;qBadge();
+    call.apply(null,[it.fn,it.auth].concat(it.args)).then(function(r){
+      Q.busy=false;qDrop(it.id);
+      Q.savedAt[it.game+'|'+it.user]=Date.now();
+      if(r&&r.levels) cacheSet(it.game+'Progress',r.levels,it.user);
+      if(it.tries&&r&&!r.newBest&&r.prevBest===r.points) r.resent=true;
+      var w=Q.wait[it.id];delete Q.wait[it.id];
+      if(w) w.res(r);
+      if(Q.on[it.game]) Q.on[it.game](r,it,!!w);
+      refresh().catch(function(){});
+      qRun();
+    },function(e){
+      Q.busy=false;it.tries++;
+      var msg=errText(e),fatal=e&&e.server&&(PERMANENT.test(msg)||it.tries>=5);
+      var w=Q.wait[it.id];
+      if(fatal){
+        qDrop(it.id);delete Q.wait[it.id];
+        if(w) w.rej(e);
+        else{Q.note='有一筆成績沒存到：'+msg;toast(Q.note);}
+        if(Q.on[it.game]) Q.on[it.game](null,it,!!w);
+        qRun();return;
+      }
+      var l=qList();l.forEach(function(x){if(x.id===it.id) x.tries=it.tries;});qSave(l);
+      var wait=Math.min(60,5*Math.pow(2,it.tries-1));
+      if(w&&w.onRetry) w.onRetry(e,wait);
+      clearTimeout(Q.timer);Q.timer=setTimeout(qRun,wait*1000);
+    });
+  }
+  window.addEventListener('online',function(){clearTimeout(Q.timer);qRun();});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&qList().length&&!Q.busy){clearTimeout(Q.timer);qRun();}});
+
   /* 給其他模組（打包站、排行榜、教師後台）用的共用工具 */
   window.APP={
     S:S,call:call,auth:auth,errText:errText,toast:toast,busy:busy,show:show,hide:hide,
     cardEl:cardEl,openLogin:openLogin,ask:ask,clsLabel:clsLabel,hintLeft:hintLeft,hintUsed:hintUsed,
-    refresh:function(){return refresh();}
+    refresh:function(){return refresh();},
+    swr:swr,callRetry:callRetry,submit:submit,overlay:overlay,loadProgress:loadProgress,
+    onSaved:function(game,fn){Q.on[game]=fn;},
+    queue:function(){return qList();},runQueue:function(){clearTimeout(Q.timer);qRun();}
   };
 
   start();
@@ -2167,8 +2319,8 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   function loadProgress(){
     if(!A.S.me){P.progress={};renderLevels();return Promise.resolve();}
     $('pkSummary').textContent='讀取你的進度中…';
-    return A.call('getPackProgress',A.auth()).then(function(r){P.progress=r.levels||{};renderLevels();})
-      .catch(function(e){$('pkSummary').textContent='進度讀取失敗：'+A.errText(e);});
+    return A.loadProgress('pack','getPackProgress',function(lv){P.progress=lv;renderLevels();})
+      .catch(function(e){if(!e.hadCache) $('pkSummary').textContent='進度讀取失敗：'+A.errText(e);});
   }
 
   /* ---------- 進入關卡 ---------- */
@@ -2457,21 +2609,35 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     A.show('packResult');
     if(!A.S.me) return;
     var placements=Object.keys(P.placed).map(function(l){return {l:l,cells:P.placed[l]};});
-    /* 先在畫面上記成過關：不用等伺服器回覆（要 2～4 秒）就能按「下一關」 */
-    var lk=P.lv+1,temp=!P.progress[lk];
-    if(temp) P.progress[lk]={points:pts,stars:stars,seconds:sec,pending:true};
-    A.call('submitPack',A.auth(),P.lv,placements,sec,P.hints).then(function(r){
-      P.progress=r.levels||P.progress;renderLevels();
-      var msg=r.newBest?(r.prevBest?'刷新紀錄！':'成績已記錄！'):'成績已記錄（沒有超過你的最佳紀錄 '+r.prevBest+' 分）';
+    /* 成績先排進補送佇列：畫面馬上把下一關打開，送不出去會自動補送 */
+    var seq=P.seq=(P.seq||0)+1,mine=function(){return seq===P.seq;};
+    A.submit('pack','submitPack',[P.lv,placements,sec,P.hints],{key:P.lv+1,points:pts,stars:stars,seconds:sec},function(e,wait){
+      if(!mine()) return;
+      $('prSave').textContent='網路不太穩，成績先存在這台裝置上，'+wait+' 秒後自動補送（可以先玩下一關）';$('prSave').className='small';
+    }).then(function(r){
+      P.progress=A.overlay('pack',r.levels||P.progress);renderLevels();
+      if(!mine()) return;
+      var msg=r.resent?'成績已記錄！':r.newBest?(r.prevBest?'刷新紀錄！':'成績已記錄！'):'成績已記錄（沒有超過你的最佳紀錄 '+r.prevBest+' 分）';
       if(r.energy>0) msg+='　全班雪橇能量 +'+r.energy;
       $('prSave').textContent=msg;$('prSave').className='msg ok';
       $('prNext').disabled=false;
-      if(A.refresh) A.refresh().catch(function(){});
     }).catch(function(e){
-      if(temp&&P.progress[lk]&&P.progress[lk].pending) delete P.progress[lk];
+      P.progress=A.overlay('pack',settled(P.progress));renderLevels();
+      if(!mine()){A.toast('有一筆成績沒存到：'+A.errText(e));return;}
       $('prSave').textContent='成績沒有存到：'+A.errText(e);$('prSave').className='msg';
     });
+    /* 佇列裡已經有這筆成績了：畫面先把下一關打開 */
+    P.progress=A.overlay('pack',P.progress);
+    var ahead=A.queue().length-1;
+    if(ahead>0){$('prSave').textContent='前面還有 '+ahead+' 筆成績在排隊，會依序送出（可以先玩下一關）';$('prSave').className='small';}
   }
+  /* 拿掉畫面上「還在送」的暫時進度（佇列裡還有的會由 overlay 補回來） */
+  function settled(lv){var o={},k;for(k in lv) if(lv.hasOwnProperty(k)&&!lv[k].pending) o[k]=lv[k];return o;}
+  /* 重新整理後在背景補送成功或失敗：更新關卡清單 */
+  A.onSaved('pack',function(r,it,handled){
+    if(handled||!A.S.me) return;
+    P.progress=A.overlay('pack',r&&r.levels?r.levels:settled(P.progress));renderLevels();
+  });
 
   /* ---------- 綁定按鈕 ---------- */
   $('pkBack').addEventListener('click',function(){clearInterval(P.timer);A.hide('packView');});
@@ -2575,8 +2741,8 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   function load(){
     renderChips();
     $('rkStudents').innerHTML='<p class="empty">讀取中…</p>';$('rkGuests').innerHTML='';
-    return A.call('getRank',A.auth(),R.game).then(function(d){R.data=d;render();})
-      .catch(function(e){$('rkStudents').innerHTML='<p class="empty"></p>';$('rkStudents').querySelector('p').textContent='讀取失敗：'+A.errText(e);});
+    return A.swr('rank_'+R.game,function(d){R.data=d;render();},'getRank',A.auth(),R.game)
+      .catch(function(e){if(e.hadCache) return;$('rkStudents').innerHTML='<p class="empty"></p>';$('rkStudents').querySelector('p').textContent='讀取失敗：'+A.errText(e);});
   }
   each($('rkTabs').children,function(t){t.addEventListener('click',function(){R.side=t.getAttribute('data-side');render();});});
   $('rkBack').addEventListener('click',function(){A.hide('rankView');});
@@ -3374,8 +3540,8 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
   }
   function loadHall(){
     $('msSummary').textContent='展覽廳開門中…';
-    return A.call('getMuseum',A.auth()).then(function(r){M.info=r;M.done=r.done||{};renderHall();})
-      .catch(function(e){$('msSummary').textContent='讀取失敗：'+A.errText(e);renderHall();});
+    return A.swr('museum',function(r){M.info=r;M.done=r.done||{};renderHall();},'getMuseum',A.auth())
+      .catch(function(e){if(!e.hadCache){$('msSummary').textContent='讀取失敗：'+A.errText(e);renderHall();}});
   }
 
   /* ---------- 閱讀 ---------- */
@@ -3435,7 +3601,10 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
     if(M.answered) return;
     each($('stOpts').children,function(b){b.disabled=true;});
     btn.classList.add('wait');
-    A.call('answerQuiz',A.auth(),M.cur.id,i).then(function(r){
+    /* 答案只有伺服器知道，一定要等它回覆；網路不穩會自動再試 */
+    $('stQnote').textContent='館長正在翻答案本……';
+    A.callRetry(function(n){$('stQnote').textContent='網路不太穩，館長再找一次……（第 '+n+' 次重試）';},'answerQuiz',A.auth(),M.cur.id,i).then(function(r){
+      $('stQnote').textContent='';
       var note='';
       if(r.saved){
         if(r.energy>0) note='全班雪橇能量 +'+r.energy+'！';
@@ -3447,7 +3616,7 @@ body.fx-running .fx-palette,body.fx-running .fx-del,body.fx-running .fx-step but
       M.answered={choice:i,answer:r.answer,correct:r.correct,explain:r.explain,note:note};
       renderQuiz();
     }).catch(function(e){
-      A.toast(A.errText(e));
+      A.toast(A.errText(e));$('stQnote').textContent='沒有送出去，請再選一次';
       each($('stOpts').children,function(b){b.disabled=false;b.classList.remove('wait');});
     });
   }
@@ -3876,20 +4045,34 @@ window.FX=makeFX();
     $('frSave').textContent=A.S.me?'正在把成績送到北極…':'登入後才會記錄成績和雪橇能量';
     A.show('factoryResult');
     if(!A.S.me) return;
-    /* 先在畫面上記成過關，不用等伺服器回覆就能按「下一關」 */
-    var lk=X.lv+1,temp=!X.progress[lk];
-    if(temp) X.progress[lk]={points:pts,stars:stars,seconds:n,pending:true};
-    A.call('submitFactory',A.auth(),X.lv,X.prog).then(function(r){
-      X.progress=r.levels||X.progress;renderLevels();
-      var msg=r.newBest?(r.prevBest?'刷新紀錄！':'成績已記錄！'):'成績已記錄（沒有超過你的最佳紀錄 '+r.prevBest+' 分）';
+    /* 成績先排進補送佇列：畫面馬上把下一關打開，送不出去會自動補送 */
+    var seq=X.seq=(X.seq||0)+1,mine=function(){return seq===X.seq;};
+    A.submit('factory','submitFactory',[X.lv,X.prog],{key:X.lv+1,points:pts,stars:stars,seconds:n},function(e,wait){
+      if(!mine()) return;
+      $('frSave').textContent='網路不太穩，成績先存在這台裝置上，'+wait+' 秒後自動補送（可以先玩下一關）';$('frSave').className='small';
+    }).then(function(r){
+      X.progress=A.overlay('factory',r.levels||X.progress);renderLevels();
+      if(!mine()) return;
+      var msg=r.resent?'成績已記錄！':r.newBest?(r.prevBest?'刷新紀錄！':'成績已記錄！'):'成績已記錄（沒有超過你的最佳紀錄 '+r.prevBest+' 分）';
       if(r.energy>0) msg+='　全班雪橇能量 +'+r.energy;
       $('frSave').textContent=msg;$('frSave').className='msg ok';
-      if(A.refresh) A.refresh().catch(function(){});
     }).catch(function(e){
-      if(temp&&X.progress[lk]&&X.progress[lk].pending) delete X.progress[lk];
+      X.progress=A.overlay('factory',settled(X.progress));renderLevels();
+      if(!mine()){A.toast('有一筆成績沒存到：'+A.errText(e));return;}
       $('frSave').textContent='成績沒有存到：'+A.errText(e);$('frSave').className='msg';
     });
+    /* 佇列裡已經有這筆成績了：畫面先把下一關打開 */
+    X.progress=A.overlay('factory',X.progress);
+    var ahead=A.queue().length-1;
+    if(ahead>0){$('frSave').textContent='前面還有 '+ahead+' 筆成績在排隊，會依序送出（可以先玩下一關）';$('frSave').className='small';}
   }
+  /* 拿掉畫面上「還在送」的暫時進度（佇列裡還有的會由 overlay 補回來） */
+  function settled(lv){var o={},k;for(k in lv) if(lv.hasOwnProperty(k)&&!lv[k].pending) o[k]=lv[k];return o;}
+  /* 重新整理後在背景補送成功或失敗：更新關卡清單 */
+  A.onSaved('factory',function(r,it,handled){
+    if(handled||!A.S.me) return;
+    X.progress=A.overlay('factory',r&&r.levels?r.levels:settled(X.progress));renderLevels();
+  });
 
   /* ---------- 關卡選單 ---------- */
   function unlocked(i){return i===0||(!!A.S.me&&!!X.progress[i]);}
@@ -3927,8 +4110,8 @@ window.FX=makeFX();
   function loadProgress(){
     if(!A.S.me){X.progress={};renderLevels();return Promise.resolve();}
     $('fxSummary').textContent='讀取你的進度中…';
-    return A.call('getFactoryProgress',A.auth()).then(function(r){X.progress=r.levels||{};renderLevels();})
-      .catch(function(e){$('fxSummary').textContent='進度讀取失敗：'+A.errText(e);});
+    return A.loadProgress('factory','getFactoryProgress',function(lv){X.progress=lv;renderLevels();})
+      .catch(function(e){if(!e.hadCache) $('fxSummary').textContent='進度讀取失敗：'+A.errText(e);});
   }
   function openLevel(i){
     stopRun();
@@ -4197,7 +4380,9 @@ window.FX=makeFX();
     if(ans.length!==lv.len||P.busy) return;
     P.busy=true;renderSlots();
     $('ptMsg').className='pt-msg';$('ptMsg').textContent='郵差麋鹿正在核對……';
-    var req=A.S.me?A.call('submitPost',A.auth(),P.lv,ans,P.hints):A.call('checkPost',P.lv,ans);
+    /* 答案只有伺服器知道，一定要等它回覆；網路不穩會自動再試 */
+    var again=function(n){$('ptMsg').textContent='網路不太穩，郵差麋鹿再跑一趟……（第 '+n+' 次重試）';};
+    var req=A.S.me?A.callRetry(again,'submitPost',A.auth(),P.lv,ans,P.hints):A.callRetry(again,'checkPost',P.lv,ans);
     req.then(function(r){
       P.busy=false;
       if(!r.correct){
@@ -4271,8 +4456,8 @@ window.FX=makeFX();
   function loadProgress(){
     if(!A.S.me){P.progress={};renderLevels();return Promise.resolve();}
     $('ptSummary').textContent='讀取你的進度中…';
-    return A.call('getPostProgress',A.auth()).then(function(r){P.progress=r.levels||{};renderLevels();})
-      .catch(function(e){$('ptSummary').textContent='進度讀取失敗：'+A.errText(e);});
+    return A.loadProgress('post','getPostProgress',function(lv){P.progress=lv;renderLevels();})
+      .catch(function(e){if(!e.hadCache) $('ptSummary').textContent='進度讀取失敗：'+A.errText(e);});
   }
   function openLevel(i){
     var lv=LV[i];
