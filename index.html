@@ -32,6 +32,7 @@
     if(!window.FACTORY_OK) miss.push('精靈工廠');
     if(!window.POST_OK) miss.push('麋鹿郵局');
     if(!window.HANGAR_OK) miss.push('雪橇航線中心');
+    if(!window.TRACKER_OK) miss.push('平安夜追蹤站');
     if(!window.BGM_OK) miss.push('背景音樂');
     if(miss.length) bar('以下程式沒有啟動：'+miss.join('、'));
   },5000);
@@ -657,6 +658,95 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
   .hg-mapwrap{flex:none}
   .hg-side{flex:none}
 }
+/* ---------- 平安夜追蹤站 ---------- */
+#trackerView{background:radial-gradient(ellipse at 50% -10%,#2a4080 0%,#0e1a3a 55%,#08112a 100%);color:#fff}
+#trackerView .topbar{background:rgba(14,26,58,.88);border-bottom:1px solid rgba(255,255,255,.14)}
+#trackerView .topbar h2{color:#ffd98a}
+.tk-badge{border:0;border-radius:99px;background:#f4bd52;color:#4a3210;font-size:13px;font-weight:700;padding:6px 12px}
+.tk-wrap{position:relative;max-width:min(1360px,max(720px,calc((100vh - 200px)*2.4)));margin:0 auto;padding:12px 14px 40px}
+.tk-head{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.tk-status{flex:1 1 300px;display:flex;align-items:center;gap:12px;background:var(--glass);border:1px solid var(--glass-line);border-radius:16px;padding:10px 16px}
+.tk-status b{display:block;font-size:20px;line-height:1.35}
+.tk-status span{font-size:14.5px;color:#ffd98a;font-variant-numeric:tabular-nums}
+.tk-dot{width:12px;height:12px;border-radius:50%;background:#ff4b3e;box-shadow:0 0 12px #ff4b3e;flex:none;animation:tw 1.4s infinite}
+.tk-stats{flex:2 1 520px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tk-stats>div{background:var(--glass);border:1px solid var(--glass-line);border-radius:14px;padding:8px 12px;min-width:0}
+.tk-stats small{display:block;font-size:12px;opacity:.75;white-space:nowrap}
+.tk-stats b{font-size:18px;color:#ffd98a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tk-stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.18);background:#1b437f}
+#tkMap{display:block;width:100%;-webkit-user-select:none;user-select:none}
+#tkMap text{font-family:var(--font)}
+.tk-stop{cursor:pointer}
+.tk-lab{font-size:13px;font-weight:600;fill:#dfe8fb;stroke:#0b1636;stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
+.tk-lab.done{fill:#fff;font-weight:800}
+.tk-lab.home{fill:#ffd98a}
+#tkMap.tiny .tk-lab{display:none}
+.tk-ring{animation:tkRing 1.8s infinite ease-out;transform-box:fill-box;transform-origin:center}
+@keyframes tkRing{0%{transform:scale(.7);opacity:1}100%{transform:scale(2.6);opacity:0}}
+.tk-spark{animation:tkSpark .95s forwards}
+@keyframes tkSpark{from{opacity:.95}to{opacity:0}}
+.tk-wish{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tk-wish .wcard{position:absolute;top:-150px;width:170px;margin:0;animation:tkFall 9s linear forwards}
+.tk-wish .wc-top{font-size:12px;padding:5px 9px}
+.tk-wish .wc-top svg{width:18px;height:18px}
+.tk-wish .wc-text{font-size:13.5px;line-height:1.5;padding:8px 10px 2px}
+.tk-wish .wc-from{font-size:11.5px;padding:2px 10px 8px}
+@keyframes tkFall{0%{transform:translateY(0) rotate(var(--rot,0deg))}50%{transform:translateY(calc((var(--drop,500px) + 90px)*.5)) rotate(calc(var(--rot,0deg)*-1))}100%{transform:translateY(calc(var(--drop,500px) + 90px)) rotate(var(--rot,0deg))}}
+.tk-ribbon{position:absolute;left:50%;top:14px;transform:translate(-50%,-20px);background:#d6453d;color:#fff;font-size:20px;font-weight:800;border-radius:99px;padding:9px 24px;opacity:0;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.tk-ribbon.show{animation:tkRib 3.4s forwards}
+@keyframes tkRib{0%{opacity:0;transform:translate(-50%,-20px)}10%,82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
+.tk-zoom{position:absolute;left:12px;bottom:12px;display:flex;background:rgba(8,16,42,.78);border-radius:99px;padding:3px}
+.tk-zoom button{border:0;background:none;color:#dfe8fb;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700}
+.tk-zoom button.on{background:#f4bd52;color:#3b2a0c}
+.tk-legend{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;white-space:nowrap;font-size:12.5px;background:rgba(8,16,42,.78);border-radius:99px;padding:6px 12px;color:#dfe8fb}
+.tk-card{display:none;position:absolute;z-index:2;right:26px;width:340px;background:var(--paper);color:var(--ink);border-radius:18px;padding:14px 16px;box-shadow:0 16px 44px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.3,1.5,.5,1);overflow-y:auto}
+.tk-card.show{display:block}
+.tk-card.left{right:auto;left:26px}
+.tk-x{position:absolute;right:10px;top:10px;background:#efe3d0;color:var(--ink)}
+.tk-flag{font-size:34px;line-height:1}
+.tk-card h3{margin:4px 0 2px;font-size:21px}
+.tk-when{white-space:pre-line;margin:0 0 8px;font-size:14px;line-height:1.6;color:var(--muted)}
+.tk-home{background:#fff1d6;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.6;margin:0 0 8px}
+.tk-story{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid #dccfb9;background:#fff;border-radius:14px;padding:7px;margin-top:7px;color:var(--ink)}
+.tk-story:hover{border-color:var(--pine)}
+.tk-th{flex:none;width:96px;border-radius:9px;overflow:hidden}
+.tk-th svg{display:block;width:100%;height:auto}
+.tk-tt b{display:block;font-size:15px;line-height:1.4}
+.tk-tt small{color:var(--pine);font-weight:700;font-size:12.5px}
+.tk-end{margin-top:12px;text-align:center;background:var(--glass);border:1px solid var(--glass-line);border-radius:18px;padding:16px}
+.tk-end h3{margin:0 0 6px;font-size:22px;color:#ffd98a}
+.tk-end p{margin:0 0 12px;line-height:1.7}
+.tk-demo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px;border:2px dashed rgba(244,189,82,.7);border-radius:16px;padding:10px 14px;font-size:14px}
+.tk-demo button{border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;padding:8px 14px;margin-left:4px;font-weight:700}
+.tk-demo button.on{background:#f4bd52;color:#3b2a0c}
+.tk-h{margin:18px 0 2px;font-size:17px}
+.tk-en{margin:0 0 10px;font-size:14px;opacity:.85}
+.tk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.tk-chip{display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-items:center;text-align:left;border:1px solid var(--glass-line);background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:8px 12px}
+.tk-chip span{grid-row:1 / 3;font-size:22px}
+.tk-chip b{font-size:14.5px}
+.tk-chip small{font-size:12.5px;opacity:.8;font-variant-numeric:tabular-nums}
+.tk-chip.done{background:rgba(244,189,82,.2);border-color:rgba(244,189,82,.55)}
+.tk-chip.next{outline:2px solid #f4bd52}
+.tk-chip.lock{opacity:.55}
+@media (max-width:860px){
+  .tk-stats{flex-basis:100%}
+}
+@media (max-width:700px){
+  .tk-wrap{padding:8px 10px 40px}
+  .tk-status b{font-size:17px}
+  .tk-stats{grid-template-columns:1fr 1fr}
+  .tk-stats b{font-size:16px}
+  .tk-card,.tk-card.left{position:relative;left:auto;right:auto;top:auto!important;width:auto;max-height:none!important;margin-top:10px}
+  .tk-wish .wcard{width:120px}
+  .tk-wish .wc-text{font-size:12px}
+  .tk-ribbon{font-size:16px;padding:7px 16px}
+  .tk-legend{left:auto;transform:none;right:10px;font-size:11.5px}
+  .tk-list{grid-template-columns:1fr 1fr}
+  .tk-chip{padding:8px}
+  .tk-chip b{font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){.tk-ring,.tk-dot{animation:none}}
 </style>
 
 </head>
@@ -679,8 +769,8 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
       <p>2026 聖誕任務基地 · 點小屋看看</p>
     </div>
   </div>
-  <div class="glass count">
-    <div class="lbl">距離聖誕老人出發</div>
+  <div class="glass count" id="cdBox">
+    <div class="lbl" id="cdLbl">距離聖誕老人出發</div>
     <div class="val" id="cd">--</div>
   </div>
   <div class="glass energy">
@@ -695,7 +785,7 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
 </div>
 <div class="testTag" id="testTag" hidden>測試模式：所有小屋都打開</div>
 <div class="swipeHint" id="swipeHint" hidden>← 左右滑動看整個村莊 →</div>
-<div class="foot">北極村 v0.10.4 · 2026-12-23・網頁 1223-1333</div>
+<div class="foot">北極村 v0.10.4 · 2026-12-23・網頁 1223-1344</div>
 
 <!-- 使用者選單 -->
 <div class="pop" id="userMenu" hidden>
@@ -736,7 +826,7 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
     <p class="msg" id="lgMsg"></p>
     <div class="lg-foot">
       <span><button class="link" id="lgSkip">先逛逛，等一下再登入</button><button class="link" id="lgTeacher">老師</button></span>
-      <span class="ver">版本 v0.10.4 · 2026-12-23・網頁 1223-1333</span>
+      <span class="ver">版本 v0.10.4 · 2026-12-23・網頁 1223-1344</span>
     </div>
   </div>
 </section>
@@ -1198,6 +1288,47 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
       <button class="btn ghost" id="prMenu2">關卡選單</button>
       <button class="btn main" id="prNext2">下一封信</button>
     </div>
+  </div>
+</section>
+
+<!-- 平安夜追蹤站 -->
+<section class="page" id="trackerView" hidden>
+  <div class="topbar">
+    <button class="btn ghost light" id="tkBack">← 回村莊</button>
+    <h2>平安夜追蹤站</h2>
+    <button class="tk-badge" id="tkBadge" hidden></button>
+  </div>
+  <div class="tk-wrap">
+    <div class="tk-head">
+      <div class="tk-status"><i class="tk-dot"></i><div><b id="tkNow">準備中…</b><span id="tkSub"></span></div></div>
+      <div class="tk-stats">
+        <div><small>台灣時間</small><b id="tkClock">--</b></div>
+        <div><small>送出的禮物（估算）</small><b id="tkGifts">0</b></div>
+        <div><small>飛行距離</small><b id="tkDist">0 公里</b></div>
+        <div><small>平均時速</small><b id="tkSpeed">--</b></div>
+      </div>
+    </div>
+    <div class="tk-stage" id="tkStage">
+      <svg id="tkMap" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" aria-label="世界地圖"></svg>
+      <div class="tk-wish" id="tkWish"></div>
+      <div class="tk-ribbon" id="tkRibbon"></div>
+      <div class="tk-zoom"><button id="tkWorld" class="on">看全世界</button><button id="tkFollow">跟著雪橇</button></div>
+      <div class="tk-legend">深色的地方現在是晚上</div>
+    </div>
+    <div class="tk-card" id="tkCard"></div>
+    <div class="tk-end" id="tkEnd" hidden>
+      <h3>🎉 平安夜任務完成！</h3>
+      <p id="tkEndText"></p>
+      <button class="btn main big" id="tkReplay">▶ 重播這趟航程（約 2 分鐘）</button>
+    </div>
+    <div class="tk-demo" id="tkDemo" hidden>
+      <b>試飛控制台</b>
+      <span>速度 <button data-sp="60">慢</button><button data-sp="240" class="on">中</button><button data-sp="1200">快</button></span>
+      <button id="tkSkip">⏭ 下一站</button><button id="tkRestart">↺ 從頭開始</button>
+    </div>
+    <h3 class="tk-h">停靠站時刻表（台灣時間，點一下看故事）</h3>
+    <p class="tk-en" id="tkEnergy"></p>
+    <div class="tk-list" id="tkList"></div>
   </div>
 </section>
 
@@ -1873,7 +2004,9 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
   function pad(n){return (n<10?'0':'')+n;}
   function tick(){
     if(!S.boot) return;
-    var ms=S.boot.departAt-now();
+    var ms=S.boot.departAt-now(),hl=window.TRACKER?window.TRACKER.headline():null;
+    $('cdLbl').textContent=hl?hl[0]:'距離聖誕老人出發';
+    if(hl){$('cd').textContent=hl[1];return;}
     if(ms<=0){$('cd').textContent='聖誕老人出發了！';return;}
     var s=Math.floor(ms/1000),d=Math.floor(s/86400);s%=86400;
     $('cd').innerHTML=d+'<small>天</small>'+pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);
@@ -1994,7 +2127,7 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
   $('shClose').addEventListener('click',function(){hide('shareView');});
 
   /* ---------- 小屋 ---------- */
-  var READY={tree:true,pack:true,rank:true,museum:true,factory:true,post:true,hangar:true};
+  var READY={tree:true,pack:true,rank:true,museum:true,factory:true,post:true,hangar:true,tracker:true};
   function stationOf(id){return ((S.boot&&S.boot.stations)||[]).filter(function(s){return s.id===id;})[0];}
   function info(title,tag,desc,kind,note){
     $('ifTop').className='sheet-top'+(kind?' '+kind:'');
@@ -2011,9 +2144,15 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
     if(id==='factory'&&window.FACTORY){window.FACTORY.open();return;}
     if(id==='post'&&window.POST){window.POST.open();return;}
     if(id==='hangar'&&window.HANGAR){window.HANGAR.open();return;}
+    if(id==='tracker'&&window.TRACKER){window.TRACKER.open(false);return;}
     if(!READY[id]){info(name,m.tag,m.desc,'build','精靈們正在努力蓋這間小屋，完成後就能進來玩！');return;}
   });
   $('ifClose').addEventListener('click',function(){hide('infoView');});
+  /* 首頁的倒數框：追蹤站開放後，點一下直接進去 */
+  $('cdBox').addEventListener('click',function(){var st=stationOf('tracker');if(st&&st.open&&window.TRACKER) window.TRACKER.open(false);});
+  /* 老師試飛：網址後面加 ?try=tracker，不用等開放日期，也不會動到任何資料 */
+  var tryFly=/[?&]try=tracker\b/.test((window.location&&window.location.search)||'');
+  function maybeTry(){if(tryFly&&S.boot&&window.TRACKER){tryFly=false;hide('loginView');window.TRACKER.open(true);}}
 
   /* ---------- 祝福留言樹 ---------- */
   function openTree(){
@@ -2334,6 +2473,7 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
       $('userBtn').disabled=false;
       timers();
       qRun();
+      maybeTry();
     }).catch(function(e){
       if(cached&&cached.b){toast('網路不太穩，先顯示上次的資料；連上後會自動更新');qRun();return;}
       show('loginView');
@@ -4199,7 +4339,8 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
   }
 
   /* ---------- 閱讀 ---------- */
-  function openStory(id){
+  function openStory(id,back){
+    M.back=typeof back==='string'?back:'';
     M.cur=storyData(id);M.page=0;M.answered=null;
     if(!M.cur) return;
     markRead(id);
@@ -4220,7 +4361,7 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
     var dots='';for(var i=0;i<=n;i++) dots+='<i class="'+(i===M.page?'on':'')+'"></i>';
     $('stDots').innerHTML=dots;
     $('stPrev').disabled=M.page===0;
-    $('stNext').textContent=quiz?'回展覽廳':(M.page===n-1?'回答問題 →':'下一頁 →');
+    $('stNext').textContent=quiz?(M.back||'回展覽廳'):(M.page===n-1?'回答問題 →':'下一頁 →');
     $('storyView').scrollTop=0;
   }
   function renderQuiz(){
@@ -4283,7 +4424,17 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
   });
   $('stRetry').addEventListener('click',function(){M.answered=null;renderQuiz();});
   $('stClose').addEventListener('click',closeStory);
-  function closeStory(){A.hide('storyView');renderHall();}
+  function closeStory(){A.hide('storyView');if(!$('museumView').hidden) renderHall();}
+  /* 從別的小屋直接打開一則故事（追蹤站用）：先確認展間開放了，也順便讀回作答紀錄 */
+  function readFrom(id,back){
+    function go(){
+      var s=((M.info&&M.info.stories)||[]).filter(function(x){return x.id===id;})[0];
+      if(s&&!s.open){A.toast('這個展間 '+(s.openAt?mmdd(s.openAt):'')+' 才開放喔');return;}
+      openStory(id,back);
+    }
+    if(M.info){go();return;}
+    loadHall().then(go,go);
+  }
   $('msBack').addEventListener('click',function(){A.hide('museumView');});
   $('msBack2').addEventListener('click',function(){A.hide('museumView');});
   document.addEventListener('keydown',function(e){
@@ -4295,7 +4446,8 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
   window.MUSEUM={
     open:function(){A.show('museumView');$('museumView').scrollTop=0;renderHall();loadHall();},
     onLogin:function(){if(!$('museumView').hidden) loadHall();},
-    art:art
+    art:art,
+    read:readFrom
   };
   window.MUSEUM_OK=true;
 })();
@@ -5647,6 +5799,484 @@ window.HX=makeHX();
     onLogin:function(){if(!$('hangarView').hidden) loadProgress();}
   };
   window.HANGAR_OK=true;
+})();
+</script>
+
+<script>
+/* 平安夜追蹤站：依「出發時間」設定，讓雪橇照真實時間飛行 8 小時。對外公開 window.TRACKER
+   位置完全由時間算出來，所以每台裝置看到的都一樣，也不需要一直問伺服器。
+   三種模式：live 真實飛行、replay 回到北極村後重播、demo 試飛（網址加 ?try=tracker 或測試模式） */
+(function(){
+  var A=window.APP;
+  function $(id){return document.getElementById(id);}
+  function each(list,fn){Array.prototype.forEach.call(list,fn);}
+
+  var TOTAL=480;   /* 從出發到回來：480 分鐘（8 小時） */
+  var DWELL=6;     /* 每一站停幾分鐘 */
+  var GIFTS=2000000000; /* 博物館第 20 則估算的 20 億個孩子 */
+  var W=1440,H=600,LAT_TOP=84,LAT_BOT=-58;
+
+  /* ---------- 停靠站：st＝博物館故事編號；need＝全班能量要幾 % 才會停；tz＝當地時區；lab＝地名放哪一邊 ---------- */
+  var STOPS=[
+    {flag:'🇳🇿',land:'紐西蘭',city:'威靈頓',lon:174.8,lat:-41.3,need:0,st:[],tz:'Pacific/Auckland',lab:'l'},
+    {flag:'🇦🇺',land:'澳洲',city:'墨爾本',lon:145,lat:-37.8,need:0,st:[12],tz:'Australia/Melbourne',lab:'l'},
+    {flag:'🇯🇵',land:'日本',city:'東京',lon:139.7,lat:35.7,need:0,st:[11],tz:'Asia/Tokyo',lab:'r'},
+    {flag:'🇰🇷',land:'南韓',city:'首爾',lon:127,lat:37.6,need:40,st:[],tz:'Asia/Seoul',lab:'l'},
+    {flag:'🇹🇼',land:'台灣',city:'高雄',lon:120.3,lat:22.6,need:0,st:[21],tz:'Asia/Taipei',lab:'l',home:true},
+    {flag:'🇵🇭',land:'菲律賓',city:'馬尼拉',lon:121,lat:14.6,need:0,st:[13],tz:'Asia/Manila',lab:'r',sea:'熱帶地區，四季溫差不大'},
+    {flag:'🇪🇹',land:'衣索比亞',city:'阿迪斯阿貝巴',lon:38.7,lat:9,need:80,st:[],tz:'Africa/Addis_Ababa',lab:'b',sea:'熱帶的高原，四季溫差不大'},
+    {flag:'🇹🇷',land:'土耳其',city:'米拉',lon:30,lat:36.2,need:0,st:[2],tz:'Europe/Istanbul',lab:'r'},
+    {flag:'🇺🇦',land:'烏克蘭',city:'基輔',lon:30.5,lat:50.4,need:0,st:[17],tz:'Europe/Kiev',lab:'r'},
+    {flag:'🇸🇪',land:'瑞典',city:'斯德哥爾摩',lon:18,lat:59.3,need:0,st:[16],tz:'Europe/Stockholm',lab:'r'},
+    {flag:'🇩🇪',land:'德國',city:'柏林',lon:13.4,lat:52.5,need:0,st:[7,10],tz:'Europe/Berlin',lab:'r'},
+    {flag:'🇦🇹',land:'奧地利',city:'奧本多夫',lon:12.9,lat:47.9,need:0,st:[8],tz:'Europe/Vienna',lab:'c'},
+    {flag:'🇮🇹',land:'義大利',city:'羅馬',lon:12.5,lat:41.9,need:0,st:[3,15],tz:'Europe/Rome',lab:'l'},
+    {flag:'🇬🇧',land:'英國',city:'倫敦',lon:-0.1,lat:51.5,need:50,st:[],tz:'Europe/London',lab:'l'},
+    {flag:'🇮🇸',land:'冰島',city:'雷克雅維克',lon:-21.9,lat:64.1,need:0,st:[4],tz:'Atlantic/Reykjavik',lab:'l'},
+    {flag:'🇧🇷',land:'巴西',city:'里約熱內盧',lon:-43.2,lat:-22.9,need:60,st:[],tz:'America/Sao_Paulo',lab:'r'},
+    {flag:'🇺🇸',land:'美國',city:'紐約',lon:-74,lat:40.7,need:0,st:[6],tz:'America/New_York',lab:'r'},
+    {flag:'🇺🇸',land:'美國',city:'芝加哥',lon:-87.6,lat:41.9,need:0,st:[9],tz:'America/Chicago',lab:'t'},
+    {flag:'🇲🇽',land:'墨西哥',city:'墨西哥城',lon:-99.1,lat:19.4,need:0,st:[14],tz:'America/Mexico_City',lab:'l'},
+    {flag:'🇺🇸',land:'美國',city:'科羅拉多泉',lon:-104.8,lat:38.8,need:0,st:[1],tz:'America/Denver',lab:'l'},
+    {flag:'🇨🇦',land:'加拿大',city:'溫哥華',lon:-123.1,lat:49.3,need:90,st:[],tz:'America/Vancouver',lab:'l'}
+  ];
+  var START={pole:1,flag:'🎄',land:'北極',city:'北極村',lon:172,lat:79,t:0,st:[18,19,5]};
+  var END={pole:2,flag:'🏠',land:'北極',city:'北極村',lon:-150,lat:79,t:TOTAL,st:[20]};
+  STOPS.forEach(function(s){s.name=s.land+'・'+s.city;});
+  START.name='北極村';END.name='北極村';
+
+  function km(a,b){
+    var r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;
+    var h=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);
+    return 2*6371*Math.asin(Math.sqrt(h));
+  }
+  /* 時刻表：距離越遠飛越久；很近的兩站至少當成 1500 公里，才看得到雪橇在飛 */
+  (function(){
+    var all=[START].concat(STOPS,[END]),legs=[],sum=0,i,t=0,fly=TOTAL-DWELL*STOPS.length;
+    for(i=0;i<all.length-1;i++){var d=Math.max(1500,km(all[i],all[i+1]));legs.push(d);sum+=d;}
+    for(i=1;i<all.length;i++){t+=fly*legs[i-1]/sum;all[i].t=Math.round(t);if(i<all.length-1) t+=DWELL;}
+    END.t=TOTAL;
+  })();
+
+  /* ---------- 時間 ---------- */
+  var T={open:false,mode:'live',sim:0,speed:240,follow:false,last:0,idx:null,card:null,k:1,vb:{x:0,y:0,w:W,h:H},pct:100,sig:'',cards:[],nextWish:0,gone:false};
+  function p2(n){return (n<10?'0':'')+n;}
+  function serverNow(){return Date.now()+(A.S.offset||0);}
+  function departAt(){return (A.S.boot&&A.S.boot.departAt)||0;}
+  function liveSim(){return (serverNow()-departAt())/60000;}
+  function msOf(min){return departAt()+min*60000;}
+  function tw(ms){var d=new Date(ms+8*3600000);return p2(d.getUTCHours())+':'+p2(d.getUTCMinutes());}
+  function twDay(ms){var d=new Date(ms+8*3600000);return (d.getUTCMonth()+1)+'/'+d.getUTCDate();}
+  function localText(tz,ms){
+    try{
+      var o={};
+      new Intl.DateTimeFormat('en-US',{timeZone:tz,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).forEach(function(p){o[p.type]=p.value;});
+      return o.month+'/'+o.day+' '+(o.hour==='24'?'00':o.hour)+':'+o.minute;
+    }catch(e){return '';}
+  }
+  /* 太陽直射點：用來畫晝夜線、判斷當地是白天還是晚上 */
+  function sun(ms){
+    var d=new Date(ms),day=(ms-Date.UTC(d.getUTCFullYear(),0,1))/86400000+1;
+    var lon=(12-(d.getUTCHours()+d.getUTCMinutes()/60))*15;
+    return {dec:-23.44*Math.cos(2*Math.PI/365*(day+10)),lon:lon};
+  }
+  function isDay(s,ms){
+    var u=sun(ms),r=Math.PI/180;
+    return Math.sin(s.lat*r)*Math.sin(u.dec*r)+Math.cos(s.lat*r)*Math.cos(u.dec*r)*Math.cos((s.lon-u.lon)*r)>Math.sin(-0.83*r);
+  }
+  function season(s){return s.sea||(s.lat>0?'冬天':'夏天');}
+
+  /* ---------- 世界地圖（經緯度，手繪簡化版） ---------- */
+  var LAND=[
+    [[-168,66],[-162,70],[-156,71],[-141,70],[-128,70],[-115,68],[-108,68],[-95,72],[-94,69],[-85,69],[-82,67],[-87,64],[-94,61],[-94,58],[-88,57],[-82,55],[-80,51],[-78,53],[-77,57],[-78,62],[-73,62],[-69,59],[-64,60],[-61,56],[-56,52],[-60,50],[-66,50],[-65,48],[-61,46],[-66,44],[-70,43.5],[-70,41.5],[-74,40.5],[-76,37],[-76,35],[-81,31.5],[-80,27],[-80.5,25],[-82,26.5],[-83,29.8],[-89,30],[-94,29.5],[-97.3,27.5],[-97.5,22.5],[-95,18.7],[-91,18.6],[-90,21],[-87,21.4],[-88,16],[-83.5,15],[-83.7,11],[-81,9],[-77.5,8.5],[-80,7.3],[-83.5,8.7],[-87,12.8],[-93.5,15.8],[-97,15.9],[-101,17.4],[-105.5,20.3],[-106,23],[-109.3,26],[-113,31],[-114.7,31.6],[-112,27.5],[-109.8,23],[-112.2,25.5],[-115,29],[-117,32.5],[-120.6,34.6],[-124,39.5],[-124,46.5],[-123,49],[-128,51],[-133,56],[-139.5,59.7],[-146,60.7],[-151.5,59.5],[-158,56.5],[-163,55],[-157.5,58.7],[-162,59],[-166,61.5],[-161,64.5]],
+    [[-123,74],[-117,76],[-105,76],[-95,75],[-105,73],[-116,73]],
+    [[-90,82],[-70,83],[-64,81.5],[-78,77],[-88,77]],
+    [[-88,74],[-78,73.5],[-68,69],[-62,66],[-66,63],[-72,65],[-73,68],[-80,70],[-88,71]],
+    [[-54,48],[-53,47],[-59,47.7],[-56,51.4]],
+    [[-54,60.5],[-43,60],[-39,65.5],[-24,69],[-19,75],[-18,80],[-30,83.4],[-58,82],[-68,79],[-68,76],[-58,75],[-54,70],[-53,66]],
+    [[-84.5,22],[-77,20],[-74.5,20.2],[-80,23]],
+    [[-74,19.8],[-68.5,18.5],[-72,17.8],[-74.3,18.3]],
+    [[-77.3,8.5],[-75,11],[-71.5,12.3],[-68,11],[-62,10.6],[-57,6],[-51.5,4.5],[-50,0.5],[-44,-2.5],[-38.5,-3.7],[-35,-5.5],[-35,-9],[-39,-13.5],[-39.5,-19],[-41.5,-22.7],[-48,-26],[-50,-30],[-53.5,-34],[-58.3,-34.2],[-57,-37.5],[-62,-39],[-65,-42],[-67.5,-46],[-65.8,-47.8],[-69,-51.5],[-68.3,-53.5],[-72,-54],[-75.5,-49],[-73.5,-42],[-73.5,-37],[-71.5,-31],[-70.3,-19],[-76.2,-14],[-81.2,-6],[-80,-2.5],[-80,0.8],[-77.3,4]],
+    [[-17,14.7],[-16.3,19],[-17,21.5],[-13,27.8],[-9.8,30],[-6,35.8],[-2,35],[10,37.2],[11,34],[15.5,32.3],[20,31],[23,32.7],[29,31],[32.3,31.2],[32.6,29.5],[35.5,24],[37.3,20.5],[39.5,15.3],[43.2,12],[44.5,10.5],[51,12],[49,6.5],[45,1.8],[39.5,-4.5],[39,-8],[40.7,-14.8],[35,-20],[35.5,-24],[32.7,-27],[30,-31.3],[25.5,-34],[20,-34.8],[18.3,-33],[15,-27],[14.4,-22.5],[11.8,-17],[13.7,-11],[12.2,-6],[8.8,-0.8],[9.5,4],[4.5,6.3],[-2,4.8],[-7.7,4.4],[-13.2,9]],
+    [[-9.3,38.5],[-9,43.2],[-1.8,43.4],[-1.2,46],[-4.7,48.3],[1.7,50.5],[4.5,52.5],[8.5,54],[8.1,57],[10.5,57.6],[10.5,54.5],[14,54],[19,54.5],[21,57],[24,57.3],[23.5,59.2],[29.5,60],[23,60],[21.3,61],[21.5,63],[25.3,65],[22,65.8],[17.5,62.2],[17.3,60.7],[19,59.8],[16.5,57],[14.3,55.5],[12.8,55.5],[11,59],[8,58],[5.3,59],[5,62],[11,64.5],[14.5,68],[21,70],[28,71],[41,67.5],[40,66],[34,66.7],[37,64],[44,66],[44,68.3],[54,68.6],[60,69.7],[68,68.5],[67,72.5],[72.5,72.8],[80,73.5],[87,75],[104,77.6],[113,74],[130,71],[140,72.7],[160,69.7],[170,70],[180,69],[180,65],[177.5,64.7],[179.5,62.4],[170,60],[163.5,60],[162,56],[156.7,51],[155.7,57],[164,62.5],[155,59.4],[142.5,59.3],[135.2,54.8],[141,52.5],[140,48.3],[135.5,44.2],[130.7,42.3],[127.6,39.8],[129.5,36.5],[126.5,34.5],[126.7,37.7],[125,39.6],[121.2,39],[121.8,40.8],[118,39],[122.5,37.2],[119.3,35],[121.8,31.7],[121.5,28.5],[118,24.5],[110.5,21],[108.3,21.6],[105.8,19],[109.2,12.5],[106.7,9],[105,8.7],[104.8,10.3],[100.9,13],[99.3,10],[103.4,4.5],[104.2,1.4],[101.2,3],[98.4,8.2],[98.5,13.5],[97.5,16.6],[94.4,16],[94.2,19],[91.7,22.4],[87,21.3],[80.2,15.5],[79.9,10.3],[77.6,8.1],[73,17.5],[72.6,21.2],[70,21],[67,24.8],[61.5,25.2],[57,26.8],[51,28],[48.3,30],[50.5,26],[51.5,25],[56.3,26],[59.7,22.4],[55.3,17.3],[45,13],[42.8,15.5],[39,21.3],[34.9,28],[34.5,31.5],[36,35.5],[36,36.6],[30.5,36.4],[27.3,37],[26.3,39.4],[29,41],[35,42],[41.5,41.4],[38,44.5],[39,47],[35,45],[33.5,46],[30.7,46.3],[28,43],[28.8,41.2],[26,40.7],[23,40.3],[24,37.8],[22.6,36.6],[19.4,41.5],[13.6,45.4],[12.4,44.2],[18.3,40],[16.2,38],[15.5,40],[8.8,44.3],[3.2,43.2],[-0.3,39.3],[-2.2,36.8],[-6,36.2]],
+    [[-5,50],[1.3,51.2],[1.7,52.8],[-1.5,55],[-2,57.5],[-3.2,58.6],[-6,57.5],[-4.8,54.8],[-3,54],[-4.6,52.5],[-3,51.4]],
+    [[-10,51.8],[-6.4,52.2],[-6,54.5],[-8,55.2],[-10,54]],
+    [[-22.5,63.9],[-18.7,63.4],[-13.6,65],[-16,66.5],[-22.3,66.4],[-24,65.5]],
+    [[15,79.5],[25,80],[21,78],[16,77]],
+    [[52,71],[57,75.5],[68,77],[60,75],[56,71]],
+    [[130,31.3],[131.5,33.5],[135.5,33.6],[139,34.8],[140.8,35.8],[141.8,39.5],[140,40.8],[139.5,38.2],[136.7,37],[132.5,35.4],[130,33.6]],
+    [[140,41.7],[143.2,42],[145.5,43.3],[141.8,45.5],[140.4,43.2]],
+    [[142,46],[143.5,49.2],[142.8,54.2],[142,51]],
+    [[120.1,23],[120.8,22],[121.9,25],[121.4,25.3]],
+    [[120.3,16],[122.2,18.4],[121.6,14.2],[124,12.8],[120.8,13.8]],
+    [[122,7],[125.5,9.6],[126.3,6.5],[124,6.2]],[[122,10.5],[125,12.4],[124.8,10.2],[123,9.3]],
+    [[109,1.5],[113,3.3],[117,7],[119,5],[117.7,1],[116,-3.8],[110.3,-2.8]],
+    [[95.3,5.6],[100.5,2.2],[106,-3],[105.8,-5.8],[102,-4]],
+    [[105.2,-6.7],[108.5,-6.6],[114.4,-7.8],[114.4,-8.7],[106.5,-7.5]],
+    [[119.5,-5.5],[120.5,0.8],[125,1.6],[121,-0.8],[122.5,-4.5]],
+    [[131,-0.8],[137.5,-1.6],[145,-4.3],[150.5,-10.4],[144,-7.7],[138,-8.3],[133,-4]],
+    [[113.7,-22.5],[122,-18],[129.5,-14.9],[131,-12],[136.7,-12.1],[135.7,-15],[140.7,-17.5],[142.5,-10.8],[146,-18.8],[153,-25.5],[151.5,-33],[150,-37.4],[146.3,-39],[140.5,-38],[137.5,-34],[131.5,-31.5],[124,-33],[118,-35],[115,-34.2]],
+    [[144.7,-40.8],[148.3,-41],[147,-43.6]],
+    [[172.8,-34.5],[178.4,-37.7],[175.3,-41.6],[173.8,-39.3],[174.8,-37]],
+    [[172.7,-40.6],[174.2,-41.7],[170.7,-45.8],[166.6,-46],[170,-43]],
+    [[44,-25],[47.1,-25],[50.4,-15.5],[49.2,-12],[44.4,-16.2]],
+    [[80,9.7],[81.8,7.3],[80.3,6]]
+  ];
+  function px(lon,lat){return [(lon+180)/360*W,(LAT_TOP-lat)/(LAT_TOP-LAT_BOT)*H];}
+
+  /* ---------- 畫底圖 ---------- */
+  var map=$('tkMap'),NS=map.namespaceURI;
+  function el(tag,at,parent){var e=document.createElementNS(NS,tag),k;for(k in at) e.setAttribute(k,at[k]);(parent||map).appendChild(e);return e;}
+  var drawn=false,G={};
+  function drawBase(){
+    if(drawn) return;drawn=true;
+    var defs=el('defs',{});
+    defs.innerHTML='<radialGradient id="tkSea" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#2b62a8"/><stop offset="1" stop-color="#1b437f"/></radialGradient>';
+    el('rect',{x:0,y:0,width:W,height:H,fill:'url(#tkSea)'});
+    var grid=el('g',{stroke:'rgba(255,255,255,.09)','stroke-width':1}),a,lo,la;
+    for(lo=-150;lo<=150;lo+=30){a=px(lo,0);el('path',{d:'M'+a[0]+',0V'+H},grid);}
+    for(la=-30;la<=60;la+=30){a=px(0,la);el('path',{d:'M0,'+a[1]+'H'+W},grid);}
+    var d='';
+    LAND.forEach(function(poly){d+='M'+poly.map(function(p){var q=px(p[0],p[1]);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join('L')+'Z';});
+    el('path',{d:d,fill:'#7fb48c',stroke:'#cfe6cf','stroke-width':1,'stroke-linejoin':'round'});
+    G.night=el('path',{fill:'#060d2a',opacity:.62});
+    G.night2=el('path',{fill:'none',stroke:'#ffd98a','stroke-width':1.2,opacity:.35});
+    G.plan=el('g',{fill:'none',stroke:'rgba(255,255,255,.4)','stroke-dasharray':'3 6'});
+    G.done=el('path',{fill:'none',stroke:'#f4bd52','stroke-linecap':'round','stroke-linejoin':'round'});
+    G.now=el('path',{fill:'none',stroke:'#ffd98a','stroke-linecap':'round'});
+    G.trail=el('g',{});
+    G.stops=el('g',{});
+    G.sleigh=el('g',{});
+    G.sleighIn=el('g',{},G.sleigh);
+    G.sleighIn.innerHTML=sleighArt();
+  }
+  function sleighArt(){
+    var s='<g transform="scale(.3) translate(-60,-10)">';
+    s+='<path d="M60,-14 C110,-26 150,-20 180,-18" stroke="#f4bd52" stroke-width="3" fill="none"/>';
+    s+='<circle cx="217" cy="-32" r="20" fill="#ff5a4e" opacity=".3"/><g transform="translate(175,-14)"><path d="M-14,4 l-14,12 M-6,6 l-8,14 M14,4 l10,14 M20,2 l18,8" stroke="#6b4a3a" stroke-width="5" stroke-linecap="round"/>'+
+      '<ellipse cx="0" cy="0" rx="24" ry="11" fill="#b27a54"/><path d="M14,-4 Q20,-18 28,-22 L32,-14 Q24,-8 20,2Z" fill="#b27a54"/>'+
+      '<ellipse cx="33" cy="-20" rx="9" ry="7" fill="#b27a54"/><path d="M28,-26 l-4,-14 m2,6 l-7,-4 M33,-27 l2,-14 m-1,6 l6,-5" stroke="#f0d3ab" stroke-width="3.5" stroke-linecap="round" fill="none"/>'+
+      '<circle cx="42" cy="-18" r="6" fill="#ff3b30"/></g>';
+    s+='<ellipse cx="-34" cy="-40" rx="20" ry="18" fill="#a06a48"/><rect x="-46" y="-66" width="18" height="16" rx="2" fill="#5f9e97"/>';
+    s+='<circle cx="2" cy="-40" r="17" fill="#d6453d"/><circle cx="10" cy="-62" r="10" fill="#f3c9a8"/><path d="M2,-60 Q4,-44 14,-46 Q22,-48 20,-60Z" fill="#fff"/>';
+    s+='<path d="M0,-66 Q8,-86 26,-78 L20,-66Z" fill="#d6453d"/><rect x="-1" y="-69" width="23" height="6" rx="3" fill="#fff"/><circle cx="27" cy="-78" r="4" fill="#fff"/>';
+    s+='<path d="M-50,-6 Q-56,-32 -30,-30 L44,-26 Q62,-24 62,-8 L54,6 L-40,6Z" fill="#d6453d"/><path d="M-44,-14 L56,-12" stroke="#f4bd52" stroke-width="4"/>';
+    return s+'<path d="M-60,16 L60,16 Q82,16 78,-2" stroke="#f4bd52" stroke-width="6" fill="none" stroke-linecap="round"/></g>';
+  }
+  /* 晝夜線：北半球的冬天，晝夜線以北是晚上 */
+  function drawNight(ms){
+    var u=sun(ms),r=Math.PI/180,pts=[],lon,south=u.dec<0,t=Math.tan((Math.abs(u.dec)<1?1:u.dec)*r);
+    for(lon=-180;lon<=180;lon+=4){
+      var lat=Math.atan(-Math.cos((lon-u.lon)*r)/t)/r,q=px(lon,lat);
+      pts.push(q[0].toFixed(1)+','+Math.max(-20,Math.min(H+20,q[1])).toFixed(1));
+    }
+    var line=pts.join('L'),edge=south?-20:H+20;
+    G.night.setAttribute('d','M0,'+edge+'L'+line+'L'+W+','+edge+'Z');
+    G.night2.setAttribute('d','M'+line);
+  }
+
+  /* ---------- 航線 ---------- */
+  var route=[],segs=[];
+  function qpt(s,u){var v=1-u;return [v*v*s.A[0]+2*v*u*s.C[0]+u*u*s.B[0],v*v*s.A[1]+2*v*u*s.C[1]+u*u*s.B[1]];}
+  function qd(s,u){
+    if(u>=1) return 'M'+s.A.join(',')+'Q'+s.C.join(',')+' '+s.B.join(',');
+    var d='M'+s.A.join(','),k,p;for(k=1;k<=20;k++){p=qpt(s,u*k/20);d+='L'+p[0].toFixed(2)+','+p[1].toFixed(2);}return d;
+  }
+  function ease(u){return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;}
+  function lit(s){return s.pole||T.pct>=s.need;}
+  function build(){
+    var e=(A.S.boot&&A.S.boot.energy)||{total:0,goal:1};
+    T.pct=(T.mode==='demo')?100:Math.floor((e.total||0)/(e.goal||1)*100);
+    route=[START].concat(STOPS.filter(lit),[END]);segs=[];
+    for(var i=0;i<route.length-1;i++){
+      var a=route[i],b=route[i+1],P=px(a.lon,a.lat),Q=px(b.lon,b.lat);
+      var dx=Q[0]-P[0],dy=Q[1]-P[1],len=Math.sqrt(dx*dx+dy*dy)||1,nx=-dy/len,ny=dx/len;
+      if(ny>0){nx=-nx;ny=-ny;}
+      var bend=Math.min(90,len*.2),leave=a.t+(a.pole?0:DWELL);
+      segs.push({a:a,b:b,A:P,B:Q,C:[(P[0]+Q[0])/2+nx*bend,Math.max(6,(P[1]+Q[1])/2+ny*bend)],t0:leave,t1:b.t,km:km(a,b)});
+    }
+    G.plan.innerHTML='';segs.forEach(function(s){el('path',{d:qd(s,1)},G.plan);});
+    T.idx=null;T.sig=sig();
+    drawStops();
+  }
+  function sig(){return departAt()+'|'+T.mode+'|'+STOPS.map(function(s){
+    var e=(A.S.boot&&A.S.boot.energy)||{total:0,goal:1};return (T.mode==='demo'||(e.total||0)/(e.goal||1)*100>=s.need)?1:0;}).join('');}
+  function drawStops(){
+    G.stops.innerHTML='';G.marks=[];
+    [START].concat(STOPS,[END]).forEach(function(s){
+      var p=px(s.lon,s.lat),on=lit(s),done=on&&T.sim>=s.t,g=el('g',{'class':'tk-stop'},G.stops);
+      if(s===route[Math.min(route.length-1,(T.idx||0)+1)]&&T.sim>=0&&T.sim<TOTAL) el('circle',{'class':'tk-ring',r:9,fill:'none',stroke:'#ffe08a','stroke-width':2.5},g);
+      el('circle',{r:16,fill:'transparent'},g);
+      if(s.pole) el('circle',{r:8,fill:'#d6453d',stroke:'#fff','stroke-width':2},g);
+      else el('circle',{r:on?6.5:5,fill:!on?'#56648a':done?'#f4bd52':'#0e1a3a',stroke:!on?'#9fb0d6':done?'#fff':'#f4bd52','stroke-width':2.2},g);
+      var L={l:[-11,4.5,'end'],c:[-10,10,'end'],r:[11,4.5,'start'],t:[0,-12,'middle'],b:[0,22,'middle']}[s.pole===1?'l':s.pole===2?'r':s.lab];
+      var t=el('text',{x:L[0],y:L[1],'text-anchor':L[2],'class':'tk-lab'+(done?' done':'')+(s.home?' home':'')},g);
+      t.textContent=(on?'':'🔒 ')+(s.pole===1?'北極村（出發）':s.pole===2?'北極村（回來）':s.city);
+      g.addEventListener('click',function(){pick(s);});
+      G.marks.push({g:g,x:p[0],y:p[1]});
+    });
+    placeMarks();renderList();
+  }
+  function placeMarks(){
+    if(!G.marks) return;
+    var k=T.k;
+    G.marks.forEach(function(m){m.g.setAttribute('transform','translate('+m.x.toFixed(1)+','+m.y.toFixed(1)+') scale('+k.toFixed(3)+')');});
+    G.plan.setAttribute('stroke-width',(1.6*k).toFixed(2));G.done.setAttribute('stroke-width',(3*k).toFixed(2));G.now.setAttribute('stroke-width',(3.4*k).toFixed(2));
+    G.plan.setAttribute('stroke-dasharray',(3*k).toFixed(1)+' '+(6*k).toFixed(1));
+  }
+
+  /* ---------- 鏡頭：看全世界／跟著雪橇 ---------- */
+  function stageSize(){
+    var st=$('tkStage'),w=st.clientWidth||800;
+    var narrow=w<640,ratio=(narrow&&T.follow)?1:H/W;
+    var h=Math.round(w*ratio);
+    if(map._h!==h){map.style.height=h+'px';map._h=h;$('tkWish').style.setProperty('--drop',(h+90)+'px');}
+    return {w:w,h:h,narrow:narrow};
+  }
+  function camera(pos,snap){
+    var z=stageSize(),to;
+    if(T.follow){
+      var vw=z.narrow?430:620,vh=vw*z.h/z.w,c=pos;
+      if(T.card&&!T.card.pole&&Date.now()-T.cardAt<12000) c=px(T.card.lon,T.card.lat);
+      to={x:Math.max(0,Math.min(W-vw,c[0]-vw/2)),y:Math.max(0,Math.min(H-vh,c[1]-vh/2)),w:vw,h:vh};
+    }else to={x:0,y:0,w:W,h:H};
+    var v=T.vb,f=snap?1:.12,k;
+    for(k in to) v[k]+=(to[k]-v[k])*f;
+    if(Math.abs(to.w-v.w)<.5){v.w=to.w;v.h=to.h;}
+    v.h=v.w*z.h/z.w;
+    map.setAttribute('viewBox',v.x.toFixed(2)+' '+v.y.toFixed(2)+' '+v.w.toFixed(2)+' '+v.h.toFixed(2));
+    var scale=v.w/z.w*Math.max(.86,Math.min(1.35,z.w/1000));
+    map.classList.toggle('tiny',z.narrow&&!T.follow);
+    if(Math.abs(scale-T.k)>.002){T.k=scale;placeMarks();}
+    return z;
+  }
+
+  /* ---------- 每一格畫面 ---------- */
+  function big(n){return n>=100000000?(n/100000000).toFixed(2)+' 億':n>=10000?Math.floor(n/10000).toLocaleString('en-US')+' 萬':String(Math.floor(n));}
+  function curIdx(){var i=0,k;for(k=1;k<route.length;k++) if(T.sim>=route[k].t) i=k;return T.sim<0?-1:i;}
+  function gap(min){
+    var s=Math.max(0,Math.ceil(min*60)),d=Math.floor(s/86400);s%=86400;
+    return (d?d+' 天 ':'')+p2(Math.floor(s/3600))+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60);
+  }
+  function frame(ts){
+    if(!T.open) return;
+    var dt=T.last?Math.min(.1,(ts-T.last)/1000):0;T.last=ts;
+    if(T.mode==='live') T.sim=liveSim();
+    else T.sim=Math.min(TOTAL+1,T.sim+dt*T.speed/60);
+    if(T.sig!==sig()) build();
+    update(dt);
+    requestAnimationFrame(frame);
+  }
+  function update(dt,snap){
+    var i,s,u=0,pos=null,flip=false,done=0,cur=null,text='',sub='',speed=0,doneD='';
+    if(T.sim<0){
+      pos=segs[0].A;text='聖誕老人正在北極村整理禮物';sub='再 '+gap(-T.sim)+' 出發';
+    }else{
+      for(i=0;i<segs.length;i++){
+        s=segs[i];
+        if(T.sim<s.t0){pos=s.A;text='正在「'+s.a.name+'」送禮物';sub='下一站：'+s.b.name;break;}
+        if(T.sim<s.t1){
+          u=ease((T.sim-s.t0)/(s.t1-s.t0));pos=qpt(s,u);cur=s;done+=s.km*u;
+          flip=qpt(s,Math.min(1,u+.01))[0]<qpt(s,Math.max(0,u-.01))[0];
+          speed=s.km/((s.t1-s.t0)/60);
+          text='正在飛往「'+s.b.name+'」';sub='大約 '+tw(msOf(s.t1))+' 抵達';break;
+        }
+        done+=s.km;doneD+=qd(s,1);
+      }
+      if(!pos){pos=segs[segs.length-1].B;text='聖誕老人平安回到北極村了！';sub='謝謝大家的雪橇能量，明年見';}
+    }
+    if(G.doneD!==doneD){G.doneD=doneD;G.done.setAttribute('d',doneD);}
+    G.now.setAttribute('d',cur?qd(cur,u):'');
+    var z=camera(pos,snap),sk=T.k*(z.narrow?.8:1);
+    G.sleigh.setAttribute('transform','translate('+pos[0].toFixed(2)+','+(pos[1]-3*T.k).toFixed(2)+') scale('+sk.toFixed(3)+')');
+    G.sleighIn.setAttribute('transform',flip?'scale(-1,1)':'');
+    if(cur&&!T.calm&&Math.random()<dt*14) spark(pos);
+    var shown=msOf(Math.max(T.mode==='live'?-1e9:0,Math.min(T.sim,T.mode==='live'?1e9:TOTAL)));
+    var minute=Math.floor(shown/60000);
+    if(G.minute!==minute){G.minute=minute;drawNight(shown);$('tkClock').textContent=twDay(shown)+' '+tw(shown);}
+    put('tkNow',text);put('tkSub',sub);
+    put('tkGifts',big(GIFTS*Math.max(0,Math.min(1,T.sim/TOTAL))));
+    put('tkDist',Math.round(done).toLocaleString('en-US')+' 公里');
+    put('tkSpeed',speed?Math.round(speed/100)*100>=1000?(Math.round(speed/100)*100).toLocaleString('en-US')+' 公里':Math.round(speed)+' 公里':'停靠中');
+    /* 到站 */
+    var idx=curIdx();
+    if(idx!==T.idx){
+      var first=T.idx===null,prev=T.idx;T.idx=idx;drawStops();
+      if(!first&&idx>prev) arrive(route[idx]);
+      renderEnd();
+    }
+    /* 真實飛行：雪橇離開這一站後，自動打開的卡片就收起來，讓地圖露出來 */
+    if(T.mode==='live'&&T.card&&T.cardAuto&&!T.card.pole&&T.sim>=T.card.t+DWELL) closeCard();
+    /* 飛行中偶爾飄下一張祝福卡 */
+    if(T.mode==='live'&&T.sim>=0&&T.sim<=TOTAL&&Date.now()>T.nextWish){if(T.nextWish) wish(1);T.nextWish=Date.now()+16000;}
+  }
+  function put(id,t){var e=$(id);if(e._t!==t){e._t=t;e.textContent=t;}}
+  function spark(p){
+    var k=T.k,c=el('circle',{cx:(p[0]+(Math.random()*14-7)*k).toFixed(2),cy:(p[1]+(Math.random()*10-5)*k).toFixed(2),r:(2.3*k).toFixed(2),fill:'#ffe7a3','class':'tk-spark'},G.trail);
+    setTimeout(function(){if(c.parentNode) c.parentNode.removeChild(c);},1000);
+  }
+
+  /* ---------- 到站與故事卡 ---------- */
+  function arrive(s){
+    if(T.mode==='replay'){
+      if(s.pole===2) return;
+      ribbon(s.flag+' '+s.name);wish(s.home?3:1);return;
+    }
+    if(s.pole===1){ribbon('🛷 雪橇出發囉！');return;}
+    openCard(s,true);ribbon(s.pole?'🎉 平安回到北極村！':'🎁 抵達 '+s.name);
+    wish(s.pole?8:s.home?10:3);
+  }
+  function ribbon(t){
+    var r=$('tkRibbon');r.textContent=t;r.classList.remove('show');void r.offsetWidth;r.classList.add('show');
+  }
+  function pick(s){
+    if(!lit(s)){A.toast('全班雪橇能量到 '+s.need+'%，聖誕老人就會多停「'+s.name+'」這一站！');return;}
+    openCard(s);
+  }
+  function openCard(s,auto){
+    T.card=s;T.cardAt=Date.now();T.cardAuto=!!auto;
+    var c=$('tkCard'),ms=msOf(s.t),there=T.sim>=s.t,h='';
+    h+='<button class="st-close tk-x" id="tkX" aria-label="關閉">✕</button><div class="tk-flag"></div><h3></h3>';
+    h+='<p class="tk-when"></p>';
+    if(s.home) h+='<p class="tk-home">🎁 飛過我們的城市時，大家寫的祝福卡會從雪橇上撒下來！</p>';
+    h+='<div class="tk-st"></div>';
+    c.innerHTML=h;
+    c.querySelector('.tk-flag').textContent=s.flag;
+    c.querySelector('h3').textContent=s.pole===1?'北極村（出發）':s.pole===2?'北極村（回來）':s.name;
+    var w='台灣時間 '+tw(ms)+(s.pole===1?' 出發':(there?' 抵達':' 預計抵達'));
+    if(!s.pole){
+      var lt=localText(s.tz,ms);
+      w+=(lt?'\n當地時間 '+lt:'')+'\n那時當地是'+(isDay(s,ms)?'白天 ☀️':'晚上 🌙')+'，'+season(s);
+    }
+    c.querySelector('.tk-when').textContent=w;
+    var box=c.querySelector('.tk-st'),M=window.MUSEUM_STORIES||[];
+    if(!s.st.length) box.innerHTML='<p class="small">這一站沒有展間故事。想想看：這裡的時間和台灣差幾個小時？</p>';
+    else if(!there&&T.mode!=='demo'&&!(s.pole===1)) box.innerHTML='<p class="small">聖誕老人抵達後，就能在這裡打開當地的聖誕故事。</p>';
+    else s.st.forEach(function(id){
+      var d=M.filter(function(x){return x.id===id;})[0];if(!d) return;
+      var b=document.createElement('button');b.className='tk-story';
+      b.innerHTML='<span class="tk-th"></span><span class="tk-tt"><b></b><small>看故事、答一題 →</small></span>';
+      b.querySelector('.tk-th').innerHTML=window.MUSEUM?window.MUSEUM.art(d.pages[0].art):'';
+      b.querySelector('b').textContent=d.title;
+      b.addEventListener('click',function(){window.MUSEUM.read(id,'回追蹤站');});
+      box.appendChild(b);
+    });
+    var sx=(px(s.lon,s.lat)[0]-T.vb.x)/T.vb.w;
+    c.className='tk-card show'+(sx>.5&&!T.follow?' left':'');
+    var st=$('tkStage');c.style.top=(st.offsetTop+12)+'px';c.style.maxHeight=Math.max(220,st.offsetHeight-24)+'px';
+    c.scrollTop=0;
+    $('tkX').addEventListener('click',closeCard);
+  }
+  function closeCard(){T.card=null;$('tkCard').className='tk-card';}
+  function renderEnd(){
+    var b=$('tkEnd'),over=T.sim>=TOTAL;
+    b.hidden=!over;
+    $('tkReplay').hidden=!(over&&T.mode!=='demo');
+    if(over){
+      var n=route.length-2,sum=0;segs.forEach(function(s){sum+=s.km;});
+      $('tkEndText').textContent='聖誕老人這一趟停了 '+n+' 站，飛了大約 '+(Math.round(sum/1000)*1000).toLocaleString('en-US')+' 公里。謝謝大家累積的雪橇能量！';
+      $('tkReplay').textContent=T.mode==='replay'?'▶ 再重播一次':'▶ 重播這趟航程（約 2 分鐘）';
+    }
+  }
+
+  /* ---------- 停靠站清單 ---------- */
+  function renderList(){
+    var box=$('tkList'),next=T.idx===null?-1:Math.max(0,T.idx+1);
+    box.innerHTML='';
+    [START].concat(STOPS,[END]).forEach(function(s){
+      var on=lit(s),done=on&&T.sim>=s.t,b=document.createElement('button');
+      b.className='tk-chip'+(done?' done':'')+(on?'':' lock')+(route[next]===s&&T.sim>=0?' next':'');
+      b.innerHTML='<span></span><b></b><small></small>';
+      b.querySelector('span').textContent=on?s.flag:'🔒';
+      b.querySelector('b').textContent=s.pole===1?'北極村出發':s.pole===2?'回到北極村':s.name;
+      b.querySelector('small').textContent=on?tw(msOf(s.t))+(s.st.length&&!s.pole?'　故事 '+s.st.length+' 則':''):'能量 '+s.need+'%';
+      b.addEventListener('click',function(){pick(s);if(lit(s)) $('trackerView').scrollTop=0;});
+      box.appendChild(b);
+    });
+    var locked=STOPS.filter(function(s){return !lit(s);}).length;
+    put('tkEnergy',locked?'全班雪橇能量 '+T.pct+'%：可以停 '+(STOPS.length-locked)+' 站，還有 '+locked+' 站等大家累積能量打開。':'全班雪橇能量達標，'+STOPS.length+' 站全部都能停！');
+  }
+
+  /* ---------- 祝福卡飄落 ---------- */
+  function wish(n){
+    if(T.calm||!T.cards.length) return;
+    var box=$('tkWish'),w=box.clientWidth,max=w<640?3:6;
+    for(var i=0;i<n;i++) (function(i){setTimeout(function(){
+      if(!T.open||box.children.length>=max) return;
+      if(!T.bag||!T.bag.length) T.bag=T.cards.slice().sort(function(){return Math.random()-.5;});
+      var e=A.cardEl(T.bag.pop()),cw=w<640?120:170;
+      e.style.left=Math.round(Math.random()*Math.max(10,w-cw))+'px';
+      e.style.setProperty('--rot',(Math.random()*16-8).toFixed(0)+'deg');
+      e.addEventListener('animationend',function(){if(e.parentNode) e.parentNode.removeChild(e);});
+      box.appendChild(e);
+    },i*900);})(i);
+  }
+  function loadCards(){
+    T.cards=(A.S.boot&&A.S.boot.latest)||[];
+    A.call('getCards',null).then(function(r){if(r.cards&&r.cards.length) T.cards=r.cards;}).catch(function(){});
+  }
+
+  /* ---------- 開關 ---------- */
+  function setFollow(on){
+    T.follow=on;
+    $('tkFollow').classList.toggle('on',on);$('tkWorld').classList.toggle('on',!on);
+  }
+  function setMode(m,sim){
+    T.mode=m;T.sim=m==='live'?liveSim():sim;T.last=0;G.minute=null;
+    closeCard();$('tkWish').innerHTML='';
+    $('tkDemo').hidden=m!=='demo';
+    $('tkBadge').hidden=m==='live';$('tkBadge').textContent=m==='demo'?'試飛模式：不是真正的飛行時間':'重播中';
+    build();update(0,true);
+  }
+  function open(demo){
+    if(!A.S.boot) return;
+    A.show('trackerView');$('trackerView').scrollTop=0;
+    T.calm=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    drawBase();
+    setFollow(($('tkStage').clientWidth||800)<640);
+    T.nextWish=0;loadCards();
+    var was=T.open;T.open=true;
+    setMode(demo?'demo':'live',-3);
+    if(T.mode==='live'){
+      if(T.sim<0) openCard(START);
+      else if(T.sim>=TOTAL) openCard(END);
+      else{var r=route[Math.max(0,T.idx)];if(r&&!r.pole&&T.sim<r.t+DWELL) openCard(r,true);}
+    }
+    if(!was) requestAnimationFrame(frame);
+  }
+  function close(){T.open=false;closeCard();$('tkWish').innerHTML='';A.hide('trackerView');}
+  $('tkBack').addEventListener('click',close);
+  $('tkFollow').addEventListener('click',function(){setFollow(true);});
+  $('tkWorld').addEventListener('click',function(){setFollow(false);});
+  $('tkReplay').addEventListener('click',function(){T.speed=240;setMode('replay',0);});
+  $('tkBadge').addEventListener('click',function(){if(T.mode==='replay') setMode('live');});
+  each($('tkDemo').querySelectorAll('[data-sp]'),function(b){b.addEventListener('click',function(){
+    T.speed=Number(b.getAttribute('data-sp'));
+    each($('tkDemo').querySelectorAll('[data-sp]'),function(x){x.classList.toggle('on',x===b);});
+  });});
+  $('tkSkip').addEventListener('click',function(){
+    for(var k=0;k<route.length;k++) if(route[k].t>T.sim+.6){T.sim=route[k].t-.5;return;}
+  });
+  $('tkRestart').addEventListener('click',function(){setMode('demo',-3);});
+
+  /* 首頁倒數框：飛行中顯示雪橇在哪裡。回傳 null 表示照原本的倒數 */
+  function headline(){
+    var m=liveSim(),all=[START].concat(STOPS,[END]),i,e=(A.S.boot&&A.S.boot.energy)||{total:0,goal:1};
+    if(m<0) return null;
+    if(m>=TOTAL) return ['平安夜任務完成','聖誕老人回到北極村了'];
+    var pct=(e.total||0)/(e.goal||1)*100;
+    all=all.filter(function(s){return s.pole||pct>=s.need;});
+    for(i=all.length-1;i>=0;i--) if(m>=all[i].t){
+      if(!all[i].pole&&m<all[i].t+DWELL) return ['聖誕老人正在送禮物',all[i].flag+' '+all[i].city];
+      return ['聖誕老人正在飛往',all[i+1].flag+' '+all[i+1].city];
+    }
+    return null;
+  }
+
+  window.TRACKER={open:open,close:close,headline:headline,stops:STOPS,
+    /* 測試用：把畫面跳到出發後第幾分鐘 */
+    seek:function(min){T.sim=min;T.last=0;},state:function(){return {mode:T.mode,sim:T.sim,idx:T.idx,k:T.k,route:route.map(function(r){return r.name+'@'+r.t;})};}};
+  window.TRACKER_OK=true;
 })();
 </script>
 
