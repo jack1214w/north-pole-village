@@ -723,7 +723,8 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
 .tk-en{margin:0 0 10px;font-size:14px;opacity:.85}
 .tk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 .tk-chip{display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-items:center;text-align:left;border:1px solid var(--glass-line);background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:8px 12px}
-.tk-chip span{grid-row:1 / 3;font-size:22px}
+.tk-chip .tk-f{grid-row:1 / 3;font-size:22px}
+.tk-n{display:inline-block;white-space:nowrap}
 .tk-chip b{font-size:14.5px}
 .tk-chip small{font-size:12.5px;opacity:.8;font-variant-numeric:tabular-nums}
 .tk-chip.done{background:rgba(244,189,82,.2);border-color:rgba(244,189,82,.55)}
@@ -785,7 +786,7 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
 </div>
 <div class="testTag" id="testTag" hidden>測試模式：所有小屋都打開</div>
 <div class="swipeHint" id="swipeHint" hidden>← 左右滑動看整個村莊 →</div>
-<div class="foot">北極村 v0.10.4 · 2026-12-23・網頁 1223-1344</div>
+<div class="foot">北極村 v0.10.4 · 2026-12-23・網頁 1224-0844</div>
 
 <!-- 使用者選單 -->
 <div class="pop" id="userMenu" hidden>
@@ -826,7 +827,7 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
     <p class="msg" id="lgMsg"></p>
     <div class="lg-foot">
       <span><button class="link" id="lgSkip">先逛逛，等一下再登入</button><button class="link" id="lgTeacher">老師</button></span>
-      <span class="ver">版本 v0.10.4 · 2026-12-23・網頁 1223-1344</span>
+      <span class="ver">版本 v0.10.4 · 2026-12-23・網頁 1224-0844</span>
     </div>
   </div>
 </section>
@@ -5803,7 +5804,7 @@ window.HX=makeHX();
 </script>
 
 <script>
-/* 平安夜追蹤站：依「出發時間」設定，讓雪橇照真實時間飛行 8 小時。對外公開 window.TRACKER
+/* 平安夜追蹤站：依「出發時間」設定，讓雪橇照真實時間飛行 36 小時。對外公開 window.TRACKER
    位置完全由時間算出來，所以每台裝置看到的都一樣，也不需要一直問伺服器。
    三種模式：live 真實飛行、replay 回到北極村後重播、demo 試飛（網址加 ?try=tracker 或測試模式） */
 (function(){
@@ -5811,8 +5812,10 @@ window.HX=makeHX();
   function $(id){return document.getElementById(id);}
   function each(list,fn){Array.prototype.forEach.call(list,fn);}
 
-  var TOTAL=480;   /* 從出發到回來：480 分鐘（8 小時） */
-  var DWELL=6;     /* 每一站停幾分鐘 */
+  var TOTAL=480;   /* 航程刻度：全程 480 格，重播與試飛都用這個刻度跑 */
+  var DWELL=6;     /* 每一站停幾格 */
+  var HOURS=36;    /* 真實飛行要幾小時繞完一周 */
+  var PACE=HOURS*60/TOTAL; /* 真實飛行時，一格等於幾分鐘（36 小時＝4.5 分鐘，每站停 27 分鐘） */
   var GIFTS=2000000000; /* 博物館第 20 則估算的 20 億個孩子 */
   var W=1440,H=600,LAT_TOP=84,LAT_BOT=-58;
 
@@ -5863,10 +5866,12 @@ window.HX=makeHX();
   function p2(n){return (n<10?'0':'')+n;}
   function serverNow(){return Date.now()+(A.S.offset||0);}
   function departAt(){return (A.S.boot&&A.S.boot.departAt)||0;}
-  function liveSim(){return (serverNow()-departAt())/60000;}
-  function msOf(min){return departAt()+min*60000;}
+  function liveSim(){return (serverNow()-departAt())/60000/PACE;}
+  function msOf(min){return departAt()+min*PACE*60000;}
   function tw(ms){var d=new Date(ms+8*3600000);return p2(d.getUTCHours())+':'+p2(d.getUTCMinutes());}
   function twDay(ms){var d=new Date(ms+8*3600000);return (d.getUTCMonth()+1)+'/'+d.getUTCDate();}
+  /* 出發隔天的時間要加上日期，才不會看成今天 */
+  function twWhen(ms){return (twDay(ms)===twDay(departAt())?'':twDay(ms)+' ')+tw(ms);}
   function localText(tz,ms){
     try{
       var o={};
@@ -6070,7 +6075,7 @@ window.HX=makeHX();
   function update(dt,snap){
     var i,s,u=0,pos=null,flip=false,done=0,cur=null,text='',sub='',speed=0,doneD='';
     if(T.sim<0){
-      pos=segs[0].A;text='聖誕老人正在北極村整理禮物';sub='再 '+gap(-T.sim)+' 出發';
+      pos=segs[0].A;text='聖誕老人正在北極村整理禮物';sub='再 '+gap(-T.sim*PACE)+' 出發';
     }else{
       for(i=0;i<segs.length;i++){
         s=segs[i];
@@ -6078,8 +6083,8 @@ window.HX=makeHX();
         if(T.sim<s.t1){
           u=ease((T.sim-s.t0)/(s.t1-s.t0));pos=qpt(s,u);cur=s;done+=s.km*u;
           flip=qpt(s,Math.min(1,u+.01))[0]<qpt(s,Math.max(0,u-.01))[0];
-          speed=s.km/((s.t1-s.t0)/60);
-          text='正在飛往「'+s.b.name+'」';sub='大約 '+tw(msOf(s.t1))+' 抵達';break;
+          speed=s.km/((s.t1-s.t0)*PACE/60);
+          text='正在飛往「'+s.b.name+'」';sub='大約 '+twWhen(msOf(s.t1))+' 抵達';break;
         }
         done+=s.km;doneD+=qd(s,1);
       }
@@ -6105,8 +6110,8 @@ window.HX=makeHX();
       if(!first&&idx>prev) arrive(route[idx]);
       renderEnd();
     }
-    /* 真實飛行：雪橇離開這一站後，自動打開的卡片就收起來，讓地圖露出來 */
-    if(T.mode==='live'&&T.card&&T.cardAuto&&!T.card.pole&&T.sim>=T.card.t+DWELL) closeCard();
+    /* 真實飛行：雪橇離開這一站後，或卡片已經開了 6 分鐘，自動打開的卡片就收起來，讓地圖露出來 */
+    if(T.mode==='live'&&T.card&&T.cardAuto&&!T.card.pole&&(T.sim>=T.card.t+DWELL||Date.now()-T.cardAt>360000)) closeCard();
     /* 飛行中偶爾飄下一張祝福卡 */
     if(T.mode==='live'&&T.sim>=0&&T.sim<=TOTAL&&Date.now()>T.nextWish){if(T.nextWish) wish(1);T.nextWish=Date.now()+16000;}
   }
@@ -6143,7 +6148,7 @@ window.HX=makeHX();
     c.innerHTML=h;
     c.querySelector('.tk-flag').textContent=s.flag;
     c.querySelector('h3').textContent=s.pole===1?'北極村（出發）':s.pole===2?'北極村（回來）':s.name;
-    var w='台灣時間 '+tw(ms)+(s.pole===1?' 出發':(there?' 抵達':' 預計抵達'));
+    var w='台灣時間 '+twDay(ms)+' '+tw(ms)+(s.pole===1?' 出發':(there?' 抵達':' 預計抵達'));
     if(!s.pole){
       var lt=localText(s.tz,ms);
       w+=(lt?'\n當地時間 '+lt:'')+'\n那時當地是'+(isDay(s,ms)?'白天 ☀️':'晚上 🌙')+'，'+season(s);
@@ -6189,7 +6194,8 @@ window.HX=makeHX();
       b.innerHTML='<span></span><b></b><small></small>';
       b.querySelector('span').textContent=on?s.flag:'🔒';
       b.querySelector('b').textContent=s.pole===1?'北極村出發':s.pole===2?'回到北極村':s.name;
-      b.querySelector('small').textContent=on?tw(msOf(s.t))+(s.st.length&&!s.pole?'　故事 '+s.st.length+' 則':''):'能量 '+s.need+'%';
+      b.querySelector('small').innerHTML=on?twWhen(msOf(s.t))+(s.st.length&&!s.pole?'&ensp;<wbr><span class="tk-n">故事 '+s.st.length+' 則</span>':''):'能量 '+s.need+'%';
+      b.querySelector('span').className='tk-f';
       b.addEventListener('click',function(){pick(s);if(lit(s)) $('trackerView').scrollTop=0;});
       box.appendChild(b);
     });
