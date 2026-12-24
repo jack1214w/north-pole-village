@@ -786,7 +786,7 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
 </div>
 <div class="testTag" id="testTag" hidden>測試模式：所有小屋都打開</div>
 <div class="swipeHint" id="swipeHint" hidden>← 左右滑動看整個村莊 →</div>
-<div class="foot">北極村 v0.10.4 · 2026-12-23・網頁 1224-0844</div>
+<div class="foot">北極村 v0.10.4 · 2026-12-23・網頁 1224-1145</div>
 
 <!-- 使用者選單 -->
 <div class="pop" id="userMenu" hidden>
@@ -827,7 +827,7 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
     <p class="msg" id="lgMsg"></p>
     <div class="lg-foot">
       <span><button class="link" id="lgSkip">先逛逛，等一下再登入</button><button class="link" id="lgTeacher">老師</button></span>
-      <span class="ver">版本 v0.10.4 · 2026-12-23・網頁 1224-0844</span>
+      <span class="ver">版本 v0.10.4 · 2026-12-23・網頁 1224-1145</span>
     </div>
   </div>
 </section>
@@ -1392,15 +1392,16 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
     '<filter id="blur18" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="18"/></filter>'+
     '<filter id="locked"><feColorMatrix type="saturate" values=".28"/><feComponentTransfer><feFuncR type="linear" slope=".86"/><feFuncG type="linear" slope=".88"/><feFuncB type="linear" slope=".95"/></feComponentTransfer></filter>'+
     '</defs>'+
-    '<rect width="1600" height="900" fill="url(#sky)"/>'+
+    '<rect x="-1600" y="-900" width="4800" height="902" fill="#0a1430"/><rect x="-1600" width="4800" height="900" fill="url(#sky)"/>'+
     '<g id="stars"></g>'+
     '<path class="aurora" d="M-120,210 C250,90 560,260 880,150 S1380,60 1720,190" stroke="url(#aurA)" stroke-width="80" fill="none" filter="url(#blur18)"/>'+
     '<path class="aurora b" d="M-120,140 C300,250 640,60 980,170 S1450,240 1720,110" stroke="url(#aurB)" stroke-width="50" fill="none" filter="url(#blur18)"/>'+
     '<circle cx="1340" cy="175" r="140" fill="url(#moonGlow)"/><circle cx="1340" cy="175" r="50" fill="#fff3cf"/>'+
     '<circle cx="1325" cy="163" r="9" fill="#f1e2b5"/><circle cx="1356" cy="190" r="6" fill="#f1e2b5"/><circle cx="1350" cy="158" r="4" fill="#f1e2b5"/>'+
     '<g id="sleigh"><g transform="scale(.62)" id="sleighArt"></g>'+
-    '<animateMotion dur="28s" begin="1.5s" repeatCount="indefinite" rotate="auto" path="M-320,330 C250,150 700,330 1100,210 S1700,130 1950,170 L4300,120"/></g>'+
-    '<g id="mountains"></g><g id="ground"></g><g id="world"></g>'+
+    '<animateMotion dur="32s" begin="1.5s" repeatCount="indefinite" rotate="auto" path="M-1100,360 L-320,330 C250,150 700,330 1100,210 S1700,130 1950,170 L4300,120"/></g>'+
+    '<g id="mountains"></g><use href="#mountains" transform="scale(-1,1)"/><use href="#mountains" transform="translate(3200,0) scale(-1,1)"/>'+
+    '<rect x="-1600" y="895" width="4800" height="400" fill="#f4f8fc"/><g id="ground"></g><use href="#snowfield" transform="scale(-1,1)"/><use href="#snowfield" transform="translate(3200,0) scale(-1,1)"/><g id="world"></g>'+
     '<g id="bubble" opacity="0">'+
     '<path d="M14,0 H316 Q330,0 330,14 V56 Q330,70 316,70 H40 L18,90 L24,70 H14 Q0,70 0,56 V14 Q0,0 14,0Z" fill="#fffaf2" stroke="#e7d6bb"/>'+
     '<text id="bubbleMsg" x="18" y="31" font-size="17" fill="#1d2a44" font-weight="600"></text>'+
@@ -1412,6 +1413,11 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
     var x=rnd(0,1600),y=rnd(0,440)*Math.pow(Math.random(),.25);
     var tw=Math.random()<.35?' class="star-tw" style="animation-delay:'+f(rnd(-3,0))+'s"':'';
     st+='<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(rnd(.5,1.8))+'" fill="#fff" opacity="'+f(rnd(.4,1))+'"'+tw+'/>';
+  }
+  /* 畫面比村莊寬的時候，兩側的夜空也要有星星 */
+  for(i=0;i<90;i++){
+    var sx=rnd(20,800);
+    st+='<circle cx="'+f(i%2?-sx:1600+sx)+'" cy="'+f(rnd(0,420))+'" r="'+f(rnd(.5,1.8))+'" fill="#fff" opacity="'+f(rnd(.4,1))+'"/>';
   }
   $('stars').innerHTML=st;
 
@@ -1678,10 +1684,10 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
     }
     $('mountains').innerHTML=range(far,600,'#2a4677','#c9d8ee')+range(near,620,'#3d6196','#e3ecf8');
     $('ground').innerHTML=
-      '<path d="M0,540 C300,492 520,520 800,508 C1080,496 1300,470 1600,520 L1600,900 L0,900Z" fill="#dce7f3"/>'+
+      '<g id="snowfield"><path d="M0,540 C300,492 520,520 800,508 C1080,496 1300,470 1600,520 L1600,900 L0,900Z" fill="#dce7f3"/>'+
       '<ellipse cx="1250" cy="570" rx="230" ry="62" fill="#e3ecf6"/>'+
       '<path d="M0,640 C250,600 500,632 760,622 C1050,610 1300,640 1600,612 L1600,900 L0,900Z" fill="#e9f0f8"/>'+
-      '<path d="M0,760 C300,730 600,770 900,752 C1200,735 1400,770 1600,745 L1600,900 L0,900Z" fill="#f4f8fc"/>'+
+      '<path d="M0,760 C300,730 600,770 900,752 C1200,735 1400,770 1600,745 L1600,900 L0,900Z" fill="#f4f8fc"/></g>'+
       '<g fill="none" stroke-linecap="round">'+
       ['M360,600 C440,640 500,690 560,720','M560,720 C640,690 720,650 800,630','M800,630 C880,650 960,700 1040,730','M1040,730 C1120,690 1180,640 1250,590',
        'M560,720 C500,780 420,820 330,850','M800,630 C800,720 800,800 800,860','M1040,730 C1100,780 1170,820 1260,850'].map(function(d){
@@ -1748,7 +1754,12 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
     ['pine',150,680,.85],['pine',215,700,.95],['pine',430,688,.8],['pine',680,700,.75],['pine',925,705,.78],['pine',1170,700,.85],['pine',1410,690,.9],['pine',1480,716,1],
     ['pine',120,842,1.1],['pine',190,872,1.2],['pine',650,868,1.05],['pine',960,872,1.1],['pine',1060,860,.95],['pine',1440,852,1.15],['pine',1520,878,1.2],
     ['lamp',470,664],['lamp',690,646],['lamp',915,660],['lamp',1150,668],['lamp',620,822],['lamp',1010,826],
-    ['snowman',540,842]
+    ['snowman',540,842],
+    /* 兩側雪地的樹：只有畫面比村莊寬的時候才看得到 */
+    ['pine',-60,556,.6],['pine',-150,566,.7],['pine',-300,552,.55],['pine',-430,562,.65],['pine',-600,556,.6],
+    ['pine',-40,716,.9],['pine',-210,700,.85],['pine',-360,722,.95],['pine',-540,706,.85],['pine',-90,872,1.15],['pine',-270,856,1.1],['pine',-460,874,1.2],['pine',-640,860,1.1],
+    ['pine',1660,556,.6],['pine',1760,566,.7],['pine',1900,552,.55],['pine',2030,562,.65],['pine',2200,556,.6],
+    ['pine',1640,706,.9],['pine',1800,720,.85],['pine',1960,702,.95],['pine',2140,716,.85],['pine',1690,866,1.15],['pine',1870,876,1.1],['pine',2060,858,1.2],['pine',2240,872,1.1]
   ];
 
   function mmdd(ms){var d=new Date(ms+8*3600000);return (d.getUTCMonth()+1)+'/'+(d.getUTCDate()<10?'0':'')+d.getUTCDate();}
@@ -1834,25 +1845,27 @@ line.hg-hint{stroke:#e0a43a;stroke-width:8;stroke-dasharray:4 14;stroke-linecap:
     wishTimer=setInterval(nextWish,5200);
   }
 
-  /* ---------- 版面：直立的窄螢幕改成左右滑動 ---------- */
-  var centered=false;
+  /* ---------- 版面 ----------
+     先量資訊列的下緣，再決定村莊要縮放多少，讓樹頂的星星、祝福泡泡、「今日新開」都在資訊列下面。
+     直立的窄螢幕改成左右滑動。畫面比村莊寬時，兩側露出補畫的雪地。 */
+  var TOP=290,FOOT=20,MIN=.42,centered=false;
   function layout(){
-    var wrap=$('mapWrap'),svg=$('scene'),W=window.innerWidth,H=window.innerHeight;
-    if(W/H<1.25){
-      var sw=Math.round(H*16/9);
-      svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-      svg.style.width=sw+'px';svg.style.height=H+'px';
-      wrap.classList.add('scroll');
-      if(!centered){wrap.scrollLeft=(sw-W)/2;centered=true;}
-      return true;
-    }
-    /* 比 16:9 更寬的螢幕：只裁掉上方的夜空，最下排的小屋和站名牌才不會被切掉 */
-    svg.setAttribute('preserveAspectRatio',W/H>=16/9?'xMidYMax slice':'xMidYMid slice');
-    svg.style.width='';svg.style.height='';
-    wrap.classList.remove('scroll');
-    centered=false;
-    return false;
+    var wrap=$('mapWrap'),svg=$('scene'),W=window.innerWidth,H=window.innerHeight,scroll=W/H<1.25;
+    var hud=$('hud'),edge=(hud?hud.getBoundingClientRect().bottom:0)+8;
+    var full=scroll?H/900:Math.max(W/1600,H/900);
+    var k=Math.min(full,Math.max((H-edge-FOOT)/(900-TOP),MIN));
+    var vw=scroll?Math.max(1600,W/k):W/k,vh=H/k,y0=900+FOOT/k-vh;
+    svg.setAttribute('viewBox',f(800-vw/2)+' '+f(y0)+' '+f(vw)+' '+f(vh));
+    svg.setAttribute('preserveAspectRatio','xMidYMax slice');
+    svg.style.width=scroll?Math.round(vw*k)+'px':'';svg.style.height=scroll?H+'px':'';
+    bub.setAttribute('transform','translate(880,'+f(Math.max(330,y0+edge/k))+')');
+    wrap.classList.toggle('scroll',scroll);
+    if(!scroll) centered=false;
+    else if(!centered){wrap.scrollLeft=(vw*k-W)/2;centered=true;}
+    return scroll;
   }
+  /* 資訊列的高度會隨內容改變（例如登入後），變了就重新排一次 */
+  if(window.ResizeObserver) new ResizeObserver(function(){layout();}).observe($('hud'));
 
   /* ---------- 點小屋 ---------- */
   var handler=null;
